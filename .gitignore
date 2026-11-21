@@ -48,3 +48,8 @@ next-env.d.ts
 
 # Subagent-driven development scratch (local only)
 .superpowers/
+
+# Local media and scratch downloads
+speedy_devv/
+training videos/
+

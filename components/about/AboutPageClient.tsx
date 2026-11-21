@@ -28,9 +28,8 @@ const SECTION_MARKS = [
   { label: "01 - THE DESIGNER" },
   { label: "02 - BEGINNINGS" },
   { label: "03 - THE JOURNEY" },
-  { label: "04 - WHAT I DO" },
-  { label: "05 - SELECTED WORK" },
-  { label: "06 - CONTACT" },
+  { label: "04 - SELECTED WORK" },
+  { label: "05 - CONTACT" },
   { label: "FOOTER" },
 ];
 
@@ -202,7 +201,7 @@ const [currentSection, setCurrentSection] = useState(SECTION_MARKS[0].label);
         {/* contact slides over the sticky footer */}
         <div className="aboutParallax">
           <div className="aboutParallax__stage">
-            <div id="get-in-touch" ref={setSectionRef(6)}>
+            <div id="get-in-touch" ref={setSectionRef(5)}>
               <HomeContact />
             </div>
           </div>
@@ -213,7 +212,7 @@ const [currentSection, setCurrentSection] = useState(SECTION_MARKS[0].label);
           {/* where the footer falls in flow; AnimationBudget idles the
               sticky footer until this is near (zero height, no layout) */}
           <div aria-hidden data-anim-anchor="" />
-          <div className="aboutParallax__footerWrap" ref={setSectionRef(7)}>
+          <div className="aboutParallax__footerWrap" ref={setSectionRef(6)}>
             <Footer />
           </div>
         </div>

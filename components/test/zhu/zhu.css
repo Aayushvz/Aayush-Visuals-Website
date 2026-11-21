@@ -25,7 +25,7 @@
    section take over. Snappy, responsive scroll travel (~1.2 viewports)
    so the 3D mark transitions crisply without trapping the user */
 .zh--embedded {
-  --zh-pin: 1200px;
+  --zh-pin: 1250px;
   background: transparent;
 }
 .zh--embedded .zh-stage { height: calc(100dvh + var(--zh-pin)); }
@@ -193,10 +193,9 @@
 }
 
 @media (max-width: 760px) {
-  /* phones: the whole sequence (orbit, roles) in about two screens of
-     scrolling rather than nearly four */
-  .zh { --zh-pin: 1500px; }
-  .zh--embedded { --zh-pin: 800px; }
+  /* phones: 3 snappy scrolls to reach position + half-scroll dwell hold before exiting */
+  .zh { --zh-pin: 650px; }
+  .zh--embedded { --zh-pin: 450px !important; }
   /* the mark stands tall on a phone and its top swings up past the name
      as it turns, so the tagline sits higher to stay clear of it */
   .zh-tag { top: calc(var(--zh-name-top, 30%) - 3.1em); }

@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
+import path from "path";
 
 const nextConfig: NextConfig = {
+  turbopack: {
+    root: path.resolve(__dirname),
+  },
   // gzip/brotli-compress HTML and JSON responses
   compress: true,
   // when next/image is used, serve AVIF first then WebP; cache long

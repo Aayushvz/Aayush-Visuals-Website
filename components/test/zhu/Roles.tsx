@@ -81,8 +81,16 @@ export default function Roles({ scroll }: { scroll: React.MutableRefObject<Scrol
   const painted = useMemo(() => (family ? ROLES.map((r) => paintRole(r.lines, r.align, family)) : null), [family]);
   useEffect(() => () => painted?.forEach((p) => p.tex.dispose()), [painted]);
 
+  /* narrower frames pull the roles in, as the reference does */
+  const aspect = viewport.width / viewport.height;
+  const e = Math.min(1, aspect / 1.6);
+  /* portrait: there is no room either side, so the roles part vertically
+     instead, clear of the mark above and below */
+  const tall = aspect < 0.8;
+
   useFrame(() => {
-    const o = smooth(scroll.current.p, 0.72, 0.9);
+    /* on phone view (tall), arrive at roles in 3 scrolls (p ~ 0.58 -> 0.85); desktop stays 0.70 -> 0.90 */
+    const o = smooth(scroll.current.p, tall ? 0.58 : 0.70, tall ? 0.85 : 0.90);
     mats.current.forEach((m) => {
       if (!m) return;
       m.opacity = o;
@@ -91,12 +99,6 @@ export default function Roles({ scroll }: { scroll: React.MutableRefObject<Scrol
   });
 
   if (!painted) return null;
-  /* narrower frames pull the roles in, as the reference does */
-  const aspect = viewport.width / viewport.height;
-  const e = Math.min(1, aspect / 1.6);
-  /* portrait: there is no room either side, so the roles part vertically
-     instead, clear of the mark above and below */
-  const tall = aspect < 0.8;
   const yOf = (r: (typeof ROLES)[number]) => (tall ? (r.align === "right" ? RISE - 1.05 : RISE + 0.6) : r.y);
 
   return (

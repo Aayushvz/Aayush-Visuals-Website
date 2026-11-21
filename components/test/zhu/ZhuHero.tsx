@@ -147,7 +147,11 @@ export default function ZhuHero({ embedded = false }: { embedded?: boolean }) {
          holds the frame's own screen) */
       const pin = Math.max(1, parseFloat(getComputedStyle(st).getPropertyValue("--zh-pin")) || 3500);
       const passed = -r.top;
-      scroll.current.p = Math.min(1, Math.max(0, passed / pin));
+      const isMobile = window.innerWidth <= 760;
+      /* "wait for half scroll": hold the completed scene for ~75px on phone, ~150px on web */
+      const dwell = isMobile ? 75 : 150;
+      const animTravel = Math.max(1, pin - dwell);
+      scroll.current.p = Math.min(1, Math.max(0, passed / animTravel));
       /* the tagline leaves a little ahead of the name (which fades over
          p 0.2 -> 0.4) */
       tag.current?.style.setProperty("--zh-tag-o", String(1 - smooth(scroll.current.p, 0.08, 0.26)));

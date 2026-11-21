@@ -72,7 +72,9 @@ function LabCard({ e, featured }: { e: Experiment; featured: boolean }) {
         {
           "--t-accent": e.theme.accent,
           "--t-on-accent": e.theme.onAccent,
+          "--t-glow": e.theme.glow,
           "--t-light": e.theme.light,
+          "--t-wall": e.theme.wall,
         } as React.CSSProperties
       }
     >
@@ -83,14 +85,20 @@ function LabCard({ e, featured }: { e: Experiment; featured: boolean }) {
       >
         <div className="labCard__panel">
           <div className="labCard__top">
-            <ul className="labCard__pills">
-              {e.tags.slice(0, 2).map((t) => (
-                <li key={t.label} className="labCard__pill">
+            <div className="labCard__tags">
+              <span className="labCard__indexBadge">{e.index}</span>
+              {e.badge && (
+                <span className={`labCard__highlightTag labCard__highlightTag--${e.badge.tone}`}>
+                  {e.badge.label}
+                </span>
+              )}
+              {e.tags.slice(0, e.badge ? 1 : 2).map((t) => (
+                <span key={t.label} className="labCard__tag">
                   {t.label}
-                </li>
+                </span>
               ))}
-            </ul>
-            <span className="labCard__badge" aria-hidden>
+            </div>
+            <span className="labCard__iconTile" aria-hidden>
               <Logo id={e.id} />
             </span>
           </div>

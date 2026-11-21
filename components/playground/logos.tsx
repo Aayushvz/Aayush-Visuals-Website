@@ -1,29 +1,125 @@
 /*
-  A solid mark per experiment for the card's corner badge: flat, filled,
-  one idea each, the way a product's app icon would be drawn. Holes are
-  cut with even-odd fills rather than drawn in a second colour, so each
-  mark takes whatever colour its badge gives it.
+  Modern, clear product emblems for the playground cards.
+  Designed with 24x24 precision geometry, balanced 1.8px stroke weight,
+  and smooth continuous radii for instant recognition at small badge sizes.
 */
-const LOGOS: Record<string, string> = {
-  /* an upright bat and a ball beside it */
-  dpl: "M6.2 9.2h5.6v10.9a1.9 1.9 0 0 1-1.9 1.9H8.1a1.9 1.9 0 0 1-1.9-1.9zM8.1 2.5h1.8v6.7H8.1zM17.2 19.6a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6z",
-  /* a warning triangle, cut through with a bar */
-  cat: "M12 3.2 21.6 20H2.4zM12 8.6 7.3 16.8h9.4zM11.1 11.4h1.8v3.4h-1.8z",
-  /* a receipt with a torn foot and ruled lines */
-  invoice: "M5.5 2.5h13v19l-2.2-1.6-2.2 1.6-2.1-1.6-2.1 1.6-2.2-1.6-2.2 1.6zM8.6 7.2h6.8v1.8H8.6zM8.6 11.2h6.8V13H8.6zM8.6 15.2h4v1.8h-4z",
-  /* a lotus: three petals over the water line */
-  pond: "M12 3.5c2.4 3.2 2.4 7.6 0 10.8-2.4-3.2-2.4-7.6 0-10.8zM3.5 9.6c3.6-.2 6.6 1.8 8 4.7-3.5 1-6.9-.6-8-4.7zM20.5 9.6c-3.6-.2-6.6 1.8-8 4.7 3.5 1 6.9-.6 8-4.7zM4.5 17h15c-1.4 2.3-4.3 3.6-7.5 3.6S5.9 19.3 4.5 17z",
-  /* a pen nib, slit and pierced */
-  contract: "M12 2.5 18.4 10l-3.1 8.2H8.7L5.6 10zM12 10.3a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zM11.3 3.8h1.4v6.2h-1.4zM7.8 19.6h8.4v1.9H7.8z",
-};
 
 export function Logo({ id }: { id: string }) {
-  const d = LOGOS[id];
-  if (!d) return null;
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden>
-      <path d={d} />
-    </svg>
-  );
-}
+  switch (id) {
+    case "dpl":
+      /* Design Premier League: cricket bat & seam ball */
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          {/* Cricket Bat Handle */}
+          <path d="M18.5 2.5l-3 3" strokeWidth="2.2" />
+          {/* Bat Blade with rounded shoulder and toe */}
+          <path d="M15.5 5.5l-8.5 8.5a2 2 0 0 0 0 2.83l1.17 1.17a2 2 0 0 0 2.83 0l8.5-8.5-4-4z" />
+          {/* Cricket Ball with Seam */}
+          <circle cx="6.5" cy="7.5" r="3.2" />
+          <path d="M4.5 6a3.5 3.5 0 0 1 3 3" strokeWidth="1.2" strokeDasharray="1 1" />
+        </svg>
+      );
 
+    case "cat":
+      /* CAT Operator Assistant: modern heavy machinery excavator */
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          {/* Crawler Track Base */}
+          <rect x="2" y="16" width="13" height="5" rx="2.5" />
+          <circle cx="5.5" cy="18.5" r="1" fill="currentColor" />
+          <circle cx="11.5" cy="18.5" r="1" fill="currentColor" />
+          {/* Operator Cab & Body */}
+          <path d="M4.5 16V10a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6" />
+          <path d="M7.5 10h3v3h-3z" />
+          {/* Hydraulic Boom & Bucket */}
+          <path d="M12.5 12.5l4-5.5 4.5 3.5" />
+          <path d="M21 10.5l.8 3.5-3.5 1.2" />
+        </svg>
+      );
+
+    case "pond":
+      /* Lotus Pond: serene lotus blossom on water ripple */
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          {/* Central Petal */}
+          <path d="M12 3.5c-2.2 3.5-2.2 7 0 10.5 2.2-3.5 2.2-7 0-10.5z" />
+          {/* Left Petal */}
+          <path d="M12 14c-3.8 0-6.8-2.2-7.8-5.8 2.5-.5 5.8 1 7.8 5.8z" />
+          {/* Right Petal */}
+          <path d="M12 14c3.8 0 6.8-2.2 7.8-5.8-2.5-.5-5.8 1-7.8 5.8z" />
+          {/* Water Ripples */}
+          <path d="M3 18.5c2.5 1 5.5 1 8 0s5.5-1 8 0" />
+          <path d="M6 21.5c2 .7 4 .7 6 0s4-.7 6 0" strokeOpacity="0.6" />
+        </svg>
+      );
+
+    case "invoice":
+      /* Invoice Generator: modern receipt with currency emblem */
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          {/* Scalloped Receipt Body */}
+          <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+          {/* Currency Symbol */}
+          <path d="M15.5 8h-4.5a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4H8" />
+          <path d="M12 6v12" />
+        </svg>
+      );
+
+    case "contract":
+      /* Contract Generator Tool: agreement document with clauses and signature line */
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          {/* Document Sheet */}
+          <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+          <polyline points="14 2 14 8 20 8" />
+          {/* Clauses */}
+          <line x1="8" y1="12" x2="16" y2="12" />
+          {/* Signature flourish */}
+          <path d="M8 16.5c1.5 0 2.5-.8 4-.8s2.5.8 4 .8" />
+        </svg>
+      );
+
+    default:
+      return null;
+  }
+}

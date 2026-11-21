@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Reveal, { RevealImage, SplitDisplay } from "./Reveal";
-import { DISCIPLINES, FORMATION, MILESTONES } from "./story";
+import Reveal, { RevealImage } from "./Reveal";
+import { FORMATION, MILESTONES } from "./story";
 import WorkHero from "@/components/work/WorkHero";
 import "./about-story.css";
 
@@ -178,41 +178,11 @@ export function AboutStoryLower({ sectionRef }: Props) {
         </div>
       </section>
 
-      {/* ================= 04 · WHAT I DO =================
-          No image, on purpose. After a long alternating run of pictures the
-          page needs a flat stretch of pure type, or the image rhythm stops
-          registering as rhythm at all. */}
-      <section id="ch-04" className="abAct abAct--craft" ref={sectionRef(4)}>
-        <div className="abAct__inner">
-          <ActLabel n="04">What I do</ActLabel>
-
-          <SplitDisplay lines={["Five disciplines,", "one job"]} />
-
-          <ul className="abCraft">
-            {DISCIPLINES.map((d, i) => (
-              <Reveal
-                as="li"
-                key={d.index}
-                direction="left"
-                delay={0.05 * i}
-                distance={30}
-                className="abCraft__row"
-              >
-                <span className="abCraft__n">{d.index}</span>
-                <h3 className="abCraft__title">{d.title}</h3>
-                <p className="abCraft__copy">{d.copy}</p>
-              </Reveal>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* ================= 05 · SELECTED WORK =================
+      {/* ================= 04 · SELECTED WORK =================
           The choreographed deck that used to open /work. It lives here now:
-          the story has just said what he does, and the natural next beat is
-          showing it rather than describing it again. The front card is a live
-          link into that project, and the CTA leads to the full grid. */}
-      <section className="abAct--work" ref={sectionRef(5)} id="ch-05">
+          the front card is a live link into that project, and the CTA leads
+          to the full grid. */}
+      <section className="abAct--work" ref={sectionRef(4)} id="ch-04">
         <WorkHero />
       </section>
 

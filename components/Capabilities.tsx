@@ -74,84 +74,37 @@ const CLOSED = [
 /*
   Pin timeline.
 
-  The section follows Statement in ordinary flow now - no pull-up, no panel
-  sliding away on top - so its scroll span begins the moment the pane pins.
-
-  Measured in scrolls, where one scroll is one viewport:
-
-    1.0  dwell    closed wallet, the reader takes the scene in
-     |   deal A   cards 1-3 out together
-    1.0  gap      the first three are read
-     |   deal B   cards 4-6 out together
-    1.5  tail     all six held, then the section releases
-
-  One scroll to the first three, one more to the next three. The tail is 1.5
-  but only the FIRST half of it is stillness: the journey below is pulled up
-  a viewport (see .aboutPostBanner) and starts sliding over this scene at 2.5
-  scrolls, so the last viewport of the tail is that parallax rather than a
-  hold. The section has to stay pinned through it, which is what the extra
-  height buys - shorten the tail and the scene scrolls away instead of being
-  slid over.
-
-  Note the tail is measured from the deal's TRIGGER, and both deals fire on a
-  spring with a stagger, so the cards keep settling for roughly half a second
-  after it.
-
-  The three segments are given in vh rather than derived from a single
-  `beat`, because they are no longer all the same length: the dwell and the
-  tail are half a scroll each and the gap between the two deals is a full
-  one. Change any of them and `total` must change with it.
-
-  `total` must match `min-height` on `.capabilities--pinned` in globals.css
-  (and the phone override in the max-width: 640px block). `pin` is the
-  sticky pane's own 100vh, which useScroll's "end end" offset subtracts.
-  total = pin + dwell + gap + tail.
+  Total height = 550vh (100vh pin base + 450vh scroll span).
+  
+  The breakdown of the 450vh scroll span:
+    100vh  Scroll 1: deals cards 1-3 (triggered during scroll 1 at 40vh)
+    100vh  Scroll 2: deals cards 4-6 (triggered during scroll 2 at 140vh)
+           -> At 200vh, all 6 cards are fully revealed.
+    150vh  Wait: exactly 1.5 scrolls holding all 6 cards in full view
+           (from 200vh to 350vh). The next section remains 100% hidden.
+    100vh  Parallax: next section (.aboutPostBanner with margin-top: -100svh)
+           slides up over this pinned scene from bottom to top (350vh to 450vh).
+           At 450vh, the next section covers the viewport and .capabilities unpins.
 */
-const TIMELINE_DESKTOP = { total: 450, pin: 100, dwell: 100, gap: 100, tail: 150 };
-/*
-  The phone beats are one screen of scrolling each, deliberately.
+const TIMELINE = {
+  total: 550,
+  pin: 100,
+  span: 450,
+  dealA: 40,
+  dealB: 140,
+  allOutScroll: 200,
+  waitSpan: 150,
+  parallaxStart: 350,
+};
 
-  Desktop keeps its own rhythm; this one is written to a spoken description of
-  what the section should do on a thumb, and each beat is a whole viewport so
-  that "one scroll" means one screen rather than some fraction nobody can feel:
+const DEAL_THRESHOLDS = {
+  a: TIMELINE.dealA / TIMELINE.span,   // ~0.0889
+  b: TIMELINE.dealB / TIMELINE.span,   // ~0.3111
+};
 
-    dwell 100  the section is pinned and whole; nothing has dealt yet
-    gap   100  ONE scroll -> the first three cards scatter
-               ONE more   -> the second three scatter
-    tail   50  half a scroll of hold, then the section slides away
-
-  The tail was 140. That is nearly three times what was asked for, and it is
-  the difference between a beat and a stall: it held a finished scene for a
-  screen and a half after the last card landed, which on a phone reads as the
-  page having stopped responding. 50 is the shortest it can be and still let
-  the second deal settle - both deals fire on a spring with a per-card
-  stagger, so the cards keep moving for roughly half a second after the
-  trigger, and the tail is measured from the trigger, not from the landing.
-
-  `total` MUST match `min-height` on `.capabilities--pinned` in the
-  max-width: 640px block of globals.css. total = pin + dwell + gap + tail.
-*/
-const TIMELINE_MOBILE = { total: 350, pin: 100, dwell: 100, gap: 100, tail: 50 };
-
-type Timeline = typeof TIMELINE_DESKTOP;
-
-/* the two scroll fractions where a group of three lands */
-function dealPoints(t: Timeline) {
-  const span = t.total - t.pin;
-  return {
-    a: t.dwell / span,
-    b: (t.dwell + t.gap) / span,
-    /* where a wallet click parks the scroll so the next real scroll input
-       carries on from the right place: just past each trigger, so scrolling
-       back the other way re-crosses it and reverses naturally */
-    afterB: (t.dwell + t.gap + t.tail * 0.5) / span,
-    beforeA: (t.dwell * 0.5) / span,
-  };
-}
-
-function countRevealed(p: number, d: ReturnType<typeof dealPoints>) {
-  if (p >= d.b) return CARDS.length;
-  if (p >= d.a) return 3;
+function countRevealed(p: number) {
+  if (p >= DEAL_THRESHOLDS.b) return CARDS.length;
+  if (p >= DEAL_THRESHOLDS.a) return 3;
   return 0;
 }
 
@@ -236,6 +189,14 @@ export default function Capabilities() {
   }, []);
 
   useEffect(() => {
+    // Preload cards for zero-delay instant rendering
+    CARDS.forEach((c) => {
+      const img = new Image();
+      img.src = `/skills/${c.slug}.webp`;
+    });
+  }, []);
+
+  useEffect(() => {
     if (!pinned) setScrollRevealed(CARDS.length);
   }, [pinned]);
 
@@ -274,13 +235,11 @@ export default function Capabilities() {
     target: sectionRef,
     offset: ["start start", "end end"],
   });
-  const deal = dealPoints(desktop ? TIMELINE_DESKTOP : TIMELINE_MOBILE);
-  // single, always-on, bidirectional mapping from scroll progress to reveal
-  // count — no gating, no "already done" flag. Scrolling up naturally
-  // decreases n again, which is exactly the reverse/collect animation.
+
+  // single, always-on, bidirectional mapping from scroll progress to reveal count
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     if (!pinned) return;
-    const n = countRevealed(p, deal);
+    const n = countRevealed(p);
     setScrollRevealed((prev) => (prev === n ? prev : n));
   });
 
@@ -290,31 +249,31 @@ export default function Capabilities() {
   const onWalletClick = () => {
     if (!pinned) return;
     const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
     const revealing = !allOut;
 
-    // cosmetic stagger flag for the transition below, auto-clears once the
-    // click-triggered spring has had time to settle
+    // cosmetic stagger flag for the transition
     if (clickTimer.current) window.clearTimeout(clickTimer.current);
     setClickDirection(revealing ? "all" : "none");
     clickTimer.current = window.setTimeout(() => setClickDirection(null), 900);
 
-    // instant visual feedback — matches exactly what the scroll-position
-    // sync below will settle on, so there's nothing to reconcile later
+    // instant state update
     setScrollRevealed(revealing ? CARDS.length : 0);
 
-    // sync the *actual* scroll position to where this reveal state would
-    // naturally live on the timeline. Because the section is pinned, this
-    // is visually seamless (the same pinned canvas fills the viewport
-    // either way) — but it means the next real scroll input picks up
-    // exactly where the click left off, in either direction, instead of
-    // crossing several viewports of "dead" pre-deal scroll distance.
-    if (!sectionEl) return;
     const rect = sectionEl.getBoundingClientRect();
-    const top = rect.top + window.scrollY;
-    const range = sectionEl.offsetHeight - window.innerHeight;
-    if (range <= 0) return;
-    const targetP = revealing ? Math.min(1, deal.afterB) : Math.max(0, deal.beforeA);
-    window.scrollTo({ top: top + targetP * range, behavior: "instant" });
+    const sectionTop = rect.top + window.scrollY;
+    const vh = window.innerHeight;
+
+    if (revealing) {
+      // Park at exactly 2.0 viewports into the section.
+      // All 6 cards are revealed, next section is 1.5 viewports away (0% visible).
+      // Next scroll input will give exactly 1.5 scrolls of wait before next section begins parallax!
+      const targetScroll = sectionTop + 2.0 * vh;
+      window.scrollTo({ top: targetScroll, behavior: "instant" });
+    } else {
+      // Park at section top (wallet closed, 0 cards out).
+      window.scrollTo({ top: sectionTop, behavior: "instant" });
+    }
   };
 
   /* wallet idle motion: desktop floats; mobile shakes for attention while
@@ -404,20 +363,14 @@ export default function Capabilities() {
         {/* ---- deep-space backdrop: nebula + aurora curtains + starfield ---- */}
         <div className="capAurora" aria-hidden>
           <motion.div className="capNebula" style={reduce ? undefined : { x: nebulaX, y: nebulaY }}>
-            {[
-              { c: "capAuroraBlob--a", x: [0, 70, -50, 0], y: [0, -55, 40, 0], s: [1, 1.16, 0.95, 1], dur: 26 },
-              { c: "capAuroraBlob--b", x: [0, -60, 50, 0], y: [0, 45, -60, 0], s: [1, 0.92, 1.18, 1], dur: 31 },
-              { c: "capAuroraBlob--c", x: [0, 55, -70, 0], y: [0, -40, 30, 0], s: [1, 1.22, 1, 1], dur: 23 },
-              { c: "capAuroraBlob--d", x: [0, -50, 40, 0], y: [0, 60, -35, 0], s: [1, 1.12, 0.94, 1], dur: 35 },
-            ].map((b, i) => (
-              <motion.span
-                key={i}
-                className={`capAuroraBlob ${b.c}`}
-                animate={reduce || !inView ? undefined : { x: b.x, y: b.y, scale: b.s }}
-                transition={{ duration: b.dur, repeat: Infinity, ease: "easeInOut" }}
-              />
-            ))}
+            <span className="capAuroraBlob capAuroraBlob--a" />
+            <span className="capAuroraBlob capAuroraBlob--b" />
+            <span className="capAuroraBlob capAuroraBlob--c" />
+            <span className="capAuroraBlob capAuroraBlob--d" />
           </motion.div>
+
+          {/* ambient luminous core behind wallet */}
+          <div className="wallet__glow" aria-hidden />
 
           {/* aurora borealis curtains — slow wavering light bands */}
           {!reduce && (
@@ -471,6 +424,12 @@ export default function Capabilities() {
                     scale: CLOSED_SCALE,
                   }
                 : { x: c.dx * 30, y: 24, rotate: c.rz, rotateX: 0, scale: 0.7 };
+            const cardDelay =
+              clickDirection === "all"
+                ? i * 0.045
+                : clickDirection === "none"
+                  ? (5 - i) * 0.035
+                  : (i % 3) * 0.05;
             return (
               <motion.article
                 key={card.slug}
@@ -482,17 +441,10 @@ export default function Capabilities() {
                     ? { duration: 0 }
                     : {
                         type: "spring",
-                        stiffness: 230,
-                        damping: 26,
-                        mass: 0.9,
-                        /* A click throws all six, so it staggers across all
-                           six. A scroll beat deals three, so it staggers
-                           within the group only (0 / 50 / 100ms) — enough
-                           that they zigzag left-right-left instead of
-                           teleporting in together, short enough that the
-                           three still read as one gesture. */
-                        delay:
-                          clickDirection === "all" ? i * 0.06 : (i % 3) * 0.05,
+                        stiffness: 185,
+                        damping: 23,
+                        mass: 0.85,
+                        delay: cardDelay,
                       }
                 }
                 /*
@@ -534,7 +486,7 @@ export default function Capabilities() {
                   className="capCard__img"
                   src={`/skills/${card.slug}.webp`}
                   alt={card.title}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                   draggable={false}
                 />
@@ -549,11 +501,9 @@ export default function Capabilities() {
           <p className="capabilities__footerSub">
             {!pinned
               ? "The disciplines I carry"
-              : desktop
-                ? "Scroll to deal · tap the wallet to collect"
-                : allOut
-                  ? "Tap the wallet to collect"
-                  : "Tap the wallet to reveal skills"}
+              : allOut
+                ? "Tap the wallet to collect"
+                : "Scroll to deal · tap the wallet to reveal"}
           </p>
         </div>
       </div>
