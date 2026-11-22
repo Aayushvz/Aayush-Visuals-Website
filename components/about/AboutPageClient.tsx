@@ -8,7 +8,6 @@ import Reveals from "@/components/Reveals";
 import AsciiPortrait from "./AsciiPortrait";
 import StatusBar, { type AboutStatus } from "./StatusBar";
 import PixelBackground from "./PixelBackground";
-import AboutRulers from "./AboutRulers";
 import LogoStrip from "@/components/LogoStrip";
 import Footer from "@/components/Footer";
 import HomeContact from "@/components/HomeContact";
@@ -112,7 +111,6 @@ const [currentSection, setCurrentSection] = useState(SECTION_MARKS[0].label);
       <MobileNav position="top" />
       <Cursor />
       <Reveals />
-      <div className="rails" aria-hidden />
 
       <div className="aboutPage__content">
         {/* ---- HERO (dark, 100svh, untouched) ---- */}
@@ -122,7 +120,6 @@ const [currentSection, setCurrentSection] = useState(SECTION_MARKS[0].label);
             <PixelBackground />
           </div>
         </div>
-        <AboutRulers />
         <div className="aboutPage__canvasBg">
           <AsciiPortrait src="/about/portrait.webp" onHoverChange={onHoverChange} />
         </div>

@@ -8,7 +8,6 @@ import Reveals from "@/components/Reveals";
 import Footer from "@/components/Footer";
 import HomeContact from "@/components/HomeContact";
 import WorksSection from "./WorksSection";
-import CaseStudiesSection from "./CaseStudiesSection";
 
 /*
   /work page shell — mirrors the persistent chrome used on the homepage and
@@ -34,7 +33,6 @@ export default function WorkPageClient() {
       <div className="hpParallax">
         <main className="hpParallax__stage">
           <WorksSection />
-          <CaseStudiesSection />
           <HomeContact />
         </main>
         <Footer />

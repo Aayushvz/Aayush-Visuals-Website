@@ -338,16 +338,6 @@ export default function Capabilities() {
           here to carry. */}
       <TornEdge fill="var(--ab-bg)" />
 
-      {/* Side rails, hoisted OUT of the sticky pane. Inside it they were
-          trapped in its stacking context and the torn edge painted straight
-          over them, breaking the line at the seam; out here they outrank the
-          tear and run unbroken through it. One set, not two aligned ones -
-          doubling a 1px line at 0.38 just makes that stretch brighter. */}
-      <div className="capRails" aria-hidden>
-        <span className="capRail capRail--left" />
-        <span className="capRail capRail--right" />
-      </div>
-
       <div
         className="capabilities__pin"
         onMouseMove={(e) => {
