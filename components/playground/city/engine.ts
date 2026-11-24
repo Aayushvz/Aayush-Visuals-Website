@@ -86,8 +86,40 @@ export class CityEngine {
   private onEnter: (d: Discovery) => void;
   private onToggleGameBoy?: () => void;
 
-  /** set by the shell while a panel or drawer is open */
-  paused = false;
+  /** set by the shell while a panel, drawer or arcade game is open */
+  private _paused = false;
+  /** what the pause was before the tab went away, so returning to a
+      covered city does not uncover it */
+  private wasPaused = false;
+
+  get paused() {
+    return this._paused;
+  }
+
+  /*
+    Pausing stops the draw as well as the simulation.
+
+    tick() used to call render() unconditionally, so opening the Game
+    Boy left the city drawing tiles, venues, props, cars, NPCs, a whole
+    night lighting pass, markers and the minimap at 60fps behind an
+    opaque overlay. An arcade game on top would have been a second loop
+    running over a city that never stopped.
+
+    Entering the pause draws one final frame, so what sits behind the
+    overlay is the city as it was rather than whatever happened to be
+    left on the canvas.
+  */
+  set paused(next: boolean) {
+    if (next === this._paused) return;
+    this._paused = next;
+    if (next) {
+      this.render();
+    } else {
+      /* a long pause would otherwise arrive as one enormous dt and
+         walk the hero through a wall on the first frame back */
+      this.last = performance.now();
+    }
+  }
 
   /** supplied by the shell after the audio start */
   audio: {
@@ -119,7 +151,19 @@ export class CityEngine {
     window.addEventListener("keydown", this.onKeyDown);
     window.addEventListener("keyup", this.onKeyUp);
     window.addEventListener("blur", this.clearKeys);
+    document.addEventListener("visibilitychange", this.onVisibility);
   }
+
+  /* a backgrounded playground should not keep drawing a city nobody is
+     looking at */
+  private onVisibility = () => {
+    if (document.hidden) {
+      this.wasPaused = this._paused;
+      this.paused = true;
+    } else if (!this.wasPaused) {
+      this.paused = false;
+    }
+  };
 
   /* ── input ─────────────────────────────────────────────────────── */
 
@@ -128,7 +172,7 @@ export class CityEngine {
     if (MOVE_KEYS.has(k) || k === " " || k === "e") e.preventDefault();
     this.keys[k] = true;
 
-    if (k === "e" && this.nearby && !this.paused) {
+    if (k === "e" && this.nearby && !this._paused) {
       this.onEnter(this.nearby);
     } else if (k === "g") {
       e.preventDefault();
@@ -145,7 +189,7 @@ export class CityEngine {
   };
 
   interact() {
-    if (this.nearby && !this.paused) this.onEnter(this.nearby);
+    if (this.nearby && !this._paused) this.onEnter(this.nearby);
   }
 
   setDay(day: boolean) {
@@ -184,6 +228,7 @@ export class CityEngine {
     window.removeEventListener("keydown", this.onKeyDown);
     window.removeEventListener("keyup", this.onKeyUp);
     window.removeEventListener("blur", this.clearKeys);
+    document.removeEventListener("visibilitychange", this.onVisibility);
   }
 
   markFound(id: string) {
@@ -196,8 +241,10 @@ export class CityEngine {
     const dt = Math.min(0.08, (now - this.last) / 1000);
     this.last = now;
 
-    if (!this.paused) this.update(dt);
-    this.render();
+    if (!this._paused) {
+      this.update(dt);
+      this.render();
+    }
 
     this.raf = requestAnimationFrame(this.tick);
   };
@@ -331,7 +378,7 @@ export class CityEngine {
     }
 
     if (best && bestD < 22) {
-      if (this.armed && !this.paused) {
+      if (this.armed && !this._paused) {
         this.armed = false;
         this.onEnter(best);
       }
