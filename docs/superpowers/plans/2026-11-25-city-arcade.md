@@ -893,33 +893,31 @@ git commit -m "city: open arcade games from the map"
 
 ### Task 11: Finish the optimization pass
 
-**Files:**
-- Modify: `components/playground/city/engine.ts` (minimap cache at :1232, canvas sizing in `CityExperience.tsx`)
+**Outcome: two of the four planned items did not apply.** Recorded here
+rather than silently dropped.
 
-- [ ] **Step 1: Rebuild the minimap only when discoveries change**
+- [x] **Don't render while paused** — done in Task 1. Measured in the
+  browser: 0 drawImage calls while paused against 1,380 over 1.5s while
+  running, roughly 460 per frame that used to happen behind an opaque
+  overlay.
 
-`buildMiniMap()` is cached in `this.miniMap` but invalidated more eagerly than it needs to be. Rebuild it when `found` changes, not on every cache miss.
+- [x] **Pause on `visibilitychange`** — done in Task 1, remembering the
+  previous pause state so returning to a tab does not uncover a city the
+  Game Boy still covers.
 
-- [ ] **Step 2: Cap the device pixel ratio**
+- [x] **Minimap cache — no change needed.** `buildMiniMap()` bakes
+  terrain only; it reads neither `found` nor `discoveries`, so the
+  existing invalidation (on day/night toggle alone) is already correct.
+  Rebuilding it when `found` changes would be strictly wasted work.
 
-In the canvas sizing effect, clamp the backing store so a 3x phone does not rasterize at 9x area:
+- [x] **Pixel ratio cap — nothing to cap.** `fit()` in
+  `CityExperience.tsx` sizes the backing store in CSS pixels
+  (`cv.width = Math.round(r.width)`) and never multiplies by
+  `devicePixelRatio`. The 9x-area problem the plan anticipated cannot
+  occur because the multiplication was never there.
 
-```ts
-const dpr = Math.min(window.devicePixelRatio || 1, 2);
-```
-
-- [ ] **Step 3: Verify**
-
-Run `npm test` (expect all green) and `npx tsc --noEmit` (expect clean). In the browser, walk the city and confirm nothing regressed visually.
-
-- [ ] **Step 4: Commit**
-
-```bash
-git add components/playground/city
-git commit -m "city: cheaper minimap and a capped pixel ratio"
-```
-
----
+Explicitly not done, as specified: workers, offscreen canvas, tile
+chunking.
 
 ## Self-review
 
