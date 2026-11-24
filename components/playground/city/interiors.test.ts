@@ -110,3 +110,14 @@ test("each building has its own look", () => {
     assert.ok(v.items.length >= 4, `${id} has only ${v.items.length} things in it`);
   }
 });
+
+test("the arcade has exactly three playable cabinets", () => {
+  const cabinets = VENUES.arcade.items.filter((i) => i.k === "arcade");
+  assert.equal(cabinets.length, 3);
+});
+
+test("every discovery has a venue to stand in", () => {
+  for (const d of DISCOVERIES) {
+    assert.ok(VENUES[d.id], `no venue for discovery "${d.id}"`);
+  }
+});

@@ -301,6 +301,33 @@ export const VENUES: Record<string, Venue> = {
       { x: 5, y: 2, variant: 1, doing: "paint" },
     ],
   },
+
+  /*
+    The one building that is not an exhibit.
+
+    Three cabinets along the back wall, left to right: Webline,
+    Brickfall, Skyward. The engine maps them to games in exactly that
+    order, so moving one here moves which game it opens — keep the row
+    in order unless you change the mapping with it.
+  */
+  arcade: {
+    name: "Neon Arcade",
+    pal: P.arcadeHall,
+    items: [
+      { k: "arcade", x: 1, y: 0 },
+      { k: "arcade", x: 3, y: 0 },
+      { k: "arcade", x: 5, y: 0 },
+      { k: "counter", x: 0, y: 3, w: 2, h: 1 },
+      { k: "sofa", x: 4, y: 4, w: 3, h: 1 },
+      { k: "table", x: 2, y: 4, w: 1, h: 1 },
+      { k: "plant", x: 6, y: 2 },
+    ],
+    workers: [
+      { x: 1, y: 1, variant: 1, doing: "idle" },
+      { x: 4, y: 1, variant: 3, doing: "idle" },
+      { x: 0, y: 2, variant: 0, doing: "serve" },
+    ],
+  },
 };
 
 /* ── painting ────────────────────────────────────────────────────── */

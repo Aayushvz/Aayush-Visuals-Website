@@ -1,0 +1,231 @@
+/*
+  The arcade cabinet. Every selector sits under .pg-scope so none of
+  this can reach the rest of the portfolio, and the look follows the
+  same rules as gameboy.css: hard bevels, no blur, no radius worth
+  mentioning.
+*/
+
+.pg-scope .arc {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(6, 8, 20, 0.9);
+}
+
+.pg-scope .arc__cabinet {
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: #141a32;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.16),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.6),
+    0 0 0 2px #0a0c1e,
+    0 14px 36px rgba(0, 0, 0, 0.6);
+}
+
+.pg-scope .arc__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pg-scope .arc__ident {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pg-scope .arc__title {
+  font-family: var(--pg-arcade), ui-monospace, monospace;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: #ffd79a;
+  text-shadow: 2px 2px 0 #0a0c1e;
+}
+
+.pg-scope .arc__sub {
+  font-family: ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: rgba(202, 213, 236, 0.6);
+}
+
+.pg-scope .arc__scores {
+  display: flex;
+  gap: 14px;
+  margin: 0 0 0 auto;
+}
+
+.pg-scope .arc__scoreCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.pg-scope .arc__scoreCell dt {
+  font-family: ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: rgba(202, 213, 236, 0.55);
+}
+
+.pg-scope .arc__scoreCell dd {
+  margin: 0;
+  font-family: var(--pg-arcade), ui-monospace, monospace;
+  font-size: 12px;
+  color: #59e8ff;
+}
+
+.pg-scope .arc__exit {
+  flex: none;
+  padding: 7px 12px;
+  border: 0;
+  background: #b5202c;
+  color: #fff;
+  font-family: var(--pg-arcade), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow:
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.3),
+    inset -1.5px -1.5px 0 rgba(0, 0, 0, 0.5);
+}
+
+.pg-scope .arc__exit:hover {
+  background: #e62838;
+}
+
+.pg-scope .arc__screen {
+  position: relative;
+  background: #0b1020;
+  box-shadow:
+    inset 2px 2px 0 rgba(0, 0, 0, 0.7),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.pg-scope .arc__game {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.pg-scope .arc__canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* the whole point: no smoothing, so the pixel grid stays a pixel grid */
+  image-rendering: pixelated;
+}
+
+.pg-scope .arc__gameOver {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background: rgba(6, 8, 20, 0.82);
+}
+
+.pg-scope .arc__gameOver p {
+  margin: 0;
+  font-family: var(--pg-arcade), ui-monospace, monospace;
+  font-size: 14px;
+  color: #ffd79a;
+  text-shadow: 2px 2px 0 #0a0c1e;
+}
+
+.pg-scope .arc__gameOver button {
+  padding: 9px 16px;
+  border: 0;
+  background: #1f274a;
+  color: #fdf6e3;
+  font-family: var(--pg-arcade), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow:
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.22),
+    inset -1.5px -1.5px 0 rgba(0, 0, 0, 0.55);
+}
+
+.pg-scope .arc__gameOver button:hover {
+  background: #2c3766;
+  color: #59e8ff;
+}
+
+.pg-scope .arc__hint {
+  margin: 0;
+  text-align: center;
+  font-family: ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: rgba(202, 213, 236, 0.5);
+}
+
+.pg-scope .arc__hint kbd {
+  font: inherit;
+  padding: 1px 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ── the on-screen pad ────────────────────────────────────────────
+   Keyed on width as well as pointer type: a desktop browser at phone
+   width is how most people check a responsive layout, and gating on
+   `pointer: coarse` alone means the pad never appears there. */
+
+.pg-scope .arc__pad {
+  display: none;
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .pg-scope .arc__pad {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding-top: 10px;
+  }
+
+  .pg-scope .arc__padBtn {
+    width: 56px;
+    height: 44px;
+    border: 0;
+    background: #1f274a;
+    color: #cad5ec;
+    font-family: ui-monospace, monospace;
+    font-size: 14px;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow:
+      inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.22),
+      inset -1.5px -1.5px 0 rgba(0, 0, 0, 0.55);
+  }
+
+  .pg-scope .arc__padBtn--wide {
+    width: 92px;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+
+  .pg-scope .arc__padBtn:active {
+    background: #2c3766;
+    color: #59e8ff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-scope .arc__exit,
+  .pg-scope .arc__gameOver button {
+    transition: none;
+  }
+}

@@ -41,6 +41,17 @@ export default function GameBoy({
   onOpenWork,
   district,
 }: GameBoyProps) {
+  /*
+    WORKS lists projects, not places.
+
+    The arcade is a real discovery and counts toward the explored total,
+    but it is somewhere to go rather than something built — listing it
+    beside the eight projects would misfile it. The counter below still
+    uses the full list, so the two numbers stay honest about different
+    things.
+  */
+  const works = discoveries.filter((d) => d.kind !== "venue");
+
   const [view, setView] = useState<ViewMode>("status");
   const [trackIdx, setTrackIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -91,14 +102,14 @@ export default function GameBoy({
       } else if (k === "arrowup") {
         audio?.playBeep();
         if (view === "works") {
-          setSelectedWorkIdx((i) => (i - 1 + discoveries.length) % discoveries.length);
+          setSelectedWorkIdx((i) => (i - 1 + works.length) % works.length);
         } else if (view === "music") {
           prevTrack();
         }
       } else if (k === "arrowdown") {
         audio?.playBeep();
         if (view === "works") {
-          setSelectedWorkIdx((i) => (i + 1) % discoveries.length);
+          setSelectedWorkIdx((i) => (i + 1) % works.length);
         } else if (view === "music") {
           nextTrack();
         }
@@ -144,7 +155,7 @@ export default function GameBoy({
     if (view === "status") {
       setSoundState(!isPlaying);
     } else if (view === "works") {
-      const target = discoveries[selectedWorkIdx];
+      const target = works[selectedWorkIdx];
       if (target) {
         onWarp(target.tx, target.ty);
         onClose();
@@ -381,7 +392,7 @@ export default function GameBoy({
               <div className="gb__view gb__view--works">
                 <p className="gb__listHeading">EXPERIMENT RADAR ({found.length}/8)</p>
                 <div className="gb__worksList">
-                  {discoveries.map((d, i) => {
+                  {works.map((d, i) => {
                     const isFound = found.includes(d.id);
                     const isSel = selectedWorkIdx === i;
                     return (
@@ -606,7 +617,7 @@ export default function GameBoy({
               className="gb__dpBtn gb__dpUp"
               onClick={() => {
                 audio?.playBeep();
-                if (view === "works") setSelectedWorkIdx((i) => (i - 1 + discoveries.length) % discoveries.length);
+                if (view === "works") setSelectedWorkIdx((i) => (i - 1 + works.length) % works.length);
                 else prevTrack();
               }}
               aria-label="Up"
@@ -632,7 +643,7 @@ export default function GameBoy({
               className="gb__dpBtn gb__dpDown"
               onClick={() => {
                 audio?.playBeep();
-                if (view === "works") setSelectedWorkIdx((i) => (i + 1) % discoveries.length);
+                if (view === "works") setSelectedWorkIdx((i) => (i + 1) % works.length);
                 else nextTrack();
               }}
               aria-label="Down"

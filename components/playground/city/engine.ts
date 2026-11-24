@@ -55,7 +55,14 @@ export type EngineOptions = {
   onState: (s: GameState) => void;
   onEnter: (d: Discovery) => void;
   onToggleGameBoy?: () => void;
+  onOpenGame?: (id: ArcadeGameId) => void;
 };
+
+/* the three cabinets along the arcade's back wall, in item order */
+export type ArcadeGameId = "snake" | "breakout" | "invaders";
+const CABINET_ORDER: ArcadeGameId[] = ["snake", "breakout", "invaders"];
+
+type Cabinet = { id: ArcadeGameId; x: number; y: number };
 
 type Keys = Record<string, boolean>;
 
@@ -85,6 +92,9 @@ export class CityEngine {
   private onState: (s: GameState) => void;
   private onEnter: (d: Discovery) => void;
   private onToggleGameBoy?: () => void;
+  private onOpenGame?: (id: ArcadeGameId) => void;
+  private cabinets: Cabinet[] | null = null;
+  private nearCabinet: Cabinet | null = null;
 
   /** set by the shell while a panel, drawer or arcade game is open */
   private _paused = false;
@@ -147,6 +157,7 @@ export class CityEngine {
     this.onState = opts.onState;
     this.onEnter = opts.onEnter;
     this.onToggleGameBoy = opts.onToggleGameBoy;
+    this.onOpenGame = opts.onOpenGame;
 
     window.addEventListener("keydown", this.onKeyDown);
     window.addEventListener("keyup", this.onKeyUp);
@@ -172,7 +183,11 @@ export class CityEngine {
     if (MOVE_KEYS.has(k) || k === " " || k === "e") e.preventDefault();
     this.keys[k] = true;
 
-    if (k === "e" && this.nearby && !this._paused) {
+    if (k === "e" && this.nearCabinet && !this._paused) {
+      /* a cabinet you are standing at wins over the room it stands in,
+         or pressing E in the arcade would only ever re-open the arcade */
+      this.onOpenGame?.(this.nearCabinet.id);
+    } else if (k === "e" && this.nearby && !this._paused) {
       this.onEnter(this.nearby);
     } else if (k === "g") {
       e.preventDefault();
@@ -189,6 +204,10 @@ export class CityEngine {
   };
 
   interact() {
+    if (this.nearCabinet && !this._paused) {
+      this.onOpenGame?.(this.nearCabinet.id);
+      return;
+    }
     if (this.nearby && !this._paused) this.onEnter(this.nearby);
   }
 
@@ -358,6 +377,34 @@ export class CityEngine {
     this.py = ny;
   }
 
+  /*
+    Cabinet positions come from the venue's own item list, so moving a
+    machine in interiors.ts moves the thing you walk up to as well.
+    Worked out once: the world does not rearrange itself.
+  */
+  private arcadeCabinets(): Cabinet[] {
+    if (this.cabinets) return this.cabinets;
+
+    const hall = this.world.venues.find((v) => v.id === "arcade");
+    if (!hall) {
+      this.cabinets = [];
+      return this.cabinets;
+    }
+
+    this.cabinets = hall.venue.items
+      .filter((it) => it.k === "arcade")
+      .slice(0, CABINET_ORDER.length)
+      .map((it, i) => ({
+        id: CABINET_ORDER[i],
+        /* the tile's centre, and a little low so the player stands in
+           front of the machine rather than inside it */
+        x: (hall.x0 + it.x) * TILE + TILE / 2,
+        y: (hall.y0 + it.y) * TILE + TILE,
+      }));
+
+    return this.cabinets;
+  }
+
   private checkNearby() {
     let best: Discovery | null = null;
     let bestD = INTERACT_RANGE;
@@ -375,6 +422,32 @@ export class CityEngine {
     if (best?.id !== this.nearby?.id) {
       this.nearby = best;
       this.emit();
+    }
+
+    /* which cabinet, if any, is within reach */
+    let cab: Cabinet | null = null;
+    let cabD = INTERACT_RANGE;
+    for (const c of this.arcadeCabinets()) {
+      const dist = Math.hypot(c.x - this.px, c.y - this.py);
+      if (dist < cabD) {
+        cabD = dist;
+        cab = c;
+      }
+    }
+    this.nearCabinet = cab;
+
+    /*
+      A venue-kind discovery has no dialog to open — arriving is the
+      whole of it — so it marks itself found on arrival instead, which
+      is what keeps the explored counter able to reach its total.
+    */
+    if (best && best.kind === "venue") {
+      if (bestD < 22 && !this.found.has(best.id)) {
+        this.markFound(best.id);
+        this.audio?.discover();
+      }
+      this.armed = true;
+      return;
     }
 
     if (best && bestD < 22) {

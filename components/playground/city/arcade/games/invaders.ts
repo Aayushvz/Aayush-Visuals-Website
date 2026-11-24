@@ -128,13 +128,15 @@ export function stepInvaders(
   let enemies = s.enemies;
   let score = s.score;
   if (shot) {
+    /* bound to a const so the narrowing survives into the closure */
+    const live = shot;
     const hitIndex = enemies.findIndex(
       (e) =>
         e.alive &&
-        shot.x >= e.x - ENEMY_W / 2 &&
-        shot.x <= e.x + ENEMY_W / 2 &&
-        shot.y >= e.y - ENEMY_H / 2 &&
-        shot.y <= e.y + ENEMY_H / 2
+        live.x >= e.x - ENEMY_W / 2 &&
+        live.x <= e.x + ENEMY_W / 2 &&
+        live.y >= e.y - ENEMY_H / 2 &&
+        live.y <= e.y + ENEMY_H / 2
     );
     if (hitIndex >= 0) {
       enemies = enemies.map((e, i) => (i === hitIndex ? { ...e, alive: false } : e));

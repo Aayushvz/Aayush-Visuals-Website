@@ -47,6 +47,13 @@ export type Discovery = {
   tx: number;
   ty: number;
   label: string;
+  /*
+    "work" is a project on show; "venue" is a place that is only a
+    place. Both count toward the explored total — the arcade genuinely
+    is somewhere to find — but the Game Boy's WORKS list filters to
+    works, so a games hall never files itself among the projects.
+  */
+  kind?: "work" | "venue";
 };
 
 /** a building whose roof is cut away so the street can see inside */
@@ -486,4 +493,5 @@ export const DISCOVERIES: Discovery[] = [
   { id: "yantra", title: "Yantra", tx: 7, ty: 34, label: "Festival Hall" },
   { id: "mike-tyson-invitational", title: "Mike Tyson Invitational", tx: 31, ty: 34, label: "Iron Forge Gym" },
   { id: "dropby", title: "DropBy", tx: 55, ty: 46, label: "Brand House" },
+  { id: "arcade", title: "The Arcade", tx: 19, ty: 46, label: "Neon Arcade", kind: "venue" },
 ];

@@ -7,6 +7,8 @@ import { descentCards } from "../descent/cards";
 import { CityAudio } from "./audio";
 import { CityEngine, type GameState } from "./engine";
 import { DISCOVERIES, type Discovery } from "./world";
+import ArcadeOverlay from "./arcade/ArcadeOverlay";
+import type { ArcadeGameId } from "./engine";
 import GameBoy from "./GameBoy";
 import "./city.css";
 
@@ -33,6 +35,8 @@ export default function CityExperience({
   const [hud, setHud] = useState<GameState | null>(null);
   const [open, setOpen] = useState<Discovery | null>(null);
   const [gameBoyOpen, setGameBoyOpen] = useState(initialGameBoy);
+  /* which cabinet is being played, if any */
+  const [game, setGame] = useState<ArcadeGameId | null>(null);
   const [muted, setMuted] = useState(!initialSound);
   const audioRef = useRef<CityAudio | null>(null);
 
@@ -72,6 +76,12 @@ export default function CityExperience({
         setGameBoyOpen(false);
         audio.discover();
         setOpen(d);
+      },
+      onOpenGame: (id) => {
+        /* the city stops entirely while a cabinet is up: one loop at a
+           time, never two */
+        engine.paused = true;
+        setGame(id);
       },
       onToggleGameBoy: () => {
         setGameBoyOpen((prev) => {
@@ -513,6 +523,16 @@ export default function CityExperience({
           district={hud?.district ?? "Downtown"}
         />
       </div>
+
+      {game && (
+        <ArcadeOverlay
+          gameId={game}
+          onClose={() => {
+            setGame(null);
+            if (engineRef.current) engineRef.current.paused = false;
+          }}
+        />
+      )}
     </div>
   );
 }
