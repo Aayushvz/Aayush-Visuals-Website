@@ -192,12 +192,8 @@ export class CityEngine {
     if (MOVE_KEYS.has(k) || k === " " || k === "e") e.preventDefault();
     this.keys[k] = true;
 
-    if (k === "e" && this.nearCabinet && !this._paused) {
-      /* a cabinet you are standing at wins over the room it stands in,
-         or pressing E in the arcade would only ever re-open the arcade */
-      this.onOpenGame?.(this.nearCabinet.id);
-    } else if (k === "e" && this.nearby && !this._paused) {
-      this.onEnter(this.nearby);
+    if (k === "e" && !this._paused) {
+      this.press();
     } else if (k === "g") {
       e.preventDefault();
       this.onToggleGameBoy?.();
@@ -213,11 +209,36 @@ export class CityEngine {
   };
 
   interact() {
-    if (this.nearCabinet && !this._paused) {
+    if (!this._paused) this.press();
+  }
+
+  /*
+    What E does, wherever it comes from — the key, or the phone button.
+
+    An arcade IS its machine: pressing E anywhere inside one starts its
+    game, rather than only on the single tile in front of the cabinet.
+    Standing in the middle of a room called Brickfall Arcade and having
+    E do nothing useful is how this read as "the games are not opening".
+
+    A venue never opens a project panel. It has no project behind it, so
+    that panel came up holding nothing but its own title and a way out.
+  */
+  private press() {
+    if (this.nearCabinet) {
       this.onOpenGame?.(this.nearCabinet.id);
       return;
     }
-    if (this.nearby && !this._paused) this.onEnter(this.nearby);
+
+    const here = this.nearby;
+    if (!here) return;
+
+    const game = GAME_VENUES[here.id];
+    if (game) {
+      this.onOpenGame?.(game);
+      return;
+    }
+
+    if (here.kind !== "venue") this.onEnter(here);
   }
 
   setDay(day: boolean) {
@@ -454,7 +475,23 @@ export class CityEngine {
         this.markFound(best.id);
         this.audio?.discover();
       }
-      this.armed = true;
+
+      /*
+        Walking in starts the game, the way walking into a project opens
+        its panel. The arm latch is what makes that bearable: it drops
+        when the game opens, so closing it while you are still standing
+        in the room does not instantly reopen it, and it only resets
+        once you have stepped well clear of the building.
+      */
+      const game = GAME_VENUES[best.id];
+      if (game && bestD < 22) {
+        if (this.armed && !this._paused) {
+          this.armed = false;
+          this.onOpenGame?.(game);
+        }
+      } else if (bestD > 32) {
+        this.armed = true;
+      }
       return;
     }
 
