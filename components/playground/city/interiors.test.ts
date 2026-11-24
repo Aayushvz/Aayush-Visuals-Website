@@ -111,9 +111,21 @@ test("each building has its own look", () => {
   }
 });
 
-test("the arcade has exactly three playable cabinets", () => {
-  const cabinets = VENUES.arcade.items.filter((i) => i.k === "arcade");
-  assert.equal(cabinets.length, 3);
+test("each arcade holds exactly one playable cabinet", () => {
+  for (const id of ["webline", "brickfall", "skyward"]) {
+    const cabinets = VENUES[id].items.filter((i) => i.k === "arcade");
+    assert.equal(cabinets.length, 1, `${id} should hold one machine`);
+  }
+});
+
+test("every arcade carries its own marker colour", () => {
+  const arcades = DISCOVERIES.filter((d) => d.kind === "venue");
+  assert.equal(arcades.length, 3);
+  const tints = new Set(arcades.map((d) => d.tint));
+  assert.equal(tints.size, 3, "two arcades share a colour");
+  for (const d of arcades) {
+    assert.match(d.tint ?? "", /^#[0-9a-f]{6}$/i, `${d.id} has no colour`);
+  }
 });
 
 test("every discovery has a venue to stand in", () => {

@@ -531,6 +531,17 @@
   display: none;
   touch-action: none;
   user-select: none;
+  /*
+    Above .coc__panelBackdrop (94).
+
+    The backdrop is an invisible full-screen catcher that closes a panel
+    when you tap outside it, and these controls had no z-index at all —
+    so on a phone it sat over the joystick and the E button and ate
+    every touch. The panel became a trap: you could not walk out of the
+    building you were being told about. Tapping anywhere else still
+    closes it.
+  */
+  z-index: 96;
 }
 
 .coc__mobileActions {

@@ -72,9 +72,20 @@ export default function CityExperience({
       canvas: cv,
       onState: setHud,
       onEnter: (d) => {
-        engine.paused = true;
+        /*
+          The city keeps running behind a project panel.
+
+          Pausing here made the panel a trap: it opened as you walked
+          up, and the only way out was the button, because the hero
+          could no longer move. Leaving the engine live means walking
+          away is itself the way to dismiss it — which is what the
+          effect below acts on. Full-screen overlays (the Game Boy, a
+          cabinet) still stop the city, because there is nothing to walk
+          away from while they are up.
+        */
         setGameBoyOpen(false);
         audio.discover();
+        engine.markFound(d.id);
         setOpen(d);
       },
       onOpenGame: (id) => {
@@ -137,12 +148,31 @@ export default function CityExperience({
 
   const closePanel = useCallback(() => {
     const e = engineRef.current;
-    if (e && open) {
-      e.markFound(open.id);
-      e.paused = false;
-    }
+    /* a panel opened from the Game Boy did pause the city; one opened by
+       walking up did not, and unpausing an unpaused engine is a no-op */
+    if (e) e.paused = false;
     setOpen(null);
-  }, [open]);
+  }, []);
+
+  /*
+    Walk away and the panel goes with you.
+
+    hud.nearby is already recomputed every frame from the hero's
+    distance to each discovery, so leaving the building's radius simply
+    stops naming this panel's venue — no second distance check, and no
+    way for the two to disagree.
+  */
+  useEffect(() => {
+    if (!open || !hud) return;
+    /*
+      Only a panel you walked up to closes by walking away. One opened
+      from the Game Boy's works list pauses the city, which freezes
+      hud.nearby wherever the hero happened to be standing — acting on
+      that stale value would slam the panel shut the instant it opened.
+    */
+    if (engineRef.current?.paused) return;
+    if (hud.nearby?.id !== open.id) setOpen(null);
+  }, [hud, open]);
 
   useEffect(() => {
     if (!open) return;

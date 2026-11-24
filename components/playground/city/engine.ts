@@ -58,9 +58,18 @@ export type EngineOptions = {
   onOpenGame?: (id: ArcadeGameId) => void;
 };
 
-/* the three cabinets along the arcade's back wall, in item order */
 export type ArcadeGameId = "snake" | "breakout" | "invaders";
-const CABINET_ORDER: ArcadeGameId[] = ["snake", "breakout", "invaders"];
+
+/*
+  Which venue holds which game. Keyed by venue id rather than by a
+  cabinet's position, so a machine can be moved anywhere inside its room
+  without changing what it opens.
+*/
+const GAME_VENUES: Record<string, ArcadeGameId> = {
+  webline: "snake",
+  brickfall: "breakout",
+  skyward: "invaders",
+};
 
 type Cabinet = { id: ArcadeGameId; x: number; y: number };
 
@@ -385,23 +394,22 @@ export class CityEngine {
   private arcadeCabinets(): Cabinet[] {
     if (this.cabinets) return this.cabinets;
 
-    const hall = this.world.venues.find((v) => v.id === "arcade");
-    if (!hall) {
-      this.cabinets = [];
-      return this.cabinets;
-    }
-
-    this.cabinets = hall.venue.items
-      .filter((it) => it.k === "arcade")
-      .slice(0, CABINET_ORDER.length)
-      .map((it, i) => ({
-        id: CABINET_ORDER[i],
+    const found: Cabinet[] = [];
+    for (const hall of this.world.venues) {
+      const game = GAME_VENUES[hall.id];
+      if (!game) continue;
+      const machine = hall.venue.items.find((it) => it.k === "arcade");
+      if (!machine) continue;
+      found.push({
+        id: game,
         /* the tile's centre, and a little low so the player stands in
            front of the machine rather than inside it */
-        x: (hall.x0 + it.x) * TILE + TILE / 2,
-        y: (hall.y0 + it.y) * TILE + TILE,
-      }));
+        x: (hall.x0 + machine.x) * TILE + TILE / 2,
+        y: (hall.y0 + machine.y) * TILE + TILE,
+      });
+    }
 
+    this.cabinets = found;
     return this.cabinets;
   }
 
@@ -1241,7 +1249,9 @@ export class CityEngine {
         ? "rgba(34, 197, 94, 0.55)"
         : near
           ? "rgba(251, 191, 36, 0.7)"
-          : "rgba(56, 189, 248, 0.45)";
+          : d.tint
+            ? d.tint
+            : "rgba(56, 189, 248, 0.45)";
       ctx.lineWidth = 0.8;
       ctx.stroke();
 
@@ -1252,7 +1262,7 @@ export class CityEngine {
         ? "#86efac"
         : near
           ? "#fef08a"
-          : "#bae6fd";
+          : (d.tint ?? "#bae6fd");
       ctx.fillText(label, cx, py + 0.5);
 
       ctx.restore();
@@ -1402,22 +1412,31 @@ export class CityEngine {
         by = cy + Math.sin(a) * (R - 6);
       }
       const done = this.found.has(d.id);
+      /* an arcade keeps its own colour on the radar too, so the three
+         games are told apart at a glance rather than by walking to them */
+      const tint = d.tint ?? "#9df3ff";
       if (!done) {
-        ctx.fillStyle = "rgba(89,232,255,0.3)";
+        ctx.globalAlpha = 0.3;
+        ctx.fillStyle = tint;
         ctx.beginPath();
         ctx.arc(bx, by, edge ? 4 : 6, 0, Math.PI * 2);
         ctx.fill();
+        ctx.globalAlpha = 1;
       }
-      ctx.fillStyle = done ? "rgba(89,232,255,0.45)" : "#9df3ff";
+      ctx.globalAlpha = done ? 0.45 : 1;
+      ctx.fillStyle = tint;
       ctx.beginPath();
       ctx.arc(bx, by, edge ? 2 : 2.6, 0, Math.PI * 2);
       ctx.fill();
+      ctx.globalAlpha = 1;
       if (!done && !edge) {
-        ctx.strokeStyle = "rgba(89,232,255,0.5)";
+        ctx.globalAlpha = 0.5;
+        ctx.strokeStyle = tint;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(bx, by, 5 + Math.sin(performance.now() / 300) * 1.5, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.globalAlpha = 1;
       }
     }
 

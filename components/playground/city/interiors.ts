@@ -303,29 +303,61 @@ export const VENUES: Record<string, Venue> = {
   },
 
   /*
-    The one building that is not an exhibit.
+    Three buildings that are not exhibits.
 
-    Three cabinets along the back wall, left to right: Webline,
-    Brickfall, Skyward. The engine maps them to games in exactly that
-    order, so moving one here moves which game it opens — keep the row
-    in order unless you change the mapping with it.
+    Each arcade holds one machine, and the engine reads the game from
+    the venue's id rather than from the item's position — so a cabinet
+    can be moved anywhere inside its room without changing which game it
+    opens.
   */
-  arcade: {
-    name: "Neon Arcade",
+  webline: {
+    name: "Webline Arcade",
     pal: P.arcadeHall,
     items: [
-      { k: "arcade", x: 1, y: 0 },
       { k: "arcade", x: 3, y: 0 },
-      { k: "arcade", x: 5, y: 0 },
       { k: "counter", x: 0, y: 3, w: 2, h: 1 },
       { k: "sofa", x: 4, y: 4, w: 3, h: 1 },
-      { k: "table", x: 2, y: 4, w: 1, h: 1 },
       { k: "plant", x: 6, y: 2 },
     ],
     workers: [
-      { x: 1, y: 1, variant: 1, doing: "idle" },
-      { x: 4, y: 1, variant: 3, doing: "idle" },
+      { x: 3, y: 1, variant: 1, doing: "idle" },
       { x: 0, y: 2, variant: 0, doing: "serve" },
+    ],
+  },
+
+  brickfall: {
+    name: "Brickfall Arcade",
+    pal: {
+      floor: "#4a3350", floorAlt: "#432e49", wall: "#2e1f38", wallTrim: "#7d4f5a",
+      accent: "#fb923c", accent2: "#49c6e8", wood: "#5a3f4a",
+    },
+    items: [
+      { k: "arcade", x: 3, y: 0 },
+      { k: "counter", x: 5, y: 3, w: 2, h: 1 },
+      { k: "bench", x: 1, y: 4, w: 2, h: 1 },
+      { k: "plant", x: 0, y: 2 },
+    ],
+    workers: [
+      { x: 3, y: 1, variant: 3, doing: "idle" },
+      { x: 6, y: 2, variant: 2, doing: "serve" },
+    ],
+  },
+
+  skyward: {
+    name: "Skyward Arcade",
+    pal: {
+      floor: "#33355a", floorAlt: "#2e3050", wall: "#1f2038", wallTrim: "#5a4f8d",
+      accent: "#c084fc", accent2: "#e8c53f", wood: "#423f63",
+    },
+    items: [
+      { k: "arcade", x: 3, y: 0 },
+      { k: "shelf", x: 0, y: 5, w: 2, h: 1 },
+      { k: "sofa", x: 4, y: 4, w: 3, h: 1 },
+      { k: "plant", x: 6, y: 1 },
+    ],
+    workers: [
+      { x: 3, y: 1, variant: 0, doing: "idle" },
+      { x: 5, y: 2, variant: 1, doing: "idle" },
     ],
   },
 };

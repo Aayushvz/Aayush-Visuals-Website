@@ -54,6 +54,12 @@ export type Discovery = {
     works, so a games hall never files itself among the projects.
   */
   kind?: "work" | "venue";
+  /*
+    The marker colour. Works share the default pale blue because they
+    are one kind of thing; the arcades each take their own, which is
+    what lets you pick a game out of the skyline from across the map.
+  */
+  tint?: string;
 };
 
 /** a building whose roof is cut away so the street can see inside */
@@ -493,5 +499,8 @@ export const DISCOVERIES: Discovery[] = [
   { id: "yantra", title: "Yantra", tx: 7, ty: 34, label: "Festival Hall" },
   { id: "mike-tyson-invitational", title: "Mike Tyson Invitational", tx: 31, ty: 34, label: "Iron Forge Gym" },
   { id: "dropby", title: "DropBy", tx: 55, ty: 46, label: "Brand House" },
-  { id: "arcade", title: "The Arcade", tx: 19, ty: 46, label: "Neon Arcade", kind: "venue" },
+  /* the three arcades, each its own building and its own colour */
+  { id: "webline", title: "Webline", tx: 7, ty: 46, label: "Webline Arcade", kind: "venue", tint: "#4ade80" },
+  { id: "brickfall", title: "Brickfall", tx: 19, ty: 46, label: "Brickfall Arcade", kind: "venue", tint: "#fb923c" },
+  { id: "skyward", title: "Skyward", tx: 43, ty: 46, label: "Skyward Arcade", kind: "venue", tint: "#c084fc" },
 ];
