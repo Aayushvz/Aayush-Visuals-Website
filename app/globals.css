@@ -800,8 +800,15 @@ html.has-cursor .cursorRing {
 .mobileNav--glass {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 60%, rgba(255, 255, 255, 0.08));
-  -webkit-backdrop-filter: blur(28px) saturate(160%) brightness(1.04);
-  backdrop-filter: blur(28px) saturate(160%) brightness(1.04);
+  /*
+    This bar is position: fixed, so the browser re-samples and re-blurs
+    whatever is behind it on every scroll frame. 28px is a wide sample
+    radius to pay for at 60fps on a phone, and at a 58px bar height the
+    difference between 28 and 14 is not visible. The saturate and
+    brightness stay: they cost almost nothing next to the blur radius.
+  */
+  -webkit-backdrop-filter: blur(14px) saturate(160%) brightness(1.04);
+  backdrop-filter: blur(14px) saturate(160%) brightness(1.04);
   border: 1px solid rgba(255, 255, 255, 0.3);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45),
     inset 0 -1px 0 rgba(255, 255, 255, 0.08),
@@ -5433,9 +5440,16 @@ html.has-cursor .cursorRing {
   height: 58px;
   border-radius: 18px;
   padding: 0 8px;
-  /* Apple glass theme */
-  -webkit-backdrop-filter: blur(28px) saturate(160%) brightness(1.04);
-  backdrop-filter: blur(28px) saturate(160%) brightness(1.04);
+  /*
+    Apple glass theme.
+
+    14px, not 28px. This bar is position: fixed, so the browser
+    re-samples and re-blurs what is behind it on every scroll frame, and
+    a wide sample radius is the most expensive part of that. At a 58px
+    bar the two are indistinguishable; at 60fps on a phone they are not.
+  */
+  -webkit-backdrop-filter: blur(14px) saturate(160%) brightness(1.04);
+  backdrop-filter: blur(14px) saturate(160%) brightness(1.04);
   transition: background-color 0.55s ease, color 0.55s ease,
     border-color 0.55s ease, box-shadow 0.55s ease;
 }
@@ -10790,7 +10804,21 @@ html.contact-page-active body {
   background: #ffffff;
   box-shadow: 0 0 5px rgba(255, 255, 255, 0.8), 0 0 10px rgba(167, 139, 250, 0.45);
   animation: seaTwinkle ease-in-out infinite alternate;
-  will-change: transform, opacity;
+  /*
+    No will-change here.
+
+    There are 56 of these, 12 embers and 2 shooting stars — 70 elements,
+    each 3x3px, and this line gave every one of them its own compositor
+    layer. The footer is position: sticky and on screen from scrollY 0,
+    so those 70 layers were live for the whole 14,000px scroll, not just
+    at the bottom of the page. On a phone that is real GPU memory and
+    real per-frame compositing for decoration nine pixels square.
+
+    will-change exists to pre-promote elements whose transforms would be
+    expensive to repaint. For a 3px dot the promotion costs more than the
+    paint it saves, and an opacity animation is composited anyway while
+    it runs.
+  */
 }
 
 @keyframes seaTwinkle {
@@ -10966,7 +10994,8 @@ html.contact-page-active body {
   box-shadow: 0 0 3px #ffaa00, 0 0 6px #ff4500;
   pointer-events: none;
   animation: seaEmberFloat infinite ease-out;
-  will-change: transform, opacity;
+  /* promoted per-particle for the same reason the stars were, and with
+     the same cost — see the note on .seaFooter__star */
 }
 @keyframes seaEmberFloat {
   0% {
