@@ -43,7 +43,7 @@ const nextConfig: NextConfig = {
         /* playground and skills were outside this list, so their posters,
            demo videos (~4 MB) and the six Skills images came back as a 304
            round trip on every visit */
-        source: "/:dir(gallery|services|projects|logos|hero|footer|about|playground|skills)/:path*",
+        source: "/:dir(gallery|services|projects|logos|hero|footer|about|playground|skills|stack|cat-dashboard)/:path*",
         headers: [
           {
             key: "Cache-Control",

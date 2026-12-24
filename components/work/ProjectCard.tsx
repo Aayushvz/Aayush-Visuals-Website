@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import PageLink from "@/components/PageLink";
 import { workCursorProps } from "@/components/projects/ProjectCursor";
 import { saveOrigin } from "@/lib/navOrigin";
-import type { WorkItem } from "./worksData";
+import type { WorkItem } from "./works";
 import ProjectMedia from "@/components/projects/ProjectMedia";
 
 /*

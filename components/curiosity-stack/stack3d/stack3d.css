@@ -1,0 +1,20 @@
+.stack3d__canvas {
+  position: absolute;
+  display: block;
+  /* sideways turns a box, up and down still scrolls the page */
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the buttons sit over the boxes for the keyboard; the pointer goes
+   straight through to the canvas, which knows the real shapes */
+.stack3d__key {
+  all: unset;
+  position: absolute;
+  pointer-events: none;
+  border-radius: 6px;
+}
+.stack3d__key:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
+}

@@ -191,7 +191,7 @@ Each of these would change the look, even slightly, or is a large refactor that 
 | U10 | **The `/work` first row fades in only after hydration** (framer `initial={{opacity:0}}`). | Removing the fade changes the entrance. | Earlier largest paint on `/work`, especially on phones. |
 | U11 | **The case-study hero image has no `width`/`height` attributes** and no AVIF source. | CLS already measures 0. Adding dimensions could change how the image sizes where the CSS relies on its intrinsic size. | Robustness only. |
 | U12 | **`ProjectMedia` plays its loops even under reduced motion.** | Fixing it changes what reduced-motion visitors see. Worth doing for accessibility, but it is a look change for them. | Accessibility. |
-| U13 | **Smaller items.** `PrefetchWorkMedia` watches a section that isn't on `/`, so it does nothing. The playground sphere re-renders all 26 cards when the front card changes. The `/api/shotsu` rate-limit map grows without bound and keeps generating after the client disconnects. The hero's source still lives under `components/test/zhu/`. | Low impact on page speed, or housekeeping. | Minor. |
+| U13 | **Smaller items.** `PrefetchWorkMedia` watches a section that isn't on `/`, so it does nothing. The playground sphere re-renders all 26 cards when the front card changes. The hero's source still lives under `components/test/zhu/`. | Low impact on page speed, or housekeeping. | Minor. |
 
 ---
 
@@ -275,7 +275,7 @@ Every change carries a comment in the code explaining the problem and why the fi
 
 | Layer | What it uses |
 |---|---|
-| Framework | **Next.js 16.2** (App Router, Turbopack build), **React 19.2**, TypeScript. Every page is static (SSG): 19 case studies come from `generateStaticParams`. The only dynamic route is `/api/shotsu`. Deploys on Vercel. |
+| Framework | **Next.js 16.2** (App Router, Turbopack build), **React 19.2**, TypeScript. Every page is static (SSG): 19 case studies come from `generateStaticParams`. Deploys on Vercel. |
 | Styling | Hand-written CSS: one 13,400-line `app/globals.css` plus per-feature CSS files. Tokens are CSS variables. No Tailwind, no CSS-in-JS. |
 | 3D, hero | **three.js 0.186 + @react-three/fiber 9 + @react-three/drei 10**. One canvas holds an extruded logo mark with a glass/refraction shader: the scene is drawn into a 4x MSAA buffer and seen through the mark. A custom fbm-noise backdrop shader is rendered live into an environment cube, so the mark reflects its own background. The mark rotates under drag with springs, and the camera orbits and rises with scroll. Scroll reaches the scene through a shared ref, so scrolling never re-renders React. |
 | 3D, Statement section | Four tool logos (Figma, Framer, Claude, Vector), each turned from SVG into an `ExtrudeGeometry` with a clearcoat `MeshPhysicalMaterial`. Each has its own small canvas, which renders only while visible. |
@@ -286,7 +286,32 @@ Every change carries a comment in the code explaining the problem and why the fi
 | Motion | **framer-motion 12**, CSS keyframes, and WAAPI for the preloader. `AnimationBudget` pauses CSS animations in off-screen sections, and now in hidden sticky footers too. |
 | Loading | Below-the-fold home sections load through `DeferUntilNear` + `next/dynamic`. Images are raw `<img>`/`<picture>` in WebP/AVIF, pre-optimised with sharp. Videos are webm/mp4, played by visibility. |
 | Fonts | `next/font`. **Aeonik** (local, 5 weights) is the interface face. Archivo and Instrument Serif are preloaded too. Cinzel, Inter, Caveat, Permanent Marker and Grenze Gotisch load only where they are used. |
-| AI assistant | The "Shotsu" orb calls `/api/shotsu` (Anthropic SDK, streaming), server-side only. |
+| Chatbot | The "Shotsu" orb answers in the browser from `lib/shotsu` (`brain.ts`, `knowledge.ts`). No API, no key, no network. |
+
+---
+
+## December 2026 pass
+
+Production build, headless Chrome. "First visit" means the intro plays. Phone is 390 px wide at 4x CPU slowdown.
+
+| Homepage | Before | After |
+|---|---|---|
+| Desktop, first visit until usable | 3.75 s | 2.1 to 2.2 s |
+| Desktop, same but a browser that has never drawn the page's 3D | not measured | 3.4 s |
+| Desktop, longest freeze while loading | 1.48 s | under 0.1 s |
+| Desktop, scroll | 33 fps | 59 fps |
+| Phone, scroll | 10 fps | 37 to 40 fps |
+| JavaScript / CSS sent | 631 / 85 KB | 545 / 69 KB |
+
+A brand-new browser profile still has one freeze of about 0.6 s on desktop while the graphics driver compiles the shaders.
+
+What did it:
+
+- **Sticky footers** on the work and case study pages animated behind the page all the time. They now sleep until they are close (case study on a phone: 32 to 46 fps).
+- **The boxes and the logos** are prepared one piece per frame, not in one go (longest stall on a phone: 0.33 s to about 0.1 s).
+- **Project data** (280 KB) stays on the server; pages receive only what their cards show.
+- **Unused code**: 554 dead CSS class names and about 20 unused component files removed. `scripts/css-unused.mjs` lists new ones; `--write` removes them.
+- **Intro** is shorter, and scrolling is free as soon as the sheet starts to lift.
 
 ---
 

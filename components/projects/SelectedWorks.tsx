@@ -1,7 +1,7 @@
 "use client";
 
 import PageLink from "@/components/PageLink";
-import { SELECTED_PROJECTS } from "./projectData";
+import type { ProjectCardData } from "./card";
 import { workCursorProps } from "./ProjectCursor";
 import { saveOrigin } from "@/lib/navOrigin";
 import ProjectMedia from "./ProjectMedia";
@@ -28,7 +28,7 @@ import ArrowUpRight from "./ArrowUpRight";
 /* flip leads the row with the narrow slot instead of the wide one */
 type Row = { items: [number, number]; flip?: boolean };
 
-/* Positions in SELECTED_PROJECTS, whose running order is set in
+/* Positions in the reel (SELECTED_PROJECTS), whose running order is set in
    projectData. This file owns the layout, not the lineup. */
 const ROWS: Row[] = [
   { items: [0, 1] },
@@ -43,17 +43,17 @@ const ROWS: Row[] = [
   this throws for its sibling (a project with no row to sit in). The section
   is prerendered, so both fail the build instead of reaching anyone.
 */
-const PLANNED = ROWS.flatMap((row) => row.items);
-if (PLANNED.length !== SELECTED_PROJECTS.length) {
+function checkPlan(count: number) {
+  const planned = ROWS.flatMap((row) => row.items).length;
+  if (planned === count) return;
   throw new Error(
-    `SelectedWorks' ROWS plan covers ${PLANNED.length} slots, but ` +
-      `SELECTED_PROJECTS has ${SELECTED_PROJECTS.length}. Add or remove a ` +
+    `SelectedWorks' ROWS plan covers ${planned} slots, but ` +
+      `SELECTED_PROJECTS has ${count}. Add or remove a ` +
       `row so every selected project has somewhere to render.`,
   );
 }
 
-function Work({ index }: { index: number }) {
-  const p = SELECTED_PROJECTS[index];
+function Work({ p }: { p: ProjectCardData }) {
   const src = p.bgVideoUrl ?? p.cover;
 
   return (
@@ -94,7 +94,8 @@ function Work({ index }: { index: number }) {
   );
 }
 
-export default function SelectedWorks() {
+export default function SelectedWorks({ projects }: { projects: ProjectCardData[] }) {
+  checkPlan(projects.length);
   return (
     <div className="selWorks__list">
       {ROWS.map((row, ri) => (
@@ -105,7 +106,7 @@ export default function SelectedWorks() {
           }
         >
           {row.items.map((i) => (
-            <Work key={SELECTED_PROJECTS[i].id} index={i} />
+            <Work key={projects[i].id} p={projects[i]} />
           ))}
         </div>
       ))}

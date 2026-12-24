@@ -18,6 +18,7 @@ import {
 } from "./CaseBlocks";
 import { Blocks } from "./CaseSections";
 import BackToTop from "./BackToTop";
+import SlantRise from "./SlantRise";
 import ExtCta from "@/components/ExtCta";
 import type { CSSProperties } from "react";
 import "./case.css";
@@ -459,6 +460,8 @@ export default function CaseStudyPage({ project }: { project: Project }) {
                   ) : null}
                   <Marks />
                 </div>
+                <SlantRise />
+                <SlantRise edge="bottom" />
               </section>
             ) : null}
 
@@ -663,6 +666,8 @@ export default function CaseStudyPage({ project }: { project: Project }) {
                 <div className="csSec__body">
                   <Blocks groups={story.reflection} />
                 </div>
+                <SlantRise />
+                <SlantRise edge="bottom" />
               </section>
             ) : null}
 
@@ -755,7 +760,13 @@ export default function CaseStudyPage({ project }: { project: Project }) {
           <HomeContact />
         </main>
 
-        <Footer />
+        {/* where the footer falls in the flow: AnimationBudget keeps its night
+            sky still until this comes near (it is sticky, so it is always
+            "on screen" behind the page) */}
+        <div aria-hidden data-anim-anchor="" />
+        <div className="hpParallax__footerWrap">
+          <Footer />
+        </div>
       </div>
 
       <BackToTop />

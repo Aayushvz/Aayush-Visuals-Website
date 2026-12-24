@@ -54,7 +54,14 @@ export default function ProjectMedia({
 
   useEffect(() => {
     const v = videoRef.current;
-    if (!v || eager) return;
+    if (!v) return;
+    /* someone who asked for less motion gets the still */
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      v.removeAttribute("autoplay");
+      v.pause();
+      return;
+    }
+    if (eager) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {

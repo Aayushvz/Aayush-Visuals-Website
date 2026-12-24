@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import ProjectCard from "./ProjectCard";
-import { WORKS, WORK_CATEGORIES, filterWorks } from "./worksData";
+import { WORK_CATEGORIES, filterWorks, type WorkItem } from "./works";
 
 /*
   The /work projects listing: an editorial header, a working search field, a
@@ -11,11 +11,11 @@ import { WORKS, WORK_CATEGORIES, filterWorks } from "./worksData";
   card opens the project's full Figma-styled case study page at /work/[id].
 */
 
-export default function WorksSection() {
+export default function WorksSection({ works }: { works: WorkItem[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("All");
 
-  const results = useMemo(() => filterWorks(WORKS, category, query), [category, query]);
+  const results = useMemo(() => filterWorks(works, category, query), [works, category, query]);
 
   return (
     <section className="worksSection" id="work">

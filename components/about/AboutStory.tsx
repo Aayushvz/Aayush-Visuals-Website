@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Reveal, { RevealImage } from "./Reveal";
 import { FORMATION, MILESTONES } from "./story";
+import type { ProjectCardData } from "@/components/projects/card";
 import WorkHero from "@/components/work/WorkHero";
 import "./about-story.css";
 
@@ -121,7 +122,7 @@ export default function AboutStory({ sectionRef }: Props) {
   that slides over it. Split into a second component purely so the page can
   put the banner between them without either half knowing about it.
 */
-export function AboutStoryLower({ sectionRef }: Props) {
+export function AboutStoryLower({ sectionRef, projects }: Props & { projects: ProjectCardData[] }) {
   return (
     <>
       {/* ================= 03 · JOURNEY =================
@@ -183,7 +184,7 @@ export function AboutStoryLower({ sectionRef }: Props) {
           the front card is a live link into that project, and the CTA leads
           to the full grid. */}
       <section className="abAct--work" ref={sectionRef(4)} id="ch-04">
-        <WorkHero />
+        <WorkHero projects={projects} />
       </section>
 
     </>

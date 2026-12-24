@@ -23,7 +23,8 @@ import { hasWebGL } from "@/lib/webgl";
   WebGL the poster stays and the name + a flat SVG mark are shown instead.
 */
 
-const Scene = dynamic(() => import("./Scene"), { ssr: false });
+const loadScene = () => import("./Scene");
+const Scene = dynamic(loadScene, { ssr: false });
 
 /* the tagline's role word, cycling quietly through the others */
 const ROLE_WORDS = [
@@ -103,6 +104,13 @@ function FlatMark({ className }: { className?: string }) {
   About follows it in flow (globals.css: .zh--embedded + .aboutStage).
 */
 export default function ZhuHero({ embedded = false }: { embedded?: boolean }) {
+  /* Asked for as the hero hydrates, not once it has been checked for WebGL:
+     on a first visit that check alone waits for the graphics process to
+     start, and the download can happen meanwhile. Not at the top of the file,
+     because other pages run this file too without ever showing the hero. */
+  useState(() => {
+    if (typeof window !== "undefined") loadScene().catch(() => {});
+  });
   const [gl, setGl] = useState<boolean | null>(null);
   const [reduced, setReduced] = useState(false);
   const [entered, setEntered] = useState(false);

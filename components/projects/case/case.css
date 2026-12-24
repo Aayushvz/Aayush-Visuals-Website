@@ -200,15 +200,6 @@
 
 /* ---------- shared type ---------- */
 
-.cs__eyebrow {
-  font-size: var(--cs-t-micro);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  line-height: 1;
-  margin: 0;
-}
-
 .cs__body {
   font-size: var(--cs-t-body);
   line-height: 1.55;
@@ -533,11 +524,6 @@
   border: 1px solid color-mix(in srgb, var(--cs-ink) 18%, transparent);
   border-radius: 999px;
   padding: 0.62em 1.05em;
-}
-
-.csHero__tag--quiet {
-  color: var(--cs-mute);
-  border-color: color-mix(in srgb, var(--cs-ink) 11%, transparent);
 }
 
 .csHero__cols {
@@ -988,9 +974,7 @@
 .csAbout > *,
 .csFeature__head > *,
 .csDetails > *,
-.csSec__head > *,
-.csHero__facts > *,
-.csHero__fact > * {
+.csSec__head > * {
   min-width: 0;
 }
 
@@ -1887,13 +1871,6 @@
   margin-top: var(--cs-sm);
 }
 
-.csNext__no,
-.csNext__year {
-  font-size: var(--cs-t-micro);
-  color: var(--cs-mute);
-  font-variant-numeric: tabular-nums;
-}
-
 .csNext__title,
 .csNext__cat {
   display: block;
@@ -2038,12 +2015,6 @@
 .csTop:active {
   transform: scale(0.94);
   transition-duration: var(--dur-press, 130ms);
-}
-
-/* ---------- foot ---------- */
-
-.csFoot {
-  padding-bottom: var(--cs-2xl);
 }
 
 /* ---------- focus ---------- */
@@ -2469,7 +2440,6 @@
   }
 }
 
-.csHero__factVal,
 .csResults__value,
 .csContext__val,
 .csFlow__sub {
@@ -2477,7 +2447,6 @@
 }
 
 @media (hover: hover) {
-  .csHero__fact:hover .csHero__factVal,
   .csResults__row:hover .csResults__value,
   .csContext__row:hover .csContext__val {
     color: var(--cs-accent-ink);
@@ -2565,18 +2534,6 @@
   transform: none;
 }
 
-.csNext__no {
-  transition:
-    transform var(--dur-state) var(--ease-quint),
-    color var(--dur-hover) var(--ease-quint);
-}
-
-.csNext__card:hover .csNext__no,
-.csNext__card:focus-visible .csNext__no {
-  transform: translate3d(-4px, 0, 0);
-  color: var(--cs-accent-ink);
-}
-
 /* ---------- reduced motion, and paper ---------- */
 
 /*
@@ -2587,9 +2544,6 @@
   it just stops travelling.
 */
 @media (prefers-reduced-motion: reduce) {
-  .csNext__card:hover .csNext__no {
-    transform: none;
-  }
 
   .csNext__frame::after {
     transition: none;
@@ -3345,104 +3299,6 @@
   a more readable bar, not just a wider one - and the number lands on a
   column of its own at the end.
 */
-/*
-  The label column is sized by the labels, not by a percentage.
-
-  At 32% of the column the rail was 410px wide holding about 300px of text,
-  so the longest label stopped a hundred pixels short of its own track and
-  the rest stopped further - on a wide screen the gap measured 239px, which
-  is enough that a bar stops reading as belonging to the line beside it.
-
-  Subgrid is what makes one shared column possible without giving up the
-  per-bar element: the rail is declared once here, and each bar borrows it
-  rather than resolving its own. `fit-content` lets it hug the widest label
-  and stop at 42ch, so a long label wraps instead of pushing every track off
-  the screen. Without subgrid the bars fall back to the fixed rail below,
-  which is what they had.
-*/
-.csBars {
-  display: grid;
-  grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
-  column-gap: var(--cs-md);
-  /* three rows of one chart: tight enough to read as a set */
-  row-gap: var(--cs-sm);
-  margin: 0;
-}
-
-.csBar {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
-  column-gap: var(--cs-md);
-  align-items: center;
-}
-
-@supports (grid-template-columns: subgrid) {
-  .csBars {
-    grid-template-columns: fit-content(42ch) minmax(0, 1fr);
-  }
-
-  /* no column-gap here: a subgrid takes the parent's gutters unless it
-     states its own, and stating 0 put the longest label hard against its
-     own track - measured at 0px where every other pair on the page has a
-     rung between them */
-  .csBar {
-    grid-template-columns: subgrid;
-  }
-}
-
-.csBar__label {
-  font-size: var(--cs-t-body);
-  line-height: 1.4;
-  color: var(--cs-ink);
-}
-
-@media (max-width: 720px) {
-  .csBars,
-  .csBar {
-    /* subgrid included: a rail is not worth having at this width */
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .csBar {
-    row-gap: var(--cs-2xs);
-  }
-}
-
-.csBar__row {
-  margin: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--cs-sm);
-}
-
-.csBar__track {
-  height: 6px;
-  background: var(--cs-line);
-  overflow: hidden;
-}
-
-.csBar__fill {
-  display: block;
-  height: 100%;
-  background: var(--cs-mute);
-}
-
-.csBar--bad .csBar__fill {
-  background: var(--cs-accent);
-}
-
-.csBar--good .csBar__fill {
-  background: var(--cs-ink);
-}
-
-.csBar__value {
-  font-size: var(--cs-t-label);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--cs-ink);
-}
 
 /*
   "N of TOTAL", as a grid with N lit.
@@ -3626,61 +3482,6 @@
   enough to judge one colour against the one beside it, which is the only
   reason to put a palette on a page at all.
 */
-/*
-  Capped, not stretched.
-
-  auto-fit with a 1fr track divides the whole column between however many
-  swatches a block has, so a two-colour palette rendered as two 570px slabs
-  419px tall. A colour needs to be big enough to judge against its neighbour
-  and no bigger; the track tops out and the row packs from the left instead.
-*/
-.csPalette {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 200px));
-  justify-content: start;
-  gap: var(--cs-sm);
-}
-
-.csSwatch {
-  display: grid;
-  gap: 4px;
-  align-content: start;
-}
-
-/* the picture corner, not the chip one: a swatch is a surface the size of a
-   thumbnail, and it sits in the same section as the screenshots */
-.csSwatch__chip {
-  display: flex;
-  align-items: flex-end;
-  aspect-ratio: 3 / 2;
-  padding: var(--cs-2xs);
-  border: 1px solid var(--cs-line);
-  border-radius: var(--cs-r-shot);
-}
-
-.csSwatch__hex {
-  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
-  font-size: var(--cs-t-micro);
-  /* the chip is any colour at all, so the hex rides in a plate of the
-     page's own paper rather than guessing at a legible ink */
-  background: var(--cs-bg);
-  color: var(--cs-ink);
-  padding: 2px 5px;
-  /* under the chip's own corner, because the plate is a third of its
-     height: --cs-r-chip here would round it into a pill */
-  border-radius: 4px;
-}
-
-.csSwatch__name {
-  font-size: var(--cs-t-label);
-  font-weight: 600;
-  color: var(--cs-ink);
-}
-
-.csSwatch__use {
-  font-size: var(--cs-t-micro);
-  color: var(--cs-mute);
-}
 
 /*
   The palette as rows on a phone.
@@ -3705,49 +3506,6 @@
   desktop grid stops fitting two columns, and a tablet reading it two-up is
   still reading a palette rather than a list.
 */
-@media (max-width: 640px) {
-  .csPalette {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .csSwatch {
-    grid-template-columns: auto minmax(0, 1fr);
-    /* chip spans both text rows; name over use */
-    grid-template-areas:
-      "chip name"
-      "chip use";
-    align-items: center;
-    column-gap: var(--cs-sm);
-    row-gap: 2px;
-    padding-block: var(--cs-xs);
-  }
-
-  /* a rule between rows, not around each one: the list reads as one object */
-  .csSwatch + .csSwatch {
-    border-top: 1px solid var(--cs-line);
-  }
-
-  .csSwatch__chip {
-    grid-area: chip;
-    /* the aspect-ratio is what made this a thumbnail; a fixed box is what
-       makes it a chip */
-    aspect-ratio: auto;
-    width: 100px;
-    height: 56px;
-    padding: 6px;
-  }
-
-  .csSwatch__name {
-    grid-area: name;
-    align-self: end;
-  }
-
-  .csSwatch__use {
-    grid-area: use;
-    align-self: start;
-  }
-}
 
 /* ---------- typefaces, set in themselves ---------- */
 
@@ -3952,25 +3710,6 @@
 }
 
 /* ---------- the headline, and the context card ---------- */
-
-/*
-  The hook: the headline, one step under the name.
-
-  It is a sentence, so it takes a sentence's size and measure rather than the
-  display size the name takes - the whole reason it did not belong in the h1.
-  Large enough to read as part of the opening rather than as body copy, and
-  capped at a measure so a fourteen-word line breaks where a reader expects.
-*/
-.csHero__hook {
-  margin: var(--cs-sm) 0 0;
-  font-size: var(--cs-t-lead);
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-  max-width: 46ch;
-  color: var(--cs-ink);
-  text-wrap: balance;
-}
 
 /*
   What the project was, as facts rather than prose.
@@ -4449,12 +4188,6 @@
   }
 }
 
-/* the fixed back-to-top and badge sit in the bottom corners; the last row
-   of the page keeps clear of them */
-.csFoot {
-  padding-bottom: clamp(56px, 8vh, 96px);
-}
-
 /* ---------- before and after ---------- */
 
 /*
@@ -4606,53 +4339,6 @@
   small type under it. Six colours cost one short row instead of a wall of
   3:2 tiles; the phone list further up is unchanged.
 */
-@media (min-width: 641px) {
-  .csPalette {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: 0;
-    max-width: 980px;
-  }
-
-  .csSwatch {
-    gap: 3px;
-  }
-
-  .csSwatch__chip {
-    aspect-ratio: auto;
-    height: 64px;
-    padding: 8px;
-    border: 0;
-    border-radius: 0;
-    box-shadow: inset 0 0 0 1px rgba(16, 16, 16, 0.06);
-  }
-
-  .csSwatch:first-child .csSwatch__chip {
-    border-radius: 14px 0 0 14px;
-  }
-
-  .csSwatch:last-child .csSwatch__chip {
-    border-radius: 0 14px 14px 0;
-  }
-
-  .csSwatch__hex {
-    font-size: 10.5px;
-    padding: 2px 5px;
-  }
-
-  .csSwatch__name {
-    margin-top: 8px;
-    padding-right: 10px;
-    font-size: 13px;
-  }
-
-  .csSwatch__use {
-    padding-right: 10px;
-    font-size: 11.5px;
-    line-height: 1.35;
-  }
-}
 
 /* ---------- the palette, as a brand board ---------- */
 
@@ -4932,7 +4618,6 @@
 .csCoverage__note,
 .csType__use,
 .csLesson__body,
-.csHero__hook,
 .csChapter__lead .cs__body {
   max-width: none;
 }
@@ -5102,4 +4787,77 @@
     );
   box-shadow: none;
   filter: drop-shadow(0 1.5px 2px color-mix(in srgb, var(--cs-accent) 45%, transparent));
+}
+
+/* ==========================================================================
+   THE SLANT RISE  (SlantRise.tsx)
+
+   Each dark band carries a sheet of its own ink that skews and lifts as the
+   band scrolls in, so a black slant comes up across the section above it.
+
+   The band becomes its own stacking context (position + z-index) for two
+   reasons. Raised above its earlier siblings, the part of the sheet that
+   pokes out past the band's top edge paints OVER the picture before it
+   rather than under it. And inside that context the sheet can sit at
+   z-index -1: above the band's own background, below the band's text, so
+   nothing in the band has to be repositioned to stay readable.
+   ========================================================================== */
+.csSec--dark,
+.csSec--invert {
+  position: relative;
+  z-index: 1;
+}
+
+.csSlant {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.csSlant__sheet {
+  position: absolute;
+  inset: 0;
+  background: var(--cs-dark);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .csSlant {
+    display: none;
+  }
+}
+
+/* the bottom slant: the band's own bottom edge, cut on a line from
+   --cs-cut-l (left) to --cs-cut-r (right) above its bottom, written by
+   SlantRise as the gap under the band scrolls up. The polygon's top sits
+   far above the band so the top slant's sheet, which pokes out over the
+   section before, is never clipped. */
+.csSec--dark,
+.csSec--invert {
+  clip-path: polygon(
+    0 -60vw,
+    100% -60vw,
+    100% calc(100% - var(--cs-cut-r, 0px)),
+    0 calc(100% - var(--cs-cut-l, 0px))
+  );
+}
+
+/* the measuring box: one section gap tall, just under the band, invisible */
+.csSlant--bottom {
+  inset: 100% 0 auto 0;
+  height: var(--cs-2xl);
+  visibility: hidden;
+}
+
+/* When a dark band is the last thing before "More work", the block starts
+   flush under the band, so the band's slanted bottom cut would show the
+   white page behind it as a strip. Extend the block's own colour up beneath
+   the band instead: a same-size shadow lifted 10vw paints in the block's
+   background layer, so the band (its own stacking context, above it) covers
+   it everywhere except through the cut. Scoped with :has so a light last
+   section never gets tinted. */
+.cs__inner:has(> :is(.csSec--dark, .csSec--invert):last-child) + .csMore {
+  box-shadow: 0 -10vw 0 0 var(--cs-panel);
 }

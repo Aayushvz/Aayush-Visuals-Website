@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useMotionValueEvent } from "framer-motion";
-import { PROJECTS } from "@/components/projects/projectData";
+import type { ProjectCardData } from "@/components/projects/card";
 import ProjectMedia from "@/components/projects/ProjectMedia";
 import PageLink from "@/components/PageLink";
 import { saveOrigin } from "@/lib/navOrigin";
@@ -34,7 +34,6 @@ import { saveOrigin } from "@/lib/navOrigin";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SPRING = { type: "spring", stiffness: 240, damping: 28, mass: 0.9 } as const;
-const N = PROJECTS.length;
 
 /* signed-offset slots: 0 = front, negative = above (recent), positive = below
    (upcoming). Symmetric peek, 3 layers each side, scale + opacity fall off. */
@@ -80,7 +79,7 @@ const HIDDEN_ENTER: Slot = { y: 63, s: 0.9, o: 0 };
 const MOBILE_HIDDEN_ENTER: Slot = { y: 100, s: 0.85, o: 0 };
 
 /* map a card index to its signed offset from the front (-floor(N/2)..) */
-function signedOffset(i: number, front: number) {
+function signedOffset(i: number, front: number, N: number) {
   let d = (((i - front) % N) + N) % N; // 0..N-1
   if (d > N / 2) d -= N; // wrap the far half to the negative (above) side
   return d;
@@ -91,7 +90,8 @@ type Phase = "enter" | "split" | "stack" | "cycling";
 /* progress below this "top zone" belongs to autoplay; above it, scroll drives */
 const ENGAGE = 0.02;
 
-export default function WorkHero() {
+export default function WorkHero({ projects }: { projects: ProjectCardData[] }) {
+  const N = projects.length;
   const reduce = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -167,7 +167,7 @@ export default function WorkHero() {
       setFront((f) => (f + 1) % N);
     }, 1000);
     return () => window.clearInterval(id);
-  }, [reduce, phase, scrollYProgress]);
+  }, [reduce, phase, scrollYProgress, N]);
 
   /* once past the top zone, scroll drives the deck. The base (progress + card)
      is captured on entry so the handoff from autoplay is jump-free, and ~4
@@ -230,8 +230,8 @@ export default function WorkHero() {
         </div>
 
         <div className="workHero__stack">
-          {PROJECTS.map((p, i) => {
-            const d = signedOffset(i, front);
+          {projects.map((p, i) => {
+            const d = signedOffset(i, front, N);
             const activeSlots = isMobile ? MOBILE_SLOTS : SLOTS;
             const activeHidden = isMobile ? MOBILE_HIDDEN_ENTER : HIDDEN_ENTER;
             const slot =

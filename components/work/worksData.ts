@@ -4,51 +4,14 @@
   never drift. This layer only adds the listing-specific taxonomy (the filter
   categories + free-text search tags) and picks the thumbnail/wordmark; it does
   not duplicate copy. New projects added to PROJECTS flow in automatically.
+
+  SERVER ONLY in practice: it imports every case study to build the list, so
+  the page reads it and passes the result down. Client components take their
+  types and the filter from ./works.
 */
 
 import { PROJECTS } from "@/components/projects/projectData";
-
-export const WORK_CATEGORIES = [
-  "All",
-  "Case Studies",
-  "Product Design",
-  "UI/UX",
-  "Posters",
-  "Branding",
-  "Social Media Creatives",
-  "Motion Graphics",
-  "Video Edits",
-] as const;
-
-export type WorkCategory = (typeof WORK_CATEGORIES)[number];
-
-export type WorkItem = {
-  id: string;
-  title: string;
-  year: string;
-  /** every filter category this project belongs to (drives the chips) */
-  categories: string[];
-  /*
-    The project's own single discipline, for the hover cursor.
-
-    NOT `categories[0]`: that array is the filter taxonomy, it can be several
-    entries long and "Case Studies" is prepended to it for deep dives - so the
-    first element is often the word "Case Studies" rather than what the work
-    IS. This is the same `category` string the homepage reel passes to the
-    same cursor, so a project reads identically in both places.
-  */
-  category: string;
-  /** extra free-text terms the search should match beyond title/category */
-  tags: string[];
-  thumbnail: string;
-  /* the still behind a moving thumbnail — a poster for the <video>, and
-     what shows if the loop is still in flight */
-  poster: string;
-  /** real logo asset shown centred + sharp over the image (when one exists) */
-  logo?: string;
-  /** text wordmark fallback for projects without a logo asset (e.g. Yantra) */
-  wordmark: string;
-};
+import type { WorkItem } from "./works";
 
 /* map each existing project onto the listing taxonomy. Categories the site
    doesn't have work for yet (Posters, Motion Graphics, ...) simply stay empty
@@ -189,11 +152,9 @@ const toWorkItem = (p: (typeof PROJECTS)[number]): WorkItem => ({
 /*
   Running order, set by hand.
 
-  The two sections are ordered independently because they answer different
-  questions: the grid leads with the work that should be seen first, the
-  reading list leads with the work that rewards being read. Anything not
-  named here still appears, appended in PROJECTS order, so a newly added
-  project is never silently dropped from a section.
+  The grid leads with the work that should be seen first. Anything not named
+  here still appears, appended in PROJECTS order, so a newly added project is
+  never silently dropped.
 */
 const PROJECT_ORDER = [
   "mike-tyson-invitational",
@@ -211,15 +172,6 @@ const PROJECT_ORDER = [
   "yantra",
 ] as const;
 
-const CASE_STUDY_ORDER = [
-  "mike-tyson-invitational",
-  "cpgrams",
-  "layover",
-  "meal-maestro",
-  "dropby",
-  "gravitas",
-] as const;
-
 /* unlisted ids sort to the end; Array#sort is stable, so they keep their
    PROJECTS order relative to each other */
 const byOrder = (ids: readonly string[]) => (a: WorkItem, b: WorkItem) => {
@@ -234,30 +186,6 @@ const byOrder = (ids: readonly string[]) => (a: WorkItem, b: WorkItem) => {
    section is the complete body of work, so anything added to PROJECTS shows
    up here automatically and nothing has to be opted in.
 
-   Case studies also appear in their own section below (see CASE_STUDIES).
-   That repetition is deliberate: this grid answers "what has he made", the
-   section below answers "what can I read in depth". Every deep dive carries
-   the "Case Studies" chip so the filter can isolate them here too. */
+   Every deep dive carries the "Case Studies" chip so the filter can isolate
+   them. */
 export const WORKS: WorkItem[] = PROJECTS.map(toWorkItem).sort(byOrder(PROJECT_ORDER));
-
-/* Long-form process work, listed in its own section below Projects.
-   `alsoCaseStudy` opts a project in here while leaving it in the grid above,
-   for work that is both a shipped product and a deep dive. */
-export const CASE_STUDIES: WorkItem[] = PROJECTS.filter(isDeepDive)
-  .map(toWorkItem)
-  .sort(byOrder(CASE_STUDY_ORDER));
-
-/** shared filter predicate so search + category always agree */
-export function filterWorks(items: WorkItem[], category: string, query: string) {
-  const q = query.trim().toLowerCase();
-  return items.filter((w) => {
-    const inCategory = category === "All" || w.categories.includes(category);
-    if (!inCategory) return false;
-    if (!q) return true;
-    return (
-      w.title.toLowerCase().includes(q) ||
-      w.categories.some((c) => c.toLowerCase().includes(q)) ||
-      w.tags.some((t) => t.toLowerCase().includes(q))
-    );
-  });
-}

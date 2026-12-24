@@ -81,13 +81,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.g-small {
-  font-family: var(--g-body);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 /* ============ buttons ============ */
 .g-btn {
   --hi: var(--g-green-hi);
@@ -666,18 +659,6 @@
 }
 
 /* ============ the bright ground behind full-screen menus ============ */
-.g-ground {
-  background:
-    /* big soft shapes drifting across the sky, like a menu wallpaper */
-    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.5) 0 70px, transparent 71px),
-    radial-gradient(circle at 88% 78%, rgba(255, 255, 255, 0.35) 0 110px, transparent 111px),
-    repeating-linear-gradient(
-      -35deg,
-      transparent 0 60px,
-      rgba(255, 255, 255, 0.12) 60px 120px
-    ),
-    radial-gradient(130% 100% at 50% 20%, #9fe0ff 0%, #4fb4f5 45%, #1f7fdc 100%);
-}
 
 .g-ico {
   display: block;
@@ -848,12 +829,6 @@
     drop-shadow(0 6px 0 var(--k-ink));
 }
 
-.k-brush--white {
-  background: linear-gradient(180deg, #fff, #e9e5dc);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-
 /* ---------- stickers and tape ---------- */
 .k-sticker {
   position: relative;
@@ -880,40 +855,6 @@
   background: var(--k-paper);
   clip-path: var(--k-torn);
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.2));
-}
-
-.k-tape {
-  position: relative;
-}
-
-/* on the sticker's left corner, clear of what it says */
-.k-tape::after {
-  content: "";
-  position: absolute;
-  top: -8px;
-  left: -10px;
-  width: 42px;
-  height: 16px;
-  rotate: -28deg;
-  background: rgba(214, 212, 205, 0.6);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
-  -webkit-backdrop-filter: blur(1px);
-  backdrop-filter: blur(1px);
-  pointer-events: none;
-}
-
-/* the rubber stamp on a sticker, where the reference has its kanji */
-.k-stamp {
-  display: inline-grid;
-  place-items: center;
-  padding: 3px 4px 2px;
-  border: 1.5px solid currentColor;
-  border-radius: 2px;
-  font-family: var(--k-num);
-  font-size: 0.6em;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  opacity: 0.8;
 }
 
 /* ---------- the triangle badge ---------- */

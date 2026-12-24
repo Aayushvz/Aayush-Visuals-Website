@@ -10,6 +10,7 @@ import {
 } from "next/font/google";
 import localFont from "next/font/local";
 import Preloader from "@/components/Preloader";
+import { ASCII_BOOT } from "@/lib/ascii/inline";
 import Shotsu from "@/components/shotsu/Shotsu";
 import PageTransition from "@/components/PageTransition";
 import AnimationBudget from "@/components/AnimationBudget";
@@ -307,6 +308,9 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <Preloader />
+        {/* straight after it, so the loader's sides are in the very first
+            paint, before any of the site's own JavaScript has arrived */}
+        <script dangerouslySetInnerHTML={{ __html: ASCII_BOOT }} />
         {/* Shotsu: the assistant orb. It no longer pushes cards at anyone;
             it speaks only when clicked. */}
         <Shotsu />

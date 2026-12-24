@@ -22,66 +22,7 @@
   overflow: hidden;
 }
 
-/*
-  The game's own chrome, built the way a 16-bit game builds a box: a hard
-  bevel out of inset shadows, square corners, no blur anywhere. A rounded
-  translucent card reads as a website floating over a game; this reads as
-  part of the game.
-*/
-.coc__arcade {
-  font-family: var(--pg-arcade), ui-monospace, monospace;
-}
-
 /* ── intro ── */
-
-.coc__intro {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(24px, 6vw, 96px);
-  background:
-    radial-gradient(90% 70% at 70% 20%, rgba(89, 232, 255, 0.16), transparent 60%),
-    linear-gradient(180deg, #11162a 0%, #0a0b12 70%);
-}
-
-.coc__kicker {
-  margin: 0 0 14px;
-  font-size: 11px;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: var(--coc-cyan);
-}
-
-.coc__title {
-  margin: 0;
-  font-size: clamp(40px, 8vw, 104px);
-  line-height: 0.92;
-  letter-spacing: -0.02em;
-  font-weight: 700;
-}
-
-.coc__sub {
-  margin: 12px 0 0;
-  font-size: clamp(15px, 1.6vw, 20px);
-  color: var(--coc-dim);
-}
-
-.coc__body {
-  margin: 20px 0 0;
-  max-width: 44ch;
-  line-height: 1.7;
-  font-size: 14px;
-  color: var(--coc-dim);
-}
-
-.coc__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 32px;
-}
 
 .coc__btn {
   display: inline-block;
@@ -120,19 +61,6 @@
 .coc__btn--go:focus-visible {
   background: #ef3348;
 }
-
-.coc__keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  margin: 40px 0 0;
-  font-size: 11px;
-  color: var(--coc-dim);
-}
-
-.coc__keys div { display: flex; gap: 8px; }
-.coc__keys dt { color: var(--coc-cyan); }
-.coc__keys dd { margin: 0; }
 
 /* ── stage ── */
 

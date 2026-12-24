@@ -12,6 +12,7 @@ import LogoStrip from "@/components/LogoStrip";
 import Footer from "@/components/Footer";
 import HomeContact from "@/components/HomeContact";
 import AboutStory, { AboutStoryLower } from "./AboutStory";
+import type { ProjectCardData } from "@/components/projects/card";
 import IntroScene from "./IntroScene";
 import Capabilities from "@/components/Capabilities";
 
@@ -32,7 +33,7 @@ const SECTION_MARKS = [
   { label: "FOOTER" },
 ];
 
-export default function AboutPageClient() {
+export default function AboutPageClient({ projects }: { projects: ProjectCardData[] }) {
   const [portraitHover, setPortraitHover] = useState(false);
   /* the telemetry bar is the hero's own instrument panel, so it lives and
      dies with the hero rather than following you down the whole page */
@@ -193,7 +194,7 @@ const [currentSection, setCurrentSection] = useState(SECTION_MARKS[0].label);
       <Capabilities />
 
       <div className="aboutPostBanner">
-        <AboutStoryLower sectionRef={setSectionRef} />
+        <AboutStoryLower sectionRef={setSectionRef} projects={projects} />
 
         {/* contact slides over the sticky footer */}
         <div className="aboutParallax">

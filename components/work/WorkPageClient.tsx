@@ -8,6 +8,7 @@ import Reveals from "@/components/Reveals";
 import Footer from "@/components/Footer";
 import HomeContact from "@/components/HomeContact";
 import WorksSection from "./WorksSection";
+import type { WorkItem } from "./works";
 
 /*
   /work page shell — mirrors the persistent chrome used on the homepage and
@@ -18,7 +19,7 @@ import WorksSection from "./WorksSection";
   describing it again; this page goes straight to the grid, which is what
   someone arriving here came for.
 */
-export default function WorkPageClient() {
+export default function WorkPageClient({ works }: { works: WorkItem[] }) {
   return (
     <>
       <Navbar />
@@ -32,10 +33,16 @@ export default function WorkPageClient() {
           within its parent - so main becomes the stage itself. */}
       <div className="hpParallax">
         <main className="hpParallax__stage">
-          <WorksSection />
+          <WorksSection works={works} />
           <HomeContact />
         </main>
-        <Footer />
+        {/* where the footer falls in the flow: AnimationBudget keeps its night
+            sky still until this comes near (it is sticky, so it is always
+            "on screen" behind the page) */}
+        <div aria-hidden data-anim-anchor="" />
+        <div className="hpParallax__footerWrap">
+          <Footer />
+        </div>
       </div>
     </>
   );

@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { Environment, Lightformer } from "@react-three/drei";
+import { Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { quietShaders } from "@/lib/three/warm";
 import Backdrop from "./Backdrop";
 import NameType from "./NameType";
 import Mark from "./Mark";
+import LiveEnvironment from "./LiveEnvironment";
 import Roles from "./Roles";
 import { FOV, ORBIT, RISE, restViewport, type ScrollState } from "./scroll";
 
@@ -178,6 +180,10 @@ export default function Scene({
   live?: boolean;
 }) {
   const [shown, setShown] = useState(false);
+  /* sharpness gives way before smoothness does: a machine that can't hold
+     its frame rate steps down once, then once more, and stays there */
+  const [cap, setCap] = useState(2);
+  const dpr = useMemo<[number, number]>(() => [1, cap], [cap]);
   const show = useCallback(() => {
     setShown(true);
     onShown?.();
@@ -185,7 +191,8 @@ export default function Scene({
   return (
     <Canvas
       className={`zh-canvas${shown ? " is-ready" : ""}`}
-      dpr={[1, 2]}
+      dpr={dpr}
+      onCreated={({ gl }) => quietShaders(gl)}
       /* size from the layout box (offsetWidth/Height), not the on-screen
          rect: the frame's exit squeeze is a CSS scale, and measuring through
          it shrank the canvas, which the scale then shrank again - the poster
@@ -201,11 +208,14 @@ export default function Scene({
           a highlight. So the mark's colour always comes from the field it
           sits in, shifting as it turns - as the reference's does - rather
           than a fixed paint that fights it. */}
-      <Environment resolution={128} frames={reduced ? 1 : Infinity}>
+      <LiveEnvironment resolution={128} live={!reduced}>
         <Backdrop reduced={reduced} />
         <Lightformer form="rect" intensity={1.6} position={[0, 4, 3]} scale={[8, 1.5, 1]} color="#ffffff" />
-      </Environment>
+      </LiveEnvironment>
       <Content reduced={reduced} entered={entered} scroll={scroll} onReady={show} />
+      {shown && live && cap > 1 && (
+        <PerformanceMonitor key={cap} bounds={() => [42, 200]} onDecline={() => setCap((c) => (c > 1.4 ? 1.35 : 1))} />
+      )}
       <LoopGate live={live || !shown} />
     </Canvas>
   );

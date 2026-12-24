@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import PageLink from "@/components/PageLink";
+import { useShotsu } from "@/lib/shotsu/useShotsu";
 import "./shotsu.css";
 
 /*
@@ -11,7 +12,8 @@ import "./shotsu.css";
   The orb is a glossy sphere with a pair of eyes that follow the pointer
   and blink now and then. Click it and a chat panel opens above it (white
   card, purple band, dashed inner card), where visitors can ask about
-  Aayush. Answers stream from /api/shotsu, grounded in his resumes.
+  Aayush. The answers are worked out in the page itself (lib/shotsu): no
+  server, no key, nothing sent anywhere.
 
   It used to also speak unprompted: promo cards rose out of it as speech
   bubbles on a timer. Those are gone - it only speaks when spoken to.
@@ -20,8 +22,6 @@ import "./shotsu.css";
   pages. It stays off the games and tools, which have interfaces of their
   own in that corner.
 */
-
-type Msg = { role: "user" | "assistant"; content: string };
 
 /* the "things you can ask" cards on the empty chat */
 const ACTIONS: {
@@ -40,7 +40,7 @@ const ACTIONS: {
   },
   {
     title: "Experience",
-    sub: "KPMG, LayOver, Riviera and more",
+    sub: "KPMG, Layover, Riviera and more",
     ask: "Walk me through his experience",
     tone: "blue",
     icon: "M5 20V9l7-5 7 5v11M9.5 20v-6h5v6",
@@ -59,14 +59,6 @@ const ACTIONS: {
     tone: "amber",
     icon: "M4 6.5h16v11H4zM4.5 7l7.5 6 7.5-6",
   },
-];
-
-/* quick follow-ups, offered above the field once a chat has started */
-const FOLLOW_UPS = [
-  "Most recent project?",
-  "Awards",
-  "Leadership",
-  "How to contact him?",
 ];
 
 /* Shotsu's face: two pill eyes that follow the pointer (the --look vars)
@@ -246,12 +238,10 @@ function Orb({
 export default function Shotsu() {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const { msgs, next, busy, ask: send, reset, warm } = useShotsu();
   const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const abortRef = useRef<AbortController | null>(null);
   const visible = onOrbRoute(pathname);
 
   /* keep the newest message in view */
@@ -263,6 +253,7 @@ export default function Shotsu() {
   /* focus the field on open; Escape closes */
   useEffect(() => {
     if (!open) return;
+    warm();
     const t = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 250);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -272,7 +263,7 @@ export default function Shotsu() {
       window.clearTimeout(t);
       window.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, warm]);
 
   /* leaving for a page without the orb closes the chat */
   useEffect(() => {
@@ -280,61 +271,18 @@ export default function Shotsu() {
   }, [visible]);
 
   const ask = useCallback(
-    async (question: string) => {
-      const q = question.trim();
-      if (!q || busy) return;
-      const history: Msg[] = [...msgs, { role: "user", content: q }];
-      setMsgs([...history, { role: "assistant", content: "" }]);
+    (question: string) => {
       setDraft("");
-      setBusy(true);
-      const ctrl = new AbortController();
-      abortRef.current = ctrl;
-      try {
-        const res = await fetch("/api/shotsu", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: history }),
-          signal: ctrl.signal,
-        });
-        if (!res.ok || !res.body) throw new Error(String(res.status));
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let answer = "";
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          answer += decoder.decode(value, { stream: true });
-          setMsgs([...history, { role: "assistant", content: answer }]);
-        }
-      } catch (err) {
-        /* the visitor went back to the start; drop this answer quietly */
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        setMsgs([
-          ...history,
-          {
-            role: "assistant",
-            content:
-              "I couldn't reach my notes just now. Try again in a moment, or email aayushvisuals@gmail.com.",
-          },
-        ]);
-      } finally {
-        if (abortRef.current === ctrl) {
-          abortRef.current = null;
-          setBusy(false);
-        }
-      }
+      send(question);
     },
-    [busy, msgs],
+    [send],
   );
 
-  /* back to the start screen: stop any answer mid-stream and clear the chat */
+  /* back to the start screen */
   const goHome = useCallback(() => {
-    abortRef.current?.abort();
-    abortRef.current = null;
-    setMsgs([]);
-    setBusy(false);
+    reset();
     setDraft("");
-  }, []);
+  }, [reset]);
 
   if (!visible) return null;
 
@@ -372,7 +320,7 @@ export default function Shotsu() {
               <span className="shotsuChat__name">Shotsu</span>
               <span className="shotsuChat__status">
                 <span className="shotsuChat__live" aria-hidden />
-                {busy ? "Thinking..." : "Online · Aayush's assistant"}
+                {busy ? "Thinking..." : "Aayush's assistant"}
               </span>
             </span>
             <button
@@ -388,7 +336,7 @@ export default function Shotsu() {
             {busy ? <span className="shotsuChat__progress" aria-hidden /> : null}
           </header>
 
-          <div className="shotsuChat__list" ref={listRef} aria-live="polite">
+          <div className="shotsuChat__list" ref={listRef} aria-live="polite" aria-busy={busy}>
             {empty ? (
               <div className="shotsuChat__hero">
                 <h2 className="shotsuChat__hello">
@@ -451,9 +399,9 @@ export default function Shotsu() {
           </div>
 
           <div className="shotsuChat__foot">
-            {!empty && !busy ? (
+            {!empty && !busy && next.length ? (
               <div className="shotsuChat__follow">
-                {FOLLOW_UPS.map((f) => (
+                {next.map((f) => (
                   <button key={f} type="button" className="shotsuChat__chip" onClick={() => ask(f)}>
                     {f}
                   </button>

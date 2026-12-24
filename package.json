@@ -6,10 +6,9 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"components/contract/**/*.test.ts\" \"components/test/zhu/**/*.test.ts\" \"components/playground/descent/**/*.test.ts\" \"components/playground/city/**/*.test.ts\""
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"components/contract/**/*.test.ts\" \"components/test/zhu/**/*.test.ts\" \"components/playground/descent/**/*.test.ts\" \"components/playground/city/**/*.test.ts\" \"lib/**/*.test.ts\""
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.128.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@types/matter-js": "^0.20.2",

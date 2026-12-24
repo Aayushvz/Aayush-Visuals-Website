@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import AboutPageClient from "@/components/about/AboutPageClient";
+import { toCard } from "@/components/projects/card";
+import { PROJECTS } from "@/components/projects/projectData";
 import { OG_IMAGE, PERSON_NAME, ROLE, SITE_URL } from "@/lib/site";
 
 /* bare title — the root layout's template appends " - Aayush Raj" */
@@ -97,7 +99,7 @@ export default function AboutPage() {
            sanitize; JSON.stringify already escapes the values */
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <AboutPageClient />
+      <AboutPageClient projects={PROJECTS.map(toCard)} />
     </>
   );
 }

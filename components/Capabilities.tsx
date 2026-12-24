@@ -477,7 +477,6 @@ export default function Capabilities() {
                   src={`/skills/${card.slug}.webp`}
                   alt={card.title}
                   loading="eager"
-                  decoding="async"
                   draggable={false}
                 />
               </motion.article>

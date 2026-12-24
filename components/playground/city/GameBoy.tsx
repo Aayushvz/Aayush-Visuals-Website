@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CityAudio } from "./audio";
 import { TRACKS } from "./audio";
 import type { Discovery } from "./world";
+import { useShotsu } from "@/lib/shotsu/useShotsu";
 import "./gameboy.css";
 
 type GameBoyProps = {
@@ -20,7 +21,8 @@ type GameBoyProps = {
 };
 
 type ViewMode = "status" | "works" | "shotsu" | "music" | "world";
-type ChatMsg = { role: "user" | "assistant"; content: string };
+/* this screen has no links, so a linked answer shows just the words */
+const words = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
 
 const QUICK_SHOTSU_QUESTIONS = [
   "Show me his best work",
@@ -59,16 +61,10 @@ export default function GameBoy({
   const [volume, setVolume] = useState(70);
 
   // Embedded Shotsu Assistant State
-  const [shotsuMsgs, setShotsuMsgs] = useState<ChatMsg[]>([
-    {
-      role: "assistant",
-      content:
-        "Hey! I'm Shotsu, Aayush's AI assistant. Ask me about his projects, experience, skills, or background!",
-    },
+  const { msgs: shotsuMsgs, busy: shotsuBusy, ask: sendShotsu } = useShotsu([
+    { role: "assistant", content: "Hey! I'm Shotsu. Ask me about Aayush: his projects, how he started, or what he plays." },
   ]);
   const [shotsuDraft, setShotsuDraft] = useState("");
-  const [shotsuBusy, setShotsuBusy] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
   const chatListRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -167,49 +163,11 @@ export default function GameBoy({
     }
   };
 
-  const askShotsu = async (question: string) => {
-    const q = question.trim();
-    if (!q || shotsuBusy) return;
-    const history: ChatMsg[] = [...shotsuMsgs, { role: "user", content: q }];
-    setShotsuMsgs([...history, { role: "assistant", content: "" }]);
+  const askShotsu = (question: string) => {
+    if (!question.trim() || shotsuBusy) return;
     setShotsuDraft("");
-    setShotsuBusy(true);
     audio?.playBeep();
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-
-    try {
-      const res = await fetch("/api/shotsu", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history }),
-        signal: ctrl.signal,
-      });
-      if (!res.ok || !res.body) throw new Error(String(res.status));
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let answer = "";
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        answer += decoder.decode(value, { stream: true });
-        setShotsuMsgs([...history, { role: "assistant", content: answer }]);
-      }
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") return;
-      setShotsuMsgs([
-        ...history,
-        {
-          role: "assistant",
-          content: "Couldn't reach my notes just now. Try again or email aayushvisuals@gmail.com!",
-        },
-      ]);
-    } finally {
-      if (abortRef.current === ctrl) {
-        abortRef.current = null;
-        setShotsuBusy(false);
-      }
-    }
+    sendShotsu(question);
   };
 
   if (!isOpen) return null;
@@ -437,14 +395,14 @@ export default function GameBoy({
               </div>
             )}
 
-            {/* VIEW 3: EMBEDDED SHOTSU AI ASSISTANT */}
+            {/* VIEW 3: EMBEDDED SHOTSU */}
             {view === "shotsu" && (
               <div className="gb__view gb__view--shotsu">
                 {/* Shotsu Mascot Header */}
                 <div className="gb__shotsuHeader">
                   <span className="gb__shotsuMascot" aria-hidden="true">🔮</span>
                   <div>
-                    <strong>SHOTSU AI ASSISTANT</strong>
+                    <strong>SHOTSU</strong>
                     <span>Ask about Aayush&apos;s work &amp; skills</span>
                   </div>
                 </div>
@@ -461,7 +419,7 @@ export default function GameBoy({
                       <span className="gb__bubbleRole">
                         {m.role === "user" ? "YOU:" : "SHOTSU:"}
                       </span>
-                      <p>{m.content}</p>
+                      <p>{words(m.content)}</p>
                     </div>
                   ))}
                   {shotsuBusy && (

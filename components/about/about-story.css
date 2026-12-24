@@ -225,11 +225,6 @@
   margin: 0 auto;
 }
 
-/* the first act carries the seam between the dark hero and the story */
-.abAct--intro {
-  border-top: 1px solid var(--ab-line-2);
-}
-
 /* ---- the chapter label ---- */
 
 /*
@@ -288,31 +283,6 @@
   to 600, the tracking well negative and the leading under 1. An imported
   display font would be a third typeface on the page for one line of text.
 */
-.abDisplay {
-  margin: 0 0 clamp(52px, 8vh, 104px);
-  font-size: clamp(38px, 6.4vw, 104px);
-  font-weight: 600;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
-  color: var(--ab-ink);
-}
-
-.abStatement {
-  margin: 0;
-  font-size: clamp(30px, 4.4vw, 62px);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.032em;
-  text-wrap: balance;
-  color: var(--ab-ink);
-  max-width: 18ch;
-}
-
-.abStatement--wide {
-  max-width: 24ch;
-  margin-bottom: clamp(48px, 7vh, 92px);
-}
 
 .abBody {
   /* the page's one body size - see --j-body above */
@@ -326,35 +296,6 @@
 /* ==========================================================
    01 · Who I am
    ========================================================== */
-
-/*
-  Asymmetric on purpose: the text column is narrower than the image column is
-  wide, and the portrait starts below the statement's cap line, so the two
-  never read as a matched pair of boxes.
-*/
-.abIntro {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.85fr);
-  gap: clamp(36px, 6vw, 96px);
-  align-items: start;
-}
-
-.abIntro__body {
-  margin-top: clamp(24px, 3.4vh, 38px);
-  max-width: 46ch;
-}
-
-.abIntro__cta {
-  display: block;
-  margin-top: clamp(28px, 4vh, 44px);
-}
-
-.abIntro__portrait {
-  width: 100%;
-  /* drops the picture below the statement's first line so the composition
-     steps down rather than sitting on one shared top edge */
-  margin-top: clamp(12px, 5vh, 64px);
-}
 
 /* ==========================================================
    02 · Beginnings
@@ -626,257 +567,12 @@
 }
 
 /* ==========================================================
-   04 · What I do
-   ========================================================== */
-
-.abCraft {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--ab-line);
-}
-
-/*
-  A reading row, not a card: index, title, copy, separated by hairlines. The
-  title column is fixed so the copy edge lines up down the whole list, which
-  is what makes five rows read as one system.
-*/
-.abCraft__row {
-  display: grid;
-  grid-template-columns: 5ch minmax(0, 0.9fr) minmax(0, 1.25fr);
-  gap: clamp(16px, 3vw, 56px);
-  align-items: start;
-  padding: clamp(26px, 3.6vh, 44px) 0;
-  border-bottom: 1px solid var(--ab-line-2);
-}
-
-.abCraft__n {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  color: var(--ab-ink-3);
-  font-variant-numeric: tabular-nums;
-  padding-top: 0.5em;
-}
-
-.abCraft__title {
-  margin: 0;
-  font-size: clamp(20px, 2.1vw, 30px);
-  font-weight: 600;
-  line-height: 1.18;
-  letter-spacing: -0.026em;
-  color: var(--ab-ink);
-}
-
-.abCraft__copy {
-  margin: 0;
-  font-size: 16px;
-  /* same: 85ch at 1920, 82 at 1440 */
-  max-width: 68ch;
-  line-height: 1.72;
-  color: var(--ab-ink-2);
-  text-wrap: pretty;
-  padding-top: 0.35em;
-}
-
-/* ==========================================================
-   05 · How I work
-   ========================================================== */
-
-.abApproach {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(36px, 5.5vw, 90px);
-  align-items: center;
-}
-
-.abApproach__img {
-  width: 100%;
-}
-
-.abApproach__list {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(28px, 4vh, 46px);
-}
-
-.abPrinciple {
-  display: block;
-}
-
-.abPrinciple__n {
-  display: block;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  color: var(--ab-accent);
-  font-variant-numeric: tabular-nums;
-  margin-bottom: 10px;
-}
-
-.abPrinciple__title {
-  margin: 0 0 10px;
-  font-size: clamp(19px, 1.9vw, 27px);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.024em;
-  color: var(--ab-ink);
-}
-
-.abPrinciple__copy {
-  max-width: 48ch;
-}
-
-/* the toolkit, as one quiet line across the foot of the act rather than a
-   grid of logo tiles — which tool it is matters far less than the work */
-.abTools {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(20px, 3vw, 48px);
-  margin-top: clamp(56px, 8vh, 104px);
-  padding-top: clamp(24px, 3.4vh, 38px);
-  border-top: 1px solid var(--ab-line-2);
-}
-
-.abTools__label {
-  display: block;
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ab-ink-3);
-  margin-bottom: 9px;
-}
-
-.abTools__items {
-  display: block;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--ab-ink);
-  text-wrap: pretty;
-}
-
-/* ==========================================================
    06 · Selected moments
    ========================================================== */
-
-/*
-  Four cells, three shapes, no repeats in a row. The wide one sets the top
-  edge, two small ones sit under it, and the tall one runs beside them —
-  which is what stops this reading as a 2x2 gallery.
-*/
-.abMoments {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(18px, 2.4vw, 34px);
-}
-
-.abMoment {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
-.abMoment--wide {
-  grid-column: span 2;
-}
-
-.abMoment--tall {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-}
-
-.abMoment--small {
-  grid-column: span 1;
-}
-
-.abMoment__frame {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-}
-
-.abMoment--tall .abMoment__frame {
-  /* the tall cell spans two rows, so its picture fills the column instead of
-     keeping a fixed ratio and leaving a gap under it */
-  aspect-ratio: auto;
-  flex: 1 1 auto;
-  min-height: 320px;
-}
-
-.abMoment--small .abMoment__frame {
-  aspect-ratio: 4 / 3;
-}
-
-.abMoment__cap {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.abMoment__title {
-  font-size: 14.5px;
-  font-weight: 500;
-  letter-spacing: -0.012em;
-  color: var(--ab-ink);
-}
-
-.abMoment__note {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--ab-ink-3);
-}
 
 /* ==========================================================
    07 · Closing
    ========================================================== */
-
-/*
-  The one act that centres, and the only one with no image, no rule above it
-  and no list. Everything the page has been doing stops.
-*/
-.abAct--closing {
-  padding-top: clamp(104px, 16vh, 200px);
-  padding-bottom: clamp(104px, 16vh, 200px);
-  border-top: 1px solid var(--ab-line-2);
-}
-
-.abAct--closing .abAct__inner {
-  max-width: 1000px;
-}
-
-.abClosing__statement {
-  margin: 0;
-  font-size: clamp(32px, 5.2vw, 76px);
-  font-weight: 600;
-  line-height: 1.06;
-  letter-spacing: -0.036em;
-  text-wrap: balance;
-  color: var(--ab-ink);
-  max-width: 16ch;
-}
-
-.abClosing__rule {
-  display: block;
-  margin: clamp(34px, 5vh, 56px) 0 clamp(24px, 3.4vh, 36px);
-}
-
-.abClosing__rule span {
-  display: block;
-  width: clamp(64px, 12vw, 148px);
-  height: 1px;
-  background: var(--ab-accent);
-}
-
-.abClosing__body {
-  max-width: 44ch;
-}
-
-.abClosing__cta {
-  display: block;
-  margin-top: clamp(30px, 4.4vh, 46px);
-}
 
 /* ==========================================================
    Responsive
@@ -884,44 +580,20 @@
 
 /* laptop: the widest compositions lose their extreme ratios first */
 @media (max-width: 1100px) {
-  .abIntro,
-  .abBegin,
-  .abApproach {
+  .abBegin {
     gap: clamp(28px, 4vw, 56px);
-  }
-
-  .abCraft__row {
-    grid-template-columns: 4ch minmax(0, 1fr) minmax(0, 1.1fr);
-  }
-
-  .abTools {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px;
   }
 }
 
 /* tablet */
 @media (max-width: 900px) {
-  .abIntro,
-  .abBegin,
-  .abApproach {
+  .abBegin {
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(28px, 5vh, 44px);
   }
 
-  .abIntro__portrait {
-    margin-top: 0;
-    /* full-bleed portraits on a narrow screen read as a stock photo; keeping
-       it to a column preserves the editorial framing */
-    max-width: 460px;
-  }
-
   .abBegin__quote {
     padding-bottom: 0;
-  }
-
-  .abApproach__img {
-    max-width: 460px;
   }
 
   /* the milestone flip is a two-column idea; stacked, every row is
@@ -936,24 +608,6 @@
     grid-column: 1;
     grid-row: auto;
   }
-
-  .abMoments {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .abMoment--wide {
-    grid-column: span 2;
-  }
-
-  .abMoment--tall {
-    grid-column: span 2;
-    grid-row: auto;
-  }
-
-  .abMoment--tall .abMoment__frame {
-    aspect-ratio: 16 / 10;
-    min-height: 0;
-  }
 }
 
 /* phone: a clean vertical flow, not a squeezed desktop layout */
@@ -966,54 +620,15 @@
     margin-bottom: 28px;
   }
 
-  .abStatement--wide {
-    margin-bottom: 36px;
-  }
-
   /* three columns of prose at 375px is four words a line; these become
      stacked blocks with the year as a small label above */
-  .abFormation__row,
-  .abCraft__row {
+  .abFormation__row {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 
-  .abCraft__n,
-  .abCraft__copy {
-    padding-top: 0;
-  }
-
-  .abFormation__gave,
-  .abCraft__copy {
+  .abFormation__gave {
     margin-top: 4px;
-  }
-
-  .abTools {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-  }
-
-  .abMoments {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 26px;
-  }
-
-  .abMoment--wide,
-  .abMoment--tall,
-  .abMoment--small {
-    grid-column: span 1;
-  }
-
-  .abMoment__frame,
-  .abMoment--small .abMoment__frame,
-  .abMoment--tall .abMoment__frame {
-    aspect-ratio: 3 / 2;
-    min-height: 0;
-  }
-
-  .abIntro__portrait,
-  .abApproach__img {
-    max-width: none;
   }
 
   /*

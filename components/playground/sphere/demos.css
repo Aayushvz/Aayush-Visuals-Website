@@ -54,11 +54,6 @@
     0 0 0 0.3cqw rgba(255, 255, 255, 0.55);
   animation: dm-win var(--D) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-.dm-win--dark {
-  background: #17191e;
-  color: #eceef2;
-  box-shadow: 0 3cqw 8cqw -3cqw rgba(0, 0, 0, 0.7), 0 0 0 0.3cqw rgba(255, 255, 255, 0.06);
-}
 @keyframes dm-win {
   0% { opacity: 0; transform: translateY(3cqw) scale(0.97); }
   7%, 92% { opacity: 1; transform: none; }
@@ -105,7 +100,6 @@
   translate: -50% 0;
   animation: dm-toast var(--D) cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-.dm-toast--dark { background: #23262d; color: #fff; }
 .dm-toast__ic {
   display: grid;
   place-items: center;

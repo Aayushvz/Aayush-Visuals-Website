@@ -403,7 +403,7 @@ export function CatOperatorCover() {
     <div className="catCover">
       {/* Background Image */}
       <Image
-        src="/cat-dashboard/excavator.jpg"
+        src="/cat-dashboard/excavator.webp"
         alt="CAT Excavator at night"
         fill
         sizes="(max-width: 640px) 44vw, (max-width: 1100px) 30vw, 300px"

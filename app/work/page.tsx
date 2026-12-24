@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import WorkPageClient from "@/components/work/WorkPageClient";
+import { WORKS } from "@/components/work/worksData";
 import { OG_IMAGE } from "@/lib/site";
 
 const description =
@@ -19,5 +20,5 @@ export const metadata: Metadata = {
 };
 
 export default function WorkPage() {
-  return <WorkPageClient />;
+  return <WorkPageClient works={WORKS} />;
 }

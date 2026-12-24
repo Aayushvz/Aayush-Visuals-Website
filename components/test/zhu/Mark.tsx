@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useFBO } from "@react-three/drei";
+import { warmPMREM } from "@/lib/three/warm";
 import * as THREE from "three";
 import { markOutline } from "./markGeometry";
 import { RISE, type ScrollState } from "./scroll";
@@ -272,18 +273,26 @@ export default function Mark({
       warm.current = true;
       onWarm?.();
     };
-    try {
-      gl.setRenderTarget(fbo);
-      const toTarget = gl.compileAsync(scene, camera);
-      gl.setRenderTarget(null);
-      const toScreen = gl.compileAsync(scene, camera);
-      Promise.all([toTarget, toScreen]).then(done, done);
-    } catch {
-      gl.setRenderTarget(null);
-      done();
-    }
+    let filter: THREE.PMREMGenerator | null = null;
+    const go = async () => {
+      /* first the reflection filter: compiling any lit material uses it.
+         Held on to, because the renderer's own filter shares its programs
+         only while one of them is alive */
+      filter = await warmPMREM(gl, 128, "cube");
+      if (!alive) return filter.dispose();
+      try {
+        gl.setRenderTarget(fbo);
+        const toTarget = gl.compileAsync(scene, camera);
+        gl.setRenderTarget(null);
+        await Promise.all([toTarget, gl.compileAsync(scene, camera)]);
+      } finally {
+        gl.setRenderTarget(null);
+      }
+    };
+    go().then(done, done);
     return () => {
       alive = false;
+      filter?.dispose();
     };
   }, [warmWhen, gl, scene, camera, fbo, onWarm]);
 
@@ -441,13 +450,17 @@ export default function Mark({
     barG.current?.rotation.set(BASE.x + barS.current.x, BASE.y + barS.current.y, BASE.z);
     dotG.current?.rotation.set(BASE.x + dotS.current.x, BASE.y + dotS.current.y, BASE.z);
 
-    /* the scene behind the mark, for the glass to look through */
-    markMeshes.current.forEach((m) => (m.visible = false));
-    gl.setRenderTarget(fbo);
-    gl.render(scene, camera);
-    markMeshes.current.forEach((m) => (m.visible = true));
-    gl.setRenderTarget(null);
-    u.uScene.value = fbo.texture;
+    /* the scene behind the mark, for the glass to look through. Only while
+       there is glass: it is a second drawing of the whole hero */
+    const glassy = hover.current > 0.002;
+    if (glassy) {
+      markMeshes.current.forEach((m) => (m.visible = false));
+      gl.setRenderTarget(fbo);
+      gl.render(scene, camera);
+      gl.setRenderTarget(null);
+      u.uScene.value = fbo.texture;
+    }
+    markMeshes.current.forEach((m) => (m.visible = glassy || m.material !== glass));
     gl.render(scene, camera);
   }, 1);
 

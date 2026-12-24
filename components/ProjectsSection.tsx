@@ -1,6 +1,7 @@
 import SelectedWorks from "./projects/SelectedWorks";
 import PrefetchWorkMedia from "./projects/PrefetchWorkMedia";
 import ExtCta from "./ExtCta";
+import { toCard } from "./projects/card";
 import { PROJECTS, SELECTED_PROJECTS } from "./projects/projectData";
 
 export default function ProjectsSection() {
@@ -43,7 +44,7 @@ export default function ProjectsSection() {
           </ExtCta>
         </div>
       </div>
-      <SelectedWorks />
+      <SelectedWorks projects={SELECTED_PROJECTS.map(toCard)} />
       {/* the closing action is the same primary button as the header, so
           the section speaks one button language top and bottom */}
       <div className="selWorks__foot">
