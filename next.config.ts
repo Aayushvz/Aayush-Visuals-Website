@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
     every reference to one costs a conditional request even when the bytes are
     already sitting in the browser. That is invisible most of the time and
     very visible here: the homepage warms the deck and gallery photographs
-    ahead of their sections (see components/HomeDeferred.tsx), and with
+    ahead of their sections (see components/LoadAhead.tsx), and with
     max-age=0 the <img> that mounts a moment later still has to go back to the
     server to be told nothing changed - re-serialising the very round trip the
     warm-up existed to remove.

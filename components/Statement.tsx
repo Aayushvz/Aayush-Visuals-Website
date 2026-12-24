@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { hasWebGL } from "@/lib/webgl";
+import { viewH } from "@/lib/viewport";
+import { steady } from "@/lib/ahead";
 
 /* the logos as solid 3D objects; three.js loads only when this section does */
-const Logo3D = dynamic(() => import("./statement/Logo3D"), { ssr: false });
+const Logo3D = dynamic(steady(() => import("./statement/Logo3D")), { ssr: false });
 
 /*
   Full-screen dark statement canvas — the section after About.
@@ -117,7 +119,6 @@ export default function Statement() {
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setRevealed(true);
-      section.style.setProperty("--tp", "1");
       section.style.setProperty("--lineP", "1");
       return;
     }
@@ -174,13 +175,18 @@ export default function Statement() {
 
     let lastTp = "";
     let lastLp = "";
+    let popped = false;
     const lastTileT: string[] = [];
+    const words = [...section.querySelectorAll<HTMLElement>(".statement__word")];
+    const lit: string[] = [];
+    const [left, right] = section.querySelectorAll<HTMLElement>(".statement__seg");
+    const wavy = section.querySelector<HTMLElement>(".statement__wavyLine");
 
     const loop = () => {
       raf = 0;
       if (!visible) return;
       const r = section.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
+      const vh = viewH();
       const rise = Math.min(1, Math.max(0, 1 - r.top / vh));
 
       // logos enter once the panel has clearly covered the viewport
@@ -211,31 +217,34 @@ export default function Statement() {
       const endTrigger = (phone ? -0.4 : -0.7) * vh;
       const p = Math.min(1, Math.max(0, (startTrigger - r.top) / (startTrigger - endTrigger)));
 
-      /* --tp and --lineP are read by every word span's calc(), so each write
-         invalidates style for the whole block. Skip the write when the value
-         is unchanged (it is, for most frames of a slow scroll). */
+      /* Written to the few pieces that move, not as a variable on the
+         section: that made the browser work out every element in it again on
+         every frame. Only a word or two is ever part way lit. */
       const tp = p.toFixed(4);
       if (tp !== lastTp) {
         lastTp = tp;
-        section.style.setProperty("--tp", tp);
+        words.forEach((w, i) => {
+          const o = Math.min(1, Math.max(0.22, p * 13 - i)).toFixed(3);
+          if (o === lit[i]) return;
+          lit[i] = o;
+          w.style.opacity = o;
+        });
       }
 
       const lp = Math.min(1, p * 1.3).toFixed(4);
       if (lp !== lastLp) {
         lastLp = lp;
-        section.style.setProperty("--lineP", lp);
+        left.style.transform = right.style.transform = `scaleX(${lp})`;
+        if (wavy && phone) wavy.style.setProperty("--lineP", lp);
       }
 
       // scroll drift of the typography plane is removed to keep it fully pinned
       const sp = Math.min(1, Math.max(0, -r.top / vh));
 
       // dot animation trigger
-      if (dotRef.current) {
-        if (p > 0.99) {
-          dotRef.current.classList.add("animated-period--active");
-        } else {
-          dotRef.current.classList.remove("animated-period--active");
-        }
+      if (p > 0.99 !== popped) {
+        popped = !popped;
+        dotRef.current?.classList.toggle("animated-period--active", popped);
       }
 
       /*
@@ -255,25 +264,26 @@ export default function Statement() {
           el.style.transform = tileT;
         }
       });
-
-      raf = requestAnimationFrame(loop);
+      /* everything here follows the scroll, so the next scroll wakes it */
     };
 
     const onResize = () => wake();
     window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("scroll", wake, { passive: true });
 
     wake();
 
     return () => {
       io.disconnect();
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", wake);
       cancelAnimationFrame(raf);
     };
   }, []);
 
   return (
     <section
-      className={`statement${revealed ? " statement--revealed" : ""}`}
+      className={`statement dotsLight${revealed ? " statement--revealed" : ""}`}
       id="statement"
       ref={sectionRef}
       /*
@@ -297,7 +307,7 @@ export default function Statement() {
         style={{
           position: "sticky",
           top: 0,
-          height: "100svh",
+          height: "100vh",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -361,7 +371,6 @@ export default function Statement() {
                 <span
                   ref={w.isDot ? dotRef : null}
                   className={`statement__word${w.strong ? " statement__word--strong" : ""}${w.isDot ? " animated-period" : ""}`}
-                  style={{ "--i": i } as React.CSSProperties}
                 >
                   {w.t}
                 </span>

@@ -1,0 +1,303 @@
+/* ==================================================================
+   CURIOSITY STACK — PHONE AND TABLET SHEET
+   The same objects as the desktop scenes (stage.css), set for a tall
+   narrow page. Everything is sized from --room, the height left on the
+   sheet, so each scene is on screen whole on any phone.
+   ================================================================== */
+.csoSheetWrap {
+  position: fixed;
+  inset: 0;
+  z-index: 1000000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.csoVeil {
+  position: absolute;
+  inset: 0;
+  background: rgba(38, 28, 18, 0.5);
+}
+.csoSheet {
+  --max: min(94svh, 820px);
+  --foot: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  --room: calc(var(--max) - 52px - var(--foot));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: var(--max);
+  box-sizing: border-box;
+  border-radius: 26px 26px 0 0;
+  /* the light the stack stands in, falling on the same paper */
+  background:
+    radial-gradient(90% 58% at 50% 34%, #fffdf9, rgba(255, 253, 249, 0) 72%),
+    linear-gradient(180deg, #f8f4ed, #e9e0d3);
+  box-shadow: inset 0 1px 0 #fff, 0 -18px 50px -12px rgba(38, 24, 8, 0.4);
+}
+/* pulled up past its end, there is more of it */
+.csoSheet::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 40vh;
+  background: #e9e0d3;
+}
+.csoSheet__top {
+  position: relative;
+  z-index: 5;
+  flex: none;
+  height: 52px;
+  touch-action: none;
+  cursor: grab;
+}
+.csoSheet__pull {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 40px;
+  height: 5px;
+  margin-left: -20px;
+  border-radius: 5px;
+  background: rgba(31, 26, 20, 0.2);
+}
+.csoSheet__close {
+  all: unset;
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #1f1a14;
+  cursor: pointer;
+  background: linear-gradient(180deg, #fffdf9, #efe8dc);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(70, 48, 24, 0.2), 0 5px 10px -5px rgba(70, 48, 24, 0.4);
+  -webkit-tap-highlight-color: transparent;
+}
+.csoSheet__close svg { width: 18px; height: 18px; }
+.csoSheet__close:active { transform: scale(0.94); }
+.csoSheet :is(button, a):focus-visible { outline: 2px solid #d4560b; outline-offset: 3px; }
+.csoSheet button { -webkit-tap-highlight-color: transparent; }
+.csoSheet__scene {
+  container: stage / inline-size;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding-bottom: var(--foot);
+}
+.csoSheet__scene::-webkit-scrollbar { display: none; }
+/* not here yet: hold the height, so the sheet rises once */
+.csoSheet__scene:empty { min-height: calc(var(--room) * 0.82); }
+
+/* a row that slides under a thumb, standing on the ledge */
+.csoSheet .ledge__row {
+  z-index: 1;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-padding-inline: 20px;
+}
+.csoSheet .ledge__row::-webkit-scrollbar { display: none; }
+
+/* links a thumb can hit */
+.csoSheet .dkLinks a { padding: 11px 2px; margin: -11px -2px; }
+
+/* ── music ─────────────────────────────────────────────────────── */
+/* the ledge's shadow runs off the foot of the sheet; that is not more to scroll to */
+.csoSheet .dk { max-width: none; overflow: clip; margin-bottom: calc(-1 * var(--foot)); padding-bottom: var(--foot); }
+.csoSheet .dkTop { display: block; }
+.csoSheet .dkDeck {
+  width: min(100cqi, (var(--room) - 304px) * 1.35);
+  margin: 0 auto;
+}
+.csoSheet .dkNow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  padding: 2px 22px 0;
+}
+.csoSheet .dkNow h3 { margin-bottom: 4px; font-size: 22px; line-height: 1.08; }
+/* two lines of title or one, nothing below it moves */
+.csoSheet .dkNow > h3, .csoSheet .dkNow__by { align-self: center; }
+.csoSheet .dkNow { grid-template-rows: minmax(48px, auto) minmax(22px, auto); }
+.csoSheet .dkNow__by { grid-column: 1; font-size: 15.5px; }
+.csoSheet .dkNow__on { display: none; }
+.csoSheet .dkKeys { grid-column: 2; grid-row: 1 / span 2; align-self: center; gap: 10px; margin: 0; }
+.csoSheet .dkKeys button { width: 44px; height: 44px; }
+.csoSheet .dkKeys .dkKeys__play { width: 54px; height: 54px; }
+.csoSheet .dkSeek { grid-column: 1 / -1; margin: 10px 0 2px; }
+.csoSheet .dkSeek input { height: 28px; }
+.csoSheet .dkNow .dkLinks { grid-column: 1 / -1; }
+.csoSheet .dkLedge { --ledge-drop: 0.2255; margin: 4px 0 calc(100cqi * 0.15); }
+.csoSheet .dkLedge .ledge__row {
+  --s: 92px;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 78px;
+  justify-content: start;
+  padding: 24px 36px 0 22px;
+}
+/* the one that is on: its record is half out of the sleeve */
+.csoSheet .dkSleeve[aria-pressed="true"] .dkSleeve__card { transform: none; }
+.csoSheet .dkSleeve[aria-pressed="true"] .dkSleeve__disc { transform: translateY(-19px); }
+
+/* ── books ─────────────────────────────────────────────────────── */
+.bs { --u: min(1px, var(--room) / 520); }
+.bsLedge { --ledge-drop: 0.2255; margin-bottom: calc(100cqi * 0.17); }
+.csoSheet .lbSpine[data-cloth] .lbSpine__in::before,
+.bsBook__back[data-cloth] .lbSpine__in::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/stack/cloth.webp") 0 0 / 11px;
+  mix-blend-mode: multiply;
+}
+.csoSheet .bsLedge .ledge__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: calc(var(--u) * 176);
+  padding: 0 22px;
+}
+.bsOut {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+  padding: 8px 24px 6px 26px;
+}
+.bsBook {
+  --bh: calc(var(--u) * 204);
+  --bd: calc(var(--bh) * var(--w) / var(--h) * 0.86);
+  --bw: calc(var(--bh) * var(--ratio));
+  position: relative;
+  width: calc(var(--bw) * 0.93 + var(--bd) * 0.42);
+  height: var(--bh);
+  perspective: 1100px;
+  perspective-origin: 50% 42%;
+}
+.bsBook__solid {
+  position: absolute;
+  top: 0;
+  left: calc(var(--bd) * 0.42);
+  width: var(--bw);
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+  transform: rotateY(24deg);
+  animation: bsTurn 0.85s cubic-bezier(0.22, 0.9, 0.24, 1) both;
+}
+/* from the way it stood on the shelf, round to its cover */
+@keyframes bsTurn { from { transform: translate3d(12px, -46px, 0) rotateY(88deg); } }
+.bsBook__front {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1px 3px 3px 1px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.3);
+}
+.bsBook__front img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the hinge, where the board bends, and light across the board */
+.bsBook__front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    rgba(20, 10, 0, 0.26), rgba(255, 255, 255, 0.2) 1.6%, rgba(20, 10, 0, 0.03) 3.4%, rgba(20, 10, 0, 0.24) 5.2%, rgba(255, 255, 255, 0.16) 6.8%,
+    rgba(255, 255, 255, 0.05) 30%, rgba(255, 255, 255, 0) 60%, rgba(20, 10, 0, 0.12));
+}
+.bsBook .lbPrinted { filter: none; }
+.bsBook__back {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  width: var(--bd);
+  height: 100%;
+  transform-origin: 100% 50%;
+  transform: rotateY(-90deg);
+  /* the shelf's spine, at this size */
+  --u: calc(var(--bh) / var(--h));
+}
+.bsBook__back .lbSpine__in { transition: none; box-shadow: none; border-radius: 1px; }
+.bsBook__back .lbSpine__in::after { filter: brightness(0.75); }
+.bsBook__back .lbSpine__title,
+.bsBook__back .lbSpine__foot { scale: 0.86 1; }
+.bsBook__shade {
+  position: absolute;
+  left: 3%;
+  right: -12%;
+  bottom: -7px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(45, 28, 10, 0.55), rgba(45, 28, 10, 0));
+  animation: bsShade 0.85s ease both;
+}
+@keyframes bsShade { from { opacity: 0; transform: scaleX(0.5); } }
+.bsText { min-width: 0; animation: bsText 0.5s 0.16s ease both; }
+@keyframes bsText { from { opacity: 0; } }
+.bsText h3 {
+  margin: 0;
+  font: 400 27px/1.05 var(--font-serif), Georgia, serif;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.bsText__by { margin: 7px 0 0; font-size: 14px; line-height: 1.3; color: var(--ink-2); }
+.bsText__body { margin: 14px 0 0; font-size: 15.5px; line-height: 1.5; text-wrap: pretty; }
+
+/* ── movies ────────────────────────────────────────────────────── */
+.tkScene--up { gap: 26px; padding: 6px 0 4px; }
+.tkScene--up .tkPile {
+  width: min(66cqi, (var(--room) - 100px) * 9 / 20.4);
+  aspect-ratio: 9 / 20.4;
+}
+.tkScene--up .tk { touch-action: pan-y; cursor: grab; }
+/* the same sheet of card, stood on end: the stub hangs at the bottom */
+.tkScene--up .tk__stock,
+.tkScene--up .tk__ground {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: calc(100cqi * 20.4 / 9);
+  height: 100cqi;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.tkScene--up .tk__ground { width: calc(100cqi * 20.4 / 9 * 0.928); height: 84cqi; }
+.tkScene--up .tk__main,
+.tkScene--up .tk__stub { left: 8%; right: 8%; border-width: 0.95cqi; }
+.tkScene--up .tk__main::after,
+.tkScene--up .tk__stub::after { inset: 1.2cqi; border-width: 0.32cqi; }
+.tkScene--up .tk__main { top: 3.6%; bottom: 27.4%; padding: 5cqi 4.6cqi 5.4cqi; }
+.tkScene--up .tk__stub { top: 77.6%; bottom: 3.6%; }
+.tkScene--up .tk__main p { flex-direction: column; align-items: center; text-align: center; gap: 0.8cqi; font-size: clamp(11px, 5.4cqi, 16px); }
+.tkScene--up .tk__stub span { writing-mode: horizontal-tb; rotate: none; font-size: 14.5cqi; }
+.tkScene--up .tkBar { gap: 20px; }
+
+/* ── games ─────────────────────────────────────────────────────── */
+.csoSheet .hhScene { padding-top: 2px; }
+.csoSheet .hh { height: min(var(--room) - 8px, 94cqi * 1373 / 889); touch-action: manipulation; }
+
+/* ── a phone on its side ───────────────────────────────────────── */
+@media (orientation: landscape) and (max-height: 520px) {
+  .csoSheet { --max: 96svh; max-width: min(92vw, 780px); }
+  .csoSheet__top { position: absolute; top: 0; right: 0; left: 0; }
+  .csoSheet { --room: calc(var(--max) - 22px - var(--foot)); padding-top: 22px; }
+  .csoSheet .dkTop { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .csoSheet .dkDeck { width: calc((var(--room) - 20px) * 1.3); }
+  .csoSheet .dkNow { padding: 0 58px 0 4px; }
+  .csoSheet .dkKeys { grid-column: 1 / -1; grid-row: 3; justify-content: flex-start; margin-top: 12px; }
+  .bs { --u: calc(var(--room) / 400); }
+  .tkScene--up { flex-direction: row; justify-content: center; gap: 40px; }
+  .tkScene--up .tkPile { width: calc((var(--room) - 14px) * 9 / 20.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bsBook__solid, .bsBook__shade, .bsText { animation: none; }
+}

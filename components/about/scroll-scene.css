@@ -26,14 +26,14 @@
 */
 .scn {
   position: relative;
-  height: var(--scn-len, 220svh);
+  height: var(--scn-len, 220vh);
   background: var(--ab-bg);
 }
 
 .scn__sticky {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 100vh;
   /* the composition starts a long way below its resting place; without this
      it would extend the page and produce a scrollbar on the way in */
   overflow: clip;

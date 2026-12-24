@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import type { OverlayType } from "../CuriosityStackStage";
 import type { StackEngine } from "./engine";
 import "./stack3d.css";
+import { viewH } from "@/lib/viewport";
+import { steady, whenQuiet } from "@/lib/ahead";
 
 /*
   The stack of boxes, drawn as real objects.
@@ -18,7 +20,8 @@ import "./stack3d.css";
   If WebGL is missing or fails, the older CSS-built stack takes over.
 */
 
-const CssStack = dynamic(() => import("../CuriosityStackStage"), { ssr: false });
+const CssStack = dynamic(steady(() => import("../CuriosityStackStage")), { ssr: false });
+const loadEngine = steady(() => import("./engine"));
 
 const BOXES = [
   { id: "soundtrack", label: "Music" },
@@ -55,6 +58,8 @@ export default function StackStage(props: Props) {
   const active = useRef(activeOverlay);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  /* a still of the pile, for someone who gets here before the boxes do */
+  const still = useRef<HTMLDivElement>(null);
 
   /* ── start up once the section is close ─────────────────────── */
   useEffect(() => {
@@ -68,7 +73,7 @@ export default function StackStage(props: Props) {
 
     const start = async () => {
       try {
-        const { StackEngine } = await import("./engine");
+        const { StackEngine } = await loadEngine();
         if (gone) return;
         const e = await StackEngine.create({
           canvas: cv,
@@ -123,6 +128,9 @@ export default function StackStage(props: Props) {
           },
           { threshold: 0.35 }
         );
+        /* already on screen: the still is what they are looking at */
+        const box = el.getBoundingClientRect();
+        if (box.top < viewH() && box.bottom > 0 && still.current?.querySelector("img")?.complete) e.arrive(true);
         seen.observe(el);
 
         /* while the section is held on screen the view travels round the
@@ -133,8 +141,8 @@ export default function StackStage(props: Props) {
           const read = () => {
             raf = 0;
             const r = hold.getBoundingClientRect();
-            const run = r.height - window.innerHeight;
-            if (r.top > window.innerHeight || r.bottom < 0 || run <= 0) return;
+            const run = r.height - viewH();
+            if (r.top > viewH() || r.bottom < 0 || run <= 0) return;
             e.sweep(Math.max(0, Math.min(1, -r.top / run)));
           };
           const onScroll = () => {
@@ -176,12 +184,15 @@ export default function StackStage(props: Props) {
         near.disconnect();
         void start();
       },
-      { rootMargin: "260% 0px" }
+      { rootMargin: "450% 0px" }
     );
     near.observe(el);
+    /* the code is here long before the boxes are */
+    const cancel = whenQuiet(() => void loadEngine(), 1200);
 
     return () => {
       gone = true;
+      cancel();
       near.disconnect();
       seen?.disconnect();
       ro?.disconnect();
@@ -273,6 +284,23 @@ export default function StackStage(props: Props) {
   return (
     <div className="cstack3DStageWrapper">
       <div className={`cstack3DContainer stack3d ${ready ? "is-ready" : ""}`} ref={holder}>
+        <div
+          className="stack3d__still"
+          ref={still}
+          aria-hidden="true"
+          onClick={(e) => {
+            /* the still answers to a tap as the boxes will */
+            const r = e.currentTarget.getBoundingClientRect();
+            const x = (e.clientX - r.left - r.width / 2) / ((r.height * 1060) / 913);
+            const y = (e.clientY - r.top) / r.height;
+            if (Math.abs(x) > 0.26 || y < 0.17 || y > 0.82) return;
+            e.stopPropagation();
+            choose([0.35, 0.47, 0.585, 0.68, 1].findIndex((foot) => y < foot));
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/stack/pile.webp" alt="" width={1060} height={912} loading="lazy" decoding="async" draggable={false} />
+        </div>
         <canvas
           ref={canvas}
           className="stack3d__canvas"

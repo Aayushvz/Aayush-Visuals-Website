@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { motion } from "framer-motion";
 import PageLink from "./PageLink";
 import AboutTagPile from "./AboutTagPile";
+import { viewH } from "@/lib/viewport";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -139,7 +140,7 @@ export default function About() {
       raf = 0;
       if (!visible) return;
       const r = section.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
+      const vh = viewH();
       const p = Math.min(1, Math.max(0, 1 - r.top / vh)).toFixed(4);
       if (p !== lastP) {
         lastP = p;

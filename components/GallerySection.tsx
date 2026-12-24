@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GALLERY } from "./gallery.data";
+import { viewH } from "@/lib/viewport";
 
 /*
   The gallery as a honeycomb of tiles around the logo.
@@ -87,26 +88,36 @@ export default function GallerySection() {
 
   /* The section is two screens tall and its content is pinned for the
      first, so the page holds here for one scroll. That scroll is not dead
-     time: its progress, --p, brings the photographs from grey into colour,
+     time: its progress brings the photographs from grey into colour,
      from the logo outward. */
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       el.dataset.static = "true";
-      el.style.setProperty("--p", "1");
+      el.style.setProperty("--c", "1");
       return;
     }
     let raf = 0;
     let last = -1;
+    const photos = [...el.querySelectorAll<HTMLElement>(".galleryTile__img")];
+    const colour: number[] = [];
     const update = () => {
       raf = 0;
-      const span = el.offsetHeight - window.innerHeight;
+      const span = el.offsetHeight - viewH();
       if (span <= 0) return;
       const p = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / span));
       if (Math.abs(p - last) < 0.002) return;
       last = p;
-      el.style.setProperty("--p", p.toFixed(3));
+      /* each photo turns over 40% of the scroll, starting in order from the
+         logo. In tenths: repainting every photo on every frame was the
+         slowest thing in the section, and the transition hides the steps */
+      photos.forEach((img, i) => {
+        const c = Math.round(Math.min(1, Math.max(0, (p - REVEAL_ORDER[i] * 0.6) / 0.4)) * 10) / 10;
+        if (c === colour[i]) return;
+        colour[i] = c;
+        img.style.setProperty("--c", String(c));
+      });
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -159,7 +170,6 @@ export default function GallerySection() {
                   {
                     ...at(cell),
                     "--d": `${80 + Math.hypot(cell.col, cell.row) * 90}ms`,
-                    "--k": REVEAL_ORDER[i].toFixed(3),
                   } as React.CSSProperties
                 }
               >
@@ -168,8 +178,8 @@ export default function GallerySection() {
                   src={item.src}
                   alt={item.alt}
                   style={{ objectPosition: item.focus }}
-                  /* eight small files, already warmed by HomeDeferred */
-                  loading="eager"
+                  /* LoadAhead has them here before the section is reached */
+                  loading="lazy"
                   decoding="async"
                   draggable={false}
                 />

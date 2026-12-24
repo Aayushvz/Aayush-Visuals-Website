@@ -48,13 +48,13 @@ const SPINES: Record<string, Spine> = {
 };
 const PLAIN: Spine = { w: 38, h: 145, bg: "#6b5a48", ink: "#f2e7d3", type: "serif", size: 13, lines: [], cloth: true };
 
-const spineOf = (b: BookItem): Spine => {
+export const spineOf = (b: BookItem): Spine => {
   const s = SPINES[b.id] ?? PLAIN;
   return s.lines.length ? s : { ...s, lines: [b.title] };
 };
 
 /** no scan of the cover: print one from the same design as the spine */
-function Printed({ book }: { book: BookItem }) {
+export function Printed({ book }: { book: BookItem }) {
   const s = spineOf(book);
   return (
     <span className="lbPrinted" data-type={s.type} style={{ background: s.bg, color: s.ink }}>
@@ -63,6 +63,23 @@ function Printed({ book }: { book: BookItem }) {
     </span>
   );
 }
+
+/** what is printed on the back of a book */
+export function SpineFace({ s }: { s: Spine }) {
+  return (
+    <span className="lbSpine__in">
+      {s.block && (
+        <span className="lbSpine__block" style={{ background: s.block.color, top: `${s.block.from}%`, bottom: `${100 - s.block.to}%` }} />
+      )}
+      {s.rules && <span className="lbSpine__rules" />}
+      <span className="lbSpine__title">{s.lines.map((l) => <span key={l}>{l}</span>)}</span>
+      {s.foot && <span className="lbSpine__foot">{s.foot}</span>}
+    </span>
+  );
+}
+
+export const spineStyle = (s: Spine) =>
+  ({ "--w": s.w, "--h": s.h, "--bg": s.bg, "--ink": s.ink, "--fs": s.size }) as React.CSSProperties;
 
 function LeftPage({ book }: { book: BookItem }) {
   return (
@@ -119,19 +136,12 @@ export default function LibraryStage() {
                 className="lbSpine"
                 data-type={s.type}
                 data-cloth={s.cloth ? "" : undefined}
-                style={{ "--w": s.w, "--h": s.h, "--bg": s.bg, "--ink": s.ink, "--fs": s.size } as React.CSSProperties}
+                style={spineStyle(s)}
                 onClick={() => open(n)}
                 aria-pressed={n === i}
                 aria-label={`${b.title} by ${b.author}`}
               >
-                <span className="lbSpine__in">
-                  {s.block && (
-                    <span className="lbSpine__block" style={{ background: s.block.color, top: `${s.block.from}%`, bottom: `${100 - s.block.to}%` }} />
-                  )}
-                  {s.rules && <span className="lbSpine__rules" />}
-                  <span className="lbSpine__title">{s.lines.map((l) => <span key={l}>{l}</span>)}</span>
-                  {s.foot && <span className="lbSpine__foot">{s.foot}</span>}
-                </span>
+                <SpineFace s={s} />
               </button>
             );
           })}

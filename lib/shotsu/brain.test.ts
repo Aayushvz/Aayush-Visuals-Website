@@ -13,7 +13,7 @@ const LANDS: Record<string, string[]> = {
   about: ["who is aayush?", "tell me about aayush", "kaun hai ye", "kya karta hai", "what does he do", "introduce him", "aayush ke baare mein batao"],
   best: ["Show me his best work", "what has he built", "projects", "what is he most proud of", "portfolio"],
   recent: ["Most recent project?", "what is he working on right now", "latest work"],
-  hire: ["Is he available?", "is he looking for a job", "can we hire him", "i am a recruiter from google", "we are looking for a product designer", "is he free next month", "is he open to full time roles", "when can he start"],
+  hire: ["we have a fintech startup and need a product designer", "Is he available?", "is he looking for a job", "can we hire him", "i am a recruiter from google", "we are looking for a product designer", "is he free next month", "is he open to full time roles", "when can he start"],
   whyhire: ["why should we hire him", "what makes him different", "what are his strengths", "is he any good?"],
   weakness: ["what are his weaknesses", "what is he bad at"],
   contact: ["How to contact him?", "whats his email", "kaise contact karu", "how can i reach him"],
@@ -66,7 +66,21 @@ const LANDS: Record<string, string[]> = {
   siteai: ["is this website made with ai", "did ai make this website"],
   hardest: ["what's the most difficult project he has done", "his biggest challenge"],
   industry: ["do you have any case studies on fintech", "which industries has he worked in"],
-  advice: ["give me advice to become a designer", "how do i learn design"],
+  hybrid: ["is he a designer or a developer", "is he more of a designer or engineer?"],
+  style: ["what's his design style", "whats his aesthetic"],
+  problems: ["what motivates him", "what kind of problems does he like solving"],
+  live: ["which projects are live", "is his work real or concept"],
+  impact: ["what was his impact", "which project had the most users"],
+  othertech: ["does he know vue", "can he use docker or aws", "does he do wordpress"],
+  hypothetical: ["how would he redesign instagram", "how would he improve my website"],
+  companyfit: ["does he prefer startups or big companies"],
+  turnaround: ["how fast can he deliver a website", "how long does a logo take"],
+  character: ["is he an introvert", "is he funny"],
+  handle: ["what does aayush mean", "what does vz mean"],
+  afterkpmg: ["is he still at kpmg", "why is he leaving kpmg"],
+  copysite: ["can i copy this website"],
+  y2021: ["what did he do in 2021"],
+  advice: ["i am a student, how can i be like him", "give me advice to become a designer", "how do i learn design"],
 };
 
 test("questions land on the right topic", () => {
@@ -107,6 +121,28 @@ test("a question can name both the project and the angle", () => {
   assert.match(ask("what tools did he use for elevation capital?").text, /framer/i);
   assert.match(ask("what was his role on yantra?").text, /manager/i);
   assert.match(ask("when did he work on the mike tyson project").text, /december 2025/i);
+});
+
+test("it compares two projects", () => {
+  const r = ask("which is better, layover or cpgrams?").text;
+  assert.match(r, /\/work\/layover/);
+  assert.match(r, /\/work\/cpgrams/);
+  assert.match(talk("tell me about yantra", "any similar projects?").text, /Closest to Yantra/);
+});
+
+test("it remembers a name for as long as the chat lasts", () => {
+  assert.match(ask("my name is Rahul").text, /Rahul/);
+  assert.match(talk("my name is Priya", "tell me about cpgrams", "what is my name?").text, /Priya/);
+  assert.match(ask("i am sad").text, /pond/);
+});
+
+test("it takes being told it's wrong", () => {
+  for (const q of ["you're wrong", "that's not helpful", "prove it", "i don't believe you"]) assert.match(ask(q).text, /fair|try again/i, q);
+});
+
+test("a recommendation is a recommendation", () => {
+  assert.match(ask("recommend me a book").text, /start with/);
+  assert.match(ask("what should i watch tonight").text, /tonight/i);
 });
 
 test("two questions get two answers", () => {

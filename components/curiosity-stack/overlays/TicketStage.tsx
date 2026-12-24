@@ -31,11 +31,19 @@ const LIE = [
   { x: "-0.4%", y: "5.5%", rotate: -0.8 },
 ];
 
+/* on end, the pile fans to the sides; there is less room below it */
+const LIE_UP = [
+  { x: "0%", y: "0%", rotate: -1.2 },
+  { x: "2.4%", y: "0.9%", rotate: 2.4 },
+  { x: "-2.6%", y: "1.3%", rotate: -3.4 },
+  { x: "1.2%", y: "1.6%", rotate: 1.2 },
+  { x: "-0.8%", y: "1.1%", rotate: -2 },
+];
+
 /** break a title where a printer would */
-function setTitle(title: string): string[] {
+function setTitle(title: string, want = title.length <= 13 ? 1 : title.length > 26 ? 3 : 2): string[] {
   const words = title.toUpperCase().split(" ");
-  if (title.length <= 13) return [words.join(" ")];
-  const want = title.length > 26 ? 3 : 2;
+  if (want === 1) return [words.join(" ")];
   let best = [words.join(" ")];
   let score = Infinity;
   const walk = (k: number, lines: string[]) => {
@@ -57,6 +65,16 @@ function setTitle(title: string): string[] {
   return best;
 }
 
+/* the type is as big as the space allows: `w` by `h`, in the ticket's own units */
+const sizeOf = (lines: string[], w: number, h: number, max: number) =>
+  Math.min(w / (Math.max(...lines.map((l) => l.length)) * 0.5), h / (lines.length * 0.9), max);
+
+/** stood on end there is room to stack the words; take whichever reads biggest */
+function stackTitle(title: string): string[] {
+  const options = Array.from({ length: Math.min(5, title.split(" ").length) }, (_, k) => setTitle(title, k + 1));
+  return options.reduce((a, b) => (sizeOf(b, 80, 112, 34) > sizeOf(a, 80, 112, 34) ? b : a));
+}
+
 /* the fine wavy ground printed on tickets so they cannot be copied */
 const GROUND = Array.from({ length: 22 }, (_, n) => {
   let d = "";
@@ -67,7 +85,8 @@ const GROUND = Array.from({ length: 22 }, (_, n) => {
   return d;
 }).join("");
 
-export default function TicketStage() {
+/** @param upright on a phone the ticket stands on its end, and can be flicked away */
+export default function TicketStage({ upright = false }: { upright?: boolean }) {
   const movies = MOVIES_ARCHIVE.movies;
   const n = movies.length;
   const reduce = useReducedMotion();
@@ -82,7 +101,7 @@ export default function TicketStage() {
 
   return (
     <div
-      className="tkScene"
+      className={`tkScene ${upright ? "tkScene--up" : ""}`}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
         if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
@@ -92,23 +111,29 @@ export default function TicketStage() {
         {movies.map((f, k) => {
           const slot = (k - i + n) % n;
           const last = (k - was.current + n) % n;
-          const lie = LIE[slot % LIE.length];
+          const lie = (upright ? LIE_UP : LIE)[slot % LIE.length];
           /* top to bottom or bottom to top: out past the edge, then in */
           const round = !reduce && last !== slot && (last === 0 || slot === 0) && Math.abs(last - slot) === n - 1;
-          const lines = setTitle(f.title);
-          const longest = Math.max(...lines.map((l) => l.length));
-          const size = Math.min(65 / (longest * 0.5), 25.5 / (lines.length * 0.9), 18);
+          const lines = upright ? stackTitle(f.title) : setTitle(f.title);
+          const size = upright ? sizeOf(lines, 80, 112, 34) : sizeOf(lines, 65, 25.5, 18);
           const s = STOCK[k % STOCK.length];
           return (
             <motion.article
               key={f.id}
               className="tk"
               aria-hidden={slot !== 0}
+              drag={upright && slot === 0 ? "x" : false}
+              dragSnapToOrigin
+              dragElastic={0.55}
+              dragConstraints={{ left: 0, right: 0 }}
+              onDragEnd={(_, g) => {
+                if (Math.abs(g.offset.x) > 60 || Math.abs(g.velocity.x) > 420) go(g.offset.x < 0 ? 1 : -1);
+              }}
               style={{ "--paper": s.paper, "--ink": s.ink } as React.CSSProperties}
               initial={false}
               animate={
                 round
-                  ? { x: [null, "38%", lie.x], y: [null, "-34%", lie.y], rotate: [null, 9, lie.rotate], zIndex: n - slot }
+                  ? { x: [null, upright ? "74%" : "38%", lie.x], y: [null, upright ? "-5%" : "-34%", lie.y], rotate: [null, 9, lie.rotate], zIndex: n - slot }
                   : { ...lie, zIndex: n - slot }
               }
               transition={

@@ -12,6 +12,7 @@ import {
   useMotionValueEvent,
   useInView,
 } from "framer-motion";
+import { viewH } from "@/lib/viewport";
 
 /*
   Capabilities — the "skills deck". Six credit-card skill designs live
@@ -262,7 +263,7 @@ export default function Capabilities() {
 
     const rect = sectionEl.getBoundingClientRect();
     const sectionTop = rect.top + window.scrollY;
-    const vh = window.innerHeight;
+    const vh = viewH();
 
     if (revealing) {
       // Park at exactly 2.0 viewports into the section.

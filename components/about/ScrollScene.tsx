@@ -3,6 +3,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { SCENE } from "./scene.config";
 import "./scroll-scene.css";
+import { viewH } from "@/lib/viewport";
 
 /*
   A pinned, scroll-scrubbed scene.
@@ -86,7 +87,7 @@ export default function ScrollScene({
         partway through, at viewportHeight / sectionHeight, and the blocks can
         start arriving before it.
       */
-      const vh = window.innerHeight;
+      const vh = viewH();
       const total = Math.max(1, r.height);
       const p = clamp01((vh - r.top) / total);
       if (Math.abs(p - lastP) < 0.0005) return;
@@ -141,7 +142,7 @@ export default function ScrollScene({
       ref={sectionRef}
       id={id}
       className={`scn ${className}`.trim()}
-      style={{ "--scn-len": `${length * 100}svh` } as CSSProperties}
+      style={{ "--scn-len": `${length * 100}vh` } as CSSProperties}
     >
       <div className="scn__sticky" ref={stickyRef}>
         {children}

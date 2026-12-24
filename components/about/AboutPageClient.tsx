@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import MobileNav from "@/components/MobileNav";
 import Cursor from "@/components/Cursor";
 import Reveals from "@/components/Reveals";
+import LoadAhead from "@/components/LoadAhead";
 import AsciiPortrait from "./AsciiPortrait";
 import StatusBar, { type AboutStatus } from "./StatusBar";
 import PixelBackground from "./PixelBackground";
@@ -112,6 +113,7 @@ const [currentSection, setCurrentSection] = useState(SECTION_MARKS[0].label);
       <MobileNav position="top" />
       <Cursor />
       <Reveals />
+      <LoadAhead />
 
       <div className="aboutPage__content">
         {/* ---- HERO (dark, 100svh, untouched) ---- */}

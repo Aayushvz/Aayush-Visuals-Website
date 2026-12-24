@@ -18,3 +18,23 @@
   outline: 2px solid var(--ink);
   outline-offset: 5px;
 }
+
+/* A still of the pile, taken from the canvas itself (same framing: the art
+   box plus 42% either side and 12% above and below). It holds the place
+   until the boxes are ready. */
+.stack3d__still {
+  position: absolute;
+  inset: -12% calc(-1 * max(0px, min(42cqw, (100vw - 100cqw) / 2 - 1px)));
+  overflow: hidden;
+  transition: opacity 0.35s ease 0.12s;
+}
+.stack3d__still img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 184cqw;
+  max-width: none;
+  height: 100%;
+  transform: translateX(-50%);
+}
+.stack3d.is-ready .stack3d__still { pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.35s ease 0.12s, visibility 0s 0.5s; }

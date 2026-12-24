@@ -54,9 +54,11 @@ export default function useSurfaceTone(
          those can change the tone without any scrolling at all. */
       const y0 = window.scrollY;
       if (!force && Math.abs(y0 - lastY) < 16) return;
-      lastY = y0;
 
       const rect = el.getBoundingClientRect();
+      /* the desktop bar on a phone, or the other way round: nobody sees it */
+      if (!rect.width) return;
+      lastY = y0;
       const x = Math.min(window.innerWidth - 1, Math.max(1, rect.left + rect.width / 2));
       const y = Math.min(window.innerHeight - 1, Math.max(1, rect.top + rect.height / 2));
 
@@ -85,8 +87,15 @@ export default function useSurfaceTone(
       }
     };
 
+    /* even so, on a quick scroll every frame has travelled 16px. A look
+       every 90ms is as good to the eye and leaves the frames between alone */
+    let wait: ReturnType<typeof setTimeout> | undefined;
     const queue = () => {
-      if (!raf) raf = requestAnimationFrame(() => sample());
+      if (wait !== undefined) return;
+      wait = setTimeout(() => {
+        wait = undefined;
+        if (!raf) raf = requestAnimationFrame(() => sample());
+      }, 90);
     };
     const queueForced = () => {
       if (raf) cancelAnimationFrame(raf);
@@ -104,6 +113,7 @@ export default function useSurfaceTone(
       window.removeEventListener("resize", queueForced);
       cancelAnimationFrame(raf);
       clearTimeout(settle);
+      clearTimeout(wait);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rerunKey]);

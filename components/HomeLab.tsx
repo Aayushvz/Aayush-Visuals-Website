@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import PageLink from "@/components/PageLink";
 import { EXPERIMENTS, type Experiment } from "@/components/playground/experiments";
 import { Logo } from "@/components/playground/logos";
+import { viewH } from "@/lib/viewport";
 
 /*
   The homepage's experiments row: every live entry from the playground, as
@@ -270,8 +271,8 @@ export default function HomeLab() {
       const pr = parseFloat(getComputedStyle(track).paddingRight) || 0;
       d = Math.max(0, last.getBoundingClientRect().right + pr - track.getBoundingClientRect().right);
       track.style.transform = prev;
-      lead = Math.round(window.innerHeight * 0.18);
-      tail = Math.round(window.innerHeight * 0.1);
+      lead = Math.round(viewH() * 0.18);
+      tail = Math.round(viewH() * 0.1);
       setDist(d);
       setHold({ lead, tail });
     };
@@ -396,7 +397,7 @@ export default function HomeLab() {
       ref={sectionRef}
       style={
         pinned
-          ? { height: `calc(100svh + ${dist + hold.lead + hold.tail}px)` }
+          ? { height: `calc(100vh + ${dist + hold.lead + hold.tail}px)` }
           : undefined
       }
     >

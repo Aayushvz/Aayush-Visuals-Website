@@ -6,6 +6,8 @@ import { AnimatePresence } from "framer-motion";
 import type { OverlayType } from "./CuriosityStackStage";
 import StackStage from "./stack3d/StackStage";
 import StagePanel from "./StagePanel";
+import { steady } from "@/lib/ahead";
+import { viewH } from "@/lib/viewport";
 
 /*
   None of these are needed until a box is opened, so none of them are in
@@ -13,32 +15,27 @@ import StagePanel from "./StagePanel";
   the warm-up below), so the first click never waits on the network.
 */
 const LOAD = {
-  deck: () => import("./overlays/DeckStage"),
-  library: () => import("./overlays/LibraryStage"),
-  ticket: () => import("./overlays/TicketStage"),
-  handheld: () => import("./overlays/HandheldStage"),
-  modal: () => import("./overlays/ArchiveOverlayModal"),
-  soundtrack: () => import("./overlays/SoundtrackOverlay"),
-  books: () => import("./overlays/BookOverlay"),
-  cinema: () => import("./overlays/CinemaOverlay"),
-  cartridge: () => import("./overlays/CartridgeOverlay"),
+  deck: steady(() => import("./overlays/DeckStage")),
+  library: steady(() => import("./overlays/LibraryStage")),
+  ticket: steady(() => import("./overlays/TicketStage")),
+  handheld: steady(() => import("./overlays/HandheldStage")),
+  sheet: steady(() => import("./overlays/Sheet")),
+  book: steady(() => import("./overlays/BookSheet")),
 };
 const DeckStage = dynamic(LOAD.deck, { ssr: false });
 const LibraryStage = dynamic(LOAD.library, { ssr: false });
 const TicketStage = dynamic(LOAD.ticket, { ssr: false });
 const HandheldStage = dynamic(LOAD.handheld, { ssr: false });
-const ArchiveOverlayModal = dynamic(LOAD.modal, { ssr: false });
-const SoundtrackOverlay = dynamic(LOAD.soundtrack, { ssr: false });
-const BookOverlay = dynamic(LOAD.books, { ssr: false });
-const CinemaOverlay = dynamic(LOAD.cinema, { ssr: false });
-const CartridgeOverlay = dynamic(LOAD.cartridge, { ssr: false });
+const Sheet = dynamic(LOAD.sheet, { ssr: false });
+const BookSheet = dynamic(LOAD.book, { ssr: false });
 
-/** the pictures the desktop scenes open with */
+/** the pictures the scenes open with */
 const PICTURES = ["deck", "deck-arm", "ledge", "book", "ticket", "gb-body", "gb-dpad", "gb-button", "gb-pill", "cloth"];
 
 /*
   Desktop gets the in-room stage (stack glides left, the scene opens on
-  the right); everything else keeps the bottom-sheet modal untouched.
+  the right); everything else gets the same objects on a sheet drawn up
+  from the bottom.
   Starts false so the server render and first paint always agree.
 */
 const STAGE_QUERY = "(min-width: 1024px) and (min-height: 600px) and (hover: hover)";
@@ -106,15 +103,16 @@ export default function CuriosityStackSection() {
     if (!near) return;
     const jobs = stage
       ? [LOAD.deck, LOAD.library, LOAD.ticket, LOAD.handheld]
-      : [LOAD.modal, LOAD.soundtrack, LOAD.books, LOAD.cinema, LOAD.cartridge];
+      : [LOAD.sheet, LOAD.deck, LOAD.book, LOAD.ticket, LOAD.handheld];
     const t = window.setTimeout(() => {
       jobs.forEach((j) => void j().catch(() => {}));
-      if (stage)
-        PICTURES.forEach((n) => {
-          const i = new Image();
-          i.decoding = "async";
-          i.src = `/stack/${n}.webp`;
-        });
+      PICTURES.forEach((n) => {
+        /* the open book is only on the desktop stage */
+        if (n === "book" && !stage) return;
+        const i = new Image();
+        i.decoding = "async";
+        i.src = `/stack/${n}.webp`;
+      });
     }, 300);
     return () => window.clearTimeout(t);
   }, [near, stage]);
@@ -128,7 +126,7 @@ export default function CuriosityStackSection() {
     const section = sectionRef.current;
     if (!section) return;
     const place = () =>
-      section.style.setProperty("--pin-top", `${Math.min(0, window.innerHeight - section.offsetHeight)}px`);
+      section.style.setProperty("--pin-top", `${Math.min(0, viewH() - section.offsetHeight)}px`);
     place();
     const ro = new ResizeObserver(place);
     ro.observe(section);
@@ -177,12 +175,12 @@ export default function CuriosityStackSection() {
       lastOpened.current = activeOverlay;
       const r = section.getBoundingClientRect();
       const hold = holdRef.current;
-      if (hold && (r.top < Math.min(0, window.innerHeight - r.height) - 1 || r.bottom > window.innerHeight + 1)) {
+      if (hold && (r.top < Math.min(0, viewH() - r.height) - 1 || r.bottom > viewH() + 1)) {
         /* to the middle of the hold, so there is room to scroll either way
            before the scene starts to leave */
         const h = hold.getBoundingClientRect();
         window.scrollTo({
-          top: window.scrollY + h.top + (h.height - window.innerHeight) * 0.4,
+          top: window.scrollY + h.top + (h.height - viewH()) * 0.4,
           behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
         });
       }
@@ -221,36 +219,6 @@ export default function CuriosityStackSection() {
     ro.observe(stage);
     return () => ro.disconnect();
   }, []);
-
-  const getOverlayTitle = (type: OverlayType) => {
-    switch (type) {
-      case "soundtrack":
-        return "MUSIC";
-      case "books":
-        return "BOOKS";
-      case "cinema":
-        return "MOVIES";
-      case "cartridge":
-        return "GAMES";
-      default:
-        return "";
-    }
-  };
-
-  const getArchiveNo = (type: OverlayType) => {
-    switch (type) {
-      case "soundtrack":
-        return "001";
-      case "books":
-        return "002";
-      case "cinema":
-        return "003";
-      case "cartridge":
-        return "004";
-      default:
-        return "";
-    }
-  };
 
   return (
     <div className="cstackHold" ref={holdRef}>
@@ -310,19 +278,15 @@ export default function CuriosityStackSection() {
         </AnimatePresence>
       </div>
 
-      {/* Phone / tablet: the bottom-sheet modal, unchanged */}
-      {(near || activeOverlay) && !stage && <ArchiveOverlayModal
-        isOpen={!stage && activeOverlay !== null}
-        onClose={() => setActiveOverlay(null)}
-        title={getOverlayTitle(activeOverlay)}
-        archiveNo={getArchiveNo(activeOverlay)}
-        themeClass={activeOverlay ? `cstackModal--${activeOverlay}` : ""}
-      >
-        {activeOverlay === "soundtrack" && <SoundtrackOverlay />}
-        {activeOverlay === "books" && <BookOverlay />}
-        {activeOverlay === "cinema" && <CinemaOverlay />}
-        {activeOverlay === "cartridge" && <CartridgeOverlay />}
-      </ArchiveOverlayModal>}
+      {/* Phone / tablet: the same objects, on a sheet */}
+      {(near || activeOverlay) && !stage && (
+        <Sheet scene={activeOverlay} label={activeOverlay ? PANEL_LABEL[activeOverlay] : ""} onClose={close}>
+          {activeOverlay === "soundtrack" && <DeckStage />}
+          {activeOverlay === "books" && <BookSheet />}
+          {activeOverlay === "cinema" && <TicketStage upright />}
+          {activeOverlay === "cartridge" && <HandheldStage />}
+        </Sheet>
+      )}
     </section>
     </div>
   );

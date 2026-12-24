@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import ExtCta from "./ExtCta";
 import TornEdge from "./TornEdge";
 import { SERVICES as services } from "./services.data";
+import { viewH } from "@/lib/viewport";
 
 const allCards = [...services, ...services]; // 12 cards total across 6 arms
 
@@ -58,19 +59,31 @@ export default function Services() {
        largest always-on costs on the site. Park it unless the section is
        actually near the viewport; scroll/drag wake it again. */
     let visible = false;
+    let snapOnResume = true;
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
         if (visible) wake();
+        else snapOnResume = true;
       },
       { rootMargin: "200px 0px" }
     );
     io.observe(section);
 
-    let snapOnResume = true;
+    /* a phone runs the card deck below instead; the ring is hidden there */
+    const deckOnly = window.matchMedia("(max-width: 768px)");
+    const onScrollWake = () => {
+      if (visible) wake();
+    };
 
     function wake() {
-      if (frameId) return;
+      if (frameId || deckOnly.matches) return;
+      /* only resting: pick up from where the spring settled */
+      if (!snapOnResume) {
+        lastTime = performance.now();
+        frameId = requestAnimationFrame(renderLoop);
+        return;
+      }
       lastTime = performance.now();
       /* the spring didn't track scroll while parked, so land directly on
          the current target instead of visibly winding to catch up */
@@ -80,7 +93,10 @@ export default function Services() {
 
     function renderLoop(now: number) {
       frameId = 0;
-      if (!visible) return;
+      if (!visible) {
+        snapOnResume = true;
+        return;
+      }
 
       const dt = Math.min((now - lastTime) / 1000, 0.064);
       lastTime = now;
@@ -88,7 +104,7 @@ export default function Services() {
       let scrollRotation = 0;
       if (section) {
         const rect = section.getBoundingClientRect();
-        const vh = window.innerHeight || 1;
+        const vh = viewH();
         const totalScrollable = section.offsetHeight - vh;
 
         if (totalScrollable > 0) {
@@ -120,6 +136,12 @@ export default function Services() {
         carousel.style.transform = `rotateY(${current}deg)`;
       }
 
+      /* settled: nothing to draw until the next scroll or drag */
+      if (Math.abs(target - current) < 0.01 && Math.abs(springVel) < 0.01) {
+        current = target;
+        springVel = 0;
+        return;
+      }
       frameId = requestAnimationFrame(renderLoop);
     }
     wake();
@@ -210,8 +232,15 @@ export default function Services() {
     window.addEventListener("mouseup", onMouseUp);
 
     carousel.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: false });
-    window.addEventListener("touchend", onTouchEnd);
+    /* on the carousel, never on the window: a touchmove listener that may
+       call preventDefault makes the browser hold every scroll until this
+       page's script has answered, and on the window that was every scroll
+       on the site. A finger's events keep going to where it first landed,
+       so a drag that leaves the carousel is still followed. */
+    carousel.addEventListener("touchmove", onTouchMove, { passive: false });
+    carousel.addEventListener("touchend", onTouchEnd);
+    carousel.addEventListener("touchcancel", onTouchEnd);
+    window.addEventListener("scroll", onScrollWake, { passive: true });
 
     return () => {
       cancelAnimationFrame(frameId);
@@ -221,8 +250,10 @@ export default function Services() {
       window.removeEventListener("mouseup", onMouseUp);
 
       carousel.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onTouchEnd);
+      carousel.removeEventListener("touchmove", onTouchMove);
+      carousel.removeEventListener("touchend", onTouchEnd);
+      carousel.removeEventListener("touchcancel", onTouchEnd);
+      window.removeEventListener("scroll", onScrollWake);
     };
   }, []);
 
@@ -238,7 +269,7 @@ export default function Services() {
       if (window.innerWidth > 768) return;
 
       const rect = section.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
+      const vh = viewH();
       const totalScrollable = section.offsetHeight - vh;
 
       if (totalScrollable <= 0) return;
@@ -340,15 +371,7 @@ export default function Services() {
                     src={allCards[i].image}
                     alt={allCards[i].title}
                     className="services-card__img"
-                    /* NOT lazy. This section is already held back twice
-                       over - `ssr: false` keeps it out of the HTML and
-                       DeferUntilNear keeps it unmounted until it is a
-                       viewport and a half away - so by the time these tags
-                       exist the card is nearly on screen. A third gate only
-                       delays six files totalling ~200KB, and it delays them
-                       worst right here, where the cards stand at
-                       rotateY(90deg) with backface-visibility hidden and the
-                       lazy heuristic has almost no projected area to judge. */
+                    loading="lazy" /* LoadAhead has it here in time */
                     decoding="async"
                     draggable={false}
                   />
@@ -359,7 +382,7 @@ export default function Services() {
                     src={allCards[i + 6].image}
                     alt={allCards[i + 6].title}
                     className="services-card__img"
-                    /* not lazy - see the note on the card above */
+                    loading="lazy"
                     decoding="async"
                     draggable={false}
                   />
@@ -397,8 +420,7 @@ export default function Services() {
                 src={service.image}
                 alt={service.title}
                 className="services-card__img"
-                /* see the note on the carousel cards above - same six files,
-                   already warmed, nothing left to defer */
+                loading="lazy"
                 decoding="async"
                 draggable={false}
               />

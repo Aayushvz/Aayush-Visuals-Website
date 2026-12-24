@@ -11,7 +11,8 @@ import CuriosityStackSection from "@/components/curiosity-stack/CuriosityStackSe
 import HomeContact from "@/components/HomeContact";
 import HomeLab from "@/components/HomeLab";
 import Reveals from "@/components/Reveals";
-/* heavy, below the fold, and held until approach - see HomeDeferred */
+import LoadAhead from "@/components/LoadAhead";
+/* heavy and below the fold: split into their own files - see HomeDeferred */
 import {
   DeferredServices,
   DeferredGallery,
@@ -26,6 +27,7 @@ export default function Home() {
       <Cursor />
 
       <Reveals />
+      <LoadAhead />
       {/* The footer sits OUTSIDE main, which is what forces this shape.
 
           A `footer` element only becomes a contentinfo landmark while it is

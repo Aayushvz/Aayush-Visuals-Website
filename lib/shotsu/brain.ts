@@ -1,4 +1,5 @@
 import { EMAIL, TOPICS, PROJECTS, type Ask, type Topic } from "./knowledge.ts";
+import { GLOSSARY } from "./more.ts";
 
 /*
   How Shotsu answers. It runs entirely in the visitor's browser: no model,
@@ -26,6 +27,8 @@ export interface Memory {
   used: Record<string, number>;
   /** questions already answered, so they aren't offered again */
   asked: string[];
+  /** what the visitor said to call them; kept in this page only */
+  name?: string;
 }
 
 export interface Reply {
@@ -40,9 +43,14 @@ export const newMemory = (): Memory => ({ topic: null, project: null, used: {}, 
 
 const PHRASES: [RegExp, string][] = [
   /* Hinglish */
+  [/\b(usne|isne|unhone|inhone) (kya|kia)( kya| kia)? \w+( hai| h)?/g, "what has he built"],
+  [/\b(kya|kia) (wo|woh|vo|ye|yeh) /g, "is he "],
+  [/\b(aur|or) (batao|bata|btao|bolo|sunao)\b/g, "tell me more"],
+  [/\bdescribe (him|aayush|ayush) in\b/g, "in"],
   [/\b(\w+) (?:ke|k) (?:baare|bare|bareme|baareme) ?(?:mein|me|mai)?( (?:batao|bataiye|bata|btao|bolo))?/g, "tell me about $1"],
   [/\b(tumhara|tera|aapka|apka) naam\b.*/g, "your name"],
   [/\b(kaun|kon) (hai|h|he)\b( ye| yeh)?( aayush| ayush)?/g, "who is aayush"],
+  [/\b(ye|yeh|is) (web ?site|site|portfolio) (kaise|kese|kisne|kis ne) (ban\w+|bna\w+)( hai| h)?/g, "how was this site made"],
   [/\b(kya|kia) (karta|karte|krta|krte) (hai|h|hain|ho)\b/g, "what does he do"],
   [/\b(kahan|kaha|kidhar) (se|rehta|rehte|rahta)\b( hai| h| hain)?/g, "where is he based"],
   [/\b(kaisa|kaise|kese) (ho|hai|h|hain)\b/g, "how are you"],
@@ -65,6 +73,8 @@ const PHRASES: [RegExp, string][] = [
   [/\b(kitab|kitabein)\b/g, "books"],
   [/\b(umar|umra)\b/g, "how old"],
   [/\b(shaadi|shadi)\b/g, "married"],
+  [/\bcat person\b|\bdog person\b/g, "pet person"],
+  [/\bexplain (it )?(to me )?like (i am|i'm|im) (5|five|a kid|a child)\b/g, "tell me"],
   /* contractions and shorthand */
   [/\bwhats\b|\bwhat's\b|\bwht\b|\bwat\b/g, "what is"],
   [/\bwhos\b|\bwho's\b/g, "who is"],
@@ -78,6 +88,12 @@ const PHRASES: [RegExp, string][] = [
   [/\br\b/g, "are"],
   [/\bpls\b|\bplz\b|\bplease\b|\bkindly\b/g, " "],
   [/\bthx\b|\bty\b|\btysm\b|\bthnx\b|\bthank you\b|\bthank u\b/g, "thanks"],
+  [/\babt\b/g, "about"],
+  [/\bbtwn\b|\bb\/w\b/g, "between"],
+  [/\bn\b/g, "and"],
+  [/\bdose\b/g, "does"],
+  [/\btel\b/g, "tell"],
+  [/\bprogrms?\b|\bprgrms?\b/g, "programs"],
   [/\bexp\b/g, "experience"],
   [/\bproj\b|\bprojs\b/g, "projects"],
   [/\bedu\b/g, "education"],
@@ -164,7 +180,7 @@ const correct = (q: string) => q.split(" ").map(respell).join(" ");
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** words that name a topic but turn up in questions about others too */
-const VAGUE = new Set(["case studies", "case study", ..."projects portfolio samples examples watch watches watching play plays read reads reading listen type ui ux web app apps business company clients highlight highlights scale queue feedback testing current story series apple research student".split(" ")]);
+const VAGUE = new Set(["case studies", "case study", "tell me something", ..."projects portfolio samples examples watch watches watching play plays read reads reading listen type ui ux web app apps business company clients highlight highlights scale queue feedback testing current story series apple research student".split(" ")]);
 /** each key as a whole-word pattern; a single word also matches its plural */
 const INDEX = TOPICS.map((t) => ({
   t,
@@ -203,10 +219,11 @@ function rank(q: string) {
 
 const ANGLES: [Ask, RegExp][] = [
   ["challenge", /\b(challeng\w*|hard(est)?|difficult\w*|problem|obstacle|struggle\w*|tough(est)?|tricky)\b/],
-  ["result", /\b(result|results|outcome|impact|metrics?|numbers|success\w*|launch\w*|went live|is it live|perform\w*|score|marks|percentage)\b/],
+  ["result", /\b(result|results|outcome|impact|metrics?|numbers|success\w*|launch\w*|went live|is it live|perform\w*|score|marks|percentage|how many (people|users) (use|used|visit\w*|came|see|saw)|how many (users|visits|visitors))\b/],
+  ["pick", /\b(recommend\w*|suggest\w*|should i (watch|read|play|listen|hear|see|start with|pick)|which one|to (watch|read|play|listen to) (tonight|today|now|next))\b/],
   ["role", /\b(his role|your role|role in|what (did|was) (he|you) (do|doing)|responsib\w*|contribut\w*|his part|part in)\b/],
   ["tools", /\b(tools?|stack|software|built with|made with|made in|tech|technolog\w*|which language)\b/],
-  ["team", /\b(team|alone|solo|by himself|who else|how many people|with whom|who did (he|you) work with|teammates?)\b/],
+  ["team", /\b(team|alone|solo|by himself|who else|how many people(?! (use|used|visit\w*|came|see|saw))|with whom|who did (he|you) work with|teammates?)\b/],
   ["when", /\b(when|what year|which year|how long|dates?|duration|timeline)\b/],
   ["why", /\b(why|reason|purpose|point of)\b/],
   ["how", /\b(how(?! (many|much|old|long))|process|approach|solution|solve[ds]?|work(ed)? out)\b/],
@@ -240,6 +257,7 @@ function answer(t: Topic, wants: Ask[], m: Memory, followUp: boolean): string {
       (k) => t.a[k] && !m.used[`${t.id}:${k}`]
     );
     const only = wants.length && !wants.includes("more");
+    if (only && wants.includes("team") && t.a.role) return `He hasn't told me who else was on it. His part: ${t.a.role}`;
     if (unsaid) {
       m.used[`${t.id}:${unsaid}`] = 1;
       return only ? `I don't have that detail, but here's something close. ${t.a[unsaid]}` : t.a[unsaid]!;
@@ -299,19 +317,35 @@ const TALK: { id: string; re: RegExp; say: string[]; /** only when nothing else 
   },
   { id: "bye", alone: true, re: /^(ok |okay )?(bye|goodbye|good bye|see you|see ya|cya|good night|gtg|alvida)\b/, say: [`Bye! If you think of something later, I'm in the corner. He's at ${EMAIL}.`, "See you. Come back and try the record player."] },
   { id: "thanks", alone: true, re: /^(ok |okay |cool |great )?(thanks|thank)\b/, say: ["Any time. Anything else about him?", "You're welcome. Ask me another if you like.", "Glad that helped."] },
-  { id: "howareyou", re: /\b(how are you|how is it going|how do you do|hows life|what is up|wassup|sup|whatsup)\b/, say: ["Good, thanks. I live in an orb and talk about one person all day, so it's a simple life. What would you like to know about him?", "Doing well. Aayush is probably moving something two pixels to the left. What can I tell you?"] },
+  { id: "howareyou", re: /\b(how are you|how is it going|how do you do|hows life|what is up|what is good|wassup|sup|whatsup)\b/, say: ["Good, thanks. I live in an orb and talk about one person all day, so it's a simple life. What would you like to know about him?", "Doing well. Aayush is probably moving something two pixels to the left. What can I tell you?"] },
   { id: "hi", alone: true, re: /^(hi+|hey+|hello+|yo|hola|heya|howdy|good (morning|afternoon|evening)|greetings|salaam|salam|sup)\b( there| shotsu| bro| dude| sir| everyone| buddy| man)?$/, say: ["Hi! I'm Shotsu. I know a lot about Aayush: his work, how he got here, even what's on his bookshelf. What would you like to know?", "Hello again. What shall we talk about?", "Hey. Ask me anything about Aayush."] },
   { id: "who", re: /\b(who are you|what are you|your name|what is shotsu|who is shotsu|introduce yourself|about yourself|what can you do|what can i ask|what should i ask|how can you help|help me out|^help$|what do you know)\b/, say: ["I'm Shotsu. I sit in the corner of this site and answer questions about Aayush. Try his best work, how he got into design, what he's like to work with, or which games he plays.", "Shotsu, Aayush's assistant. Ask me about his projects, his experience, his skills, whether he's free, or something less serious like his favourite films."] },
-  { id: "bot", re: /\b(are you (a |an )?(ai|bot|robot|human|real|person|chatgpt|gpt|claude|gemini|llm|alive|sentient|machine)|is this (a |an )?(ai|bot|human)|which model|what model|how do you work|who made you|who built you|who created you|are you aayush|am i talking to)\b/, say: ["I'm not Aayush and I'm not a person. I'm a small program that lives in this page and only knows what he's told me, so I can't look things up, and I won't make things up either. He built me along with the rest of the site.", "Just a program, and a small one. Everything I know was written down for me. For the real person, write to " + EMAIL + "."] },
+  { id: "wrong", re: /\b(you are (wrong|lying|mistaken|incorrect)|you're (wrong|lying)|that is (wrong|not (true|right|correct|helpful|useful|what i asked))|that's (wrong|not (true|right|correct|helpful|useful|what i asked))|not helpful|wrong answer|did not answer|not what i asked|makes no sense|nonsense|i do not believe|do you lie|prove it|are you sure|is that true|really\?*$)/, say: ["Fair. I only repeat what's on this site and his resume, and I can miss the point of a question. Try putting it another way, or check it with him at " + EMAIL + ".", "Then let me try again. Give me a name or a topic, a project, his experience, his skills, and I'll be more exact. You can also check me against [his work](/work)."] },
+  { id: "bot", re: /\b(powered by|are you (a |an )?(ai|bot|robot|human|real|person|chatgpt|gpt|claude|gemini|llm|alive|sentient|machine)|is this (a |an )?(ai|bot|human)|which model|what model|how do you work|who made you|who built you|who created you|are you aayush|am i talking to)\b/, say: ["I'm not Aayush and I'm not a person. I'm a small program that lives in this page and only knows what he's told me, so I can't look things up, and I won't make things up either. He built me along with the rest of the site.", "Just a program, and a small one. Everything I know was written down for me. For the real person, write to " + EMAIL + "."] },
   { id: "joke", re: /\b(joke|make me laugh|something funny|be funny)\b/, say: ["A designer walks into a bar, then asks if it could be moved a little to the left. Aayush says managing designers is harder than designing, so he'd know.", "Why did the designer cross the road? Someone said the other side had more white space. Aayush once made 41 posters in the same frame, so he'd have managed on this side.", "I asked Aayush for a joke. He sent three versions and a rationale."] },
   { id: "rude", re: /\b(stupid|dumb|idiot|useless|you suck|shut up|hate you|worst bot|trash|pathetic|fuck\w*|bitch|bullshit|chutiya|bakwas|bekar)\b/, say: ["Fair enough, I don't know everything. Try me on something specific, like what he did at KPMG, or go straight to him at " + EMAIL + ".", "I'll take that as feedback. Aayush says that's the job: make something, realise it looks terrible, fix it. What were you trying to find?"] },
   { id: "praise", alone: true, re: /\b(love (this|the|your) (site|website|portfolio|design|work)|(nice|great|cool|awesome|amazing|beautiful|good|lovely|sick|insane) (site|website|portfolio|work|design|job)|(this|site|website|portfolio|he) is (so |very |really |pretty )?(cool|awesome|amazing|beautiful|great|nice|good|sick|insane|brilliant)|impressive|well done|good job|good bot|you are (cool|great|smart|cute|funny|awesome))\b/, say: ["Thank you, that's kind. He'd like to hear it too: " + EMAIL + ". Have you opened [the boxes on the homepage](/) yet?", "I'll pass it on, in spirit. If you liked this, look at [CPGRAMS](/work/cpgrams) next."] },
+  { id: "wow", alone: true, re: /^(omg|damn|whoa|woah|crazy|mad|fire|lit|bravo|superb|mast|zabardast|badhiya|kya baat( hai)?)$/, say: ["Right? Now open [the boxes on the homepage](/), if you haven't yet. The games one has a working Game Boy in it."] },
   { id: "ok", alone: true, re: /^(ok|okay|k|cool|nice|great|got it|i see|hmm+|alright|fine|yes|yeah|yep|sure|no|nope|nah|lol|haha\w*|interesting|wow|acha|accha|theek hai|thik hai)$/, say: ["Want to keep going? I can tell you about his best work, how he started, or whether he's free.", "There's plenty more. Ask about a project, or about the person."] },
   { id: "love", re: /\b(i love you|marry me|will you date|be my (girlfriend|boyfriend|valentine))\b/, say: ["I'm flattered, but I'm an orb. Let's stick to Aayush's work, which is also very good looking."] },
 ];
 
 const PRIVATE =
-  /\b(girlfriend|boyfriend|girl friend|boy friend|married|marriage|wife|relationship status|in a relationship|is (he|aayush) single|are you single|dating|crush|ex girlfriend|how old|his age|your age|age of aayush|what age|date of birth|dob|birthday|born|religion|religious|hindu|muslim|christian|caste|salary|how much does he earn|how much does he make|earns?|income|net worth|rich|phone number|mobile number|contact number|whatsapp|his number|your number|home address|his address|parents|father|mother|siblings?|brother|sister|family|gay|straight|sexuality|height|weight|how tall|zodiac|horoscope|political|vote|voted)\b/;
+  /\b(girlfriend|boyfriend|girl friend|boy friend|married|marriage|wife|relationship status|in a relationship|is (he|aayush) single|are you single|dating|crush|ex girlfriend|how old|his age|your age|age of aayush|what age|date of birth|dob|birthday|born|religion|religious|hindu|muslim|christian|caste|salary|how much does he earn|how much does he make|earns?|income|net worth|rich|phone number|mobile number|contact number|whatsapp|his number|your number|home address|his address|parents|father|mother|does he (drink|smoke)|believes? in god|siblings?|brother|sister|family|gay|straight|sexuality|height|weight|how tall|zodiac|horoscope|political|vote|voted)\b/;
+/** "layover or cpgrams?", "compare riviera and gravitas" */
+function versus(q: string, ranked: { t: Topic }[]): string | null {
+  if (!/\b(or|vs|versus|compare|compared|comparison|better|difference|different)\b/.test(q)) return null;
+  const [a, b] = ranked.filter((r) => r.t.project).map((r) => r.t);
+  if (!a || !b) return null;
+  const gist = (t: Topic) => {
+    const text = [t.a.main].flat()[0].replace(/\s*\[(Read the case study|Have a look|See the case study|The full story is here)\]\([^)]*\)[^.]*\./g, "");
+    return `• [${t.name}](${t.project!.href}), ${t.project!.year}. ${text.split(/(?<=[.!?])\s+(?=[A-Z])/).slice(0, 2).join(" ")}`;
+  };
+  const both = a.project!.tags.filter((x) => b.project!.tags.includes(x) && ["website", "product", "branding", "event", "app", "3d"].includes(x));
+  const end = both.length ? `They share some ground, so see both.` : `They're different kinds of work, so it depends what you came for.`;
+  return `${gist(a)}\n${gist(b)}\n${end}`;
+}
+
 const PRIVATE_SAY = [
   `That's his to tell, so I'll leave it. You could ask him yourself at ${EMAIL}. I'm better on what he makes and how he works.`,
   "I keep the private things private. Ask me about his work, how he got into design, or what's on his bookshelf instead.",
@@ -337,9 +371,9 @@ const BRIDGES: { id: string; re: RegExp; say: string[]; topic?: string }[] = [
   { id: "animals", topic: "playground", re: /\b(dog|dogs|cats|puppy|kitten|animal|animals|bird|birds|lion|tiger|elephant|fish|frogs|pet|pets|snake)\b/, say: ["I don't know much about animals. He did make [a frog](/frog), though. It sits by a pond and has nowhere to be."] },
   { id: "cars", topic: "books", re: /\b(car|cars|bike|bikes|motorcycle|tesla|bmw|ferrari|porsche|truck|engine|driving)\b/, say: ["I can't drive. There's an Atlas of Car Design on his bookshelf, and the one vehicle he's built is [an excavator](/work/cat-operator-assistant), made entirely in code."] },
   { id: "fashion", topic: "fuzion", re: /\b(fashion|clothes|outfit|shoes|sneakers|nike|adidas|dress|shirt|style tips)\b/, say: ["I can't pick your outfit. He designed the identity for [Fuzion](/work/fuzion), a streetwear brand, and there's a book of old sneaker ads on his shelf."] },
-  { id: "heroes", topic: "movies", re: /\b(batman|superman|avengers|iron man|ironman|thor|hulk|joker|dc comics|superhero|superheroes|star wars|harry potter|game of thrones)\b/, say: ["Good taste, but in this house it's Spider-Man. He's in Aayush's film box as Into the Spider-Verse and on his Game Boy as well."] },
+  { id: "heroes", topic: "movies", re: /\b(batman|superman|avengers?|iron man|ironman|thor|hulk|joker|dc comics|superhero|superheroes|star wars|harry potter|game of thrones)\b/, say: ["Good taste, but in this house it's Spider-Man. He's in Aayush's film box as Into the Spider-Verse and on his Game Boy as well."] },
   { id: "phones", topic: "books", re: /\b(iphone|samsung|phone|phones|laptop|macbook|smartphone|gadget|elon|musk|google|microsoft|facebook|meta|amazon|openai)\b/, say: ["Not my area. If it's how good products get made that interests you, that's most of his bookshelf: Jony Ive, Dieter Rams and Braun."] },
-  { id: "time", topic: "cpgrams", re: /\b(translate|translation|in spanish|in french|in german|in japanese|say hello in|how do you say)\b/, say: ["I only manage English and a little Hinglish. Aayush designed something far better at this: [a chatbot that works in 22 languages](/work/cpgrams)."] },
+  { id: "time", topic: "cpgrams", re: /\b((can|do) you (speak|know) (hindi|tamil|english|spanish|french|telugu|marathi|bengali)|translate|translation|in spanish|in french|in german|in japanese|say hello in|how do you say)\b/, say: ["I only manage English and a little Hinglish. Aayush designed something far better at this: [a chatbot that works in 22 languages](/work/cpgrams)."] },
   { id: "poem", topic: "posterfolio-vol2", re: /\b(poem|poetry|write a story|tell me a story|lyrics|rap|haiku|quote|motivate me|motivation)\b/, say: ["I'm not much of a writer. He has made [six posters about distance and silence](/work/posterfolio-vol2), each with its own piece of writing. That's as close to poetry as I can take you."] },
   { id: "feelings", topic: "playground", re: /\b(bored|boring|sad|lonely|tired|stressed|unhappy|bad day|heartbroken|cheer me up)\b/, say: ["Sorry to hear it. Go and sit by [the pond](/frog) for a minute. Aayush made it for no reason except that it's nice: a frog, some water, and no score."] },
   { id: "life", topic: "process", re: /\b(meaning of life|purpose of life|god|afterlife|philosophy of life|free will|consciousness|why are we here|happiness)\b/, say: ["Bigger than me, that one. Aayush's answer is about work, but it travels: make something, realise it looks terrible, fix it, repeat."] },
@@ -350,11 +384,14 @@ const BRIDGES: { id: string; re: RegExp; say: string[]; topic?: string }[] = [
 for (const { re } of BRIDGES) for (const w of re.source.match(/[a-z]{3,}/g) ?? []) KNOWN.add(w);
 
 const OPENERS = [
-  (x: string) => `${x} is outside what I know.`,
   (x: string) => `I can't help much with ${x}.`,
   (x: string) => `You've got me on ${x}.`,
+  (x: string) => `Nobody ever taught me about ${x}.`,
 ];
 const LANDINGS: { text: string; topic: string }[] = [
+  { topic: "awards", text: "Ask me about something Aayush has won instead: a hackathon he took twice, or a Framer contest where he beat 500 others." },
+  { topic: "playground", text: "If you came for a break, though, he's made [a cricket game](/cricket) that takes six balls to finish." },
+  { topic: "deepfake", text: "The most scientific thing I can offer is his deepfake detector, which was right about nine times in ten on 140,000 images." },
   { topic: "cpgrams", text: "What I do know is how Aayush would treat a hard question: find where people give up, and start there. That's how [the CPGRAMS chatbot](/work/cpgrams) came about." },
   { topic: "process", text: "Aayush would probably build a quick version to find out. He says a prototype answers in an afternoon what a review argues about for a week." },
   { topic: "best", text: "I can tell you about a designer who also codes, though. [His work](/work) goes from a government chatbot to a boxing event in Las Vegas." },
@@ -368,8 +405,8 @@ const STOP = new Set(
 /** the subject of an off-topic question, for "I can't help much with ___" */
 function subject(q: string) {
   const m = /^(?:can you |could you |do you know )?(?:what (?:is|are|was|were)|who (?:is|was|are)|tell me about|explain|describe|define|about)\s+(.+)$/.exec(q);
-  const x = (m?.[1] ?? (q.split(" ").length <= 2 && !STOP.has(q.split(" ")[0]) ? q : "")).trim();
-  return x && x.split(" ").length <= 5 && x.length < 40 ? x : null;
+  const x = (m?.[1] ?? (q.split(" ").length === 1 && !STOP.has(q) ? q : "")).trim();
+  return x && x.split(" ").length <= 5 && x.length < 40 && !/\b(you|your|my|me|i)\b/.test(x) ? x : null;
 }
 
 /** words from his trade that visitors ask about, in a sentence, then his */
@@ -428,6 +465,24 @@ function one(raw: string, m: Memory, now: Date, alone: boolean): { text: string;
   const him = /\b(he|him|his|aayush)\b/.test(q);
   if (PRIVATE.test(q) && !(top && top.t.id === "rates") && (him || words <= 5)) return { text: pick(m, "private", PRIVATE_SAY), next: DEFAULT_NEXT };
 
+  /* people say who they are; it's rude not to notice */
+  const called = /^(?:hi |hey |hello )?(?:my name is|i am called|call me|this is|i am) ([a-z]{2,16})$/.exec(plain)?.[1];
+  if (called && !KNOWN.has(called) && called !== "aayush") {
+    m.name = called[0].toUpperCase() + called.slice(1);
+    return { text: `Nice to meet you, ${m.name}. I'm Shotsu. Are you here to hire him, for a project, or just looking around?`, next: ["Is he available?", "Show me his best work", "What does he do for fun?"] };
+  }
+  const trade = /^(?:i am|i'm) (?:a|an|also a|also an) (?:\w+ )?(designer|developer|engineer|student|founder|client|teacher|manager|artist|writer|photographer|friend)$/.exec(plain)?.[1];
+  if (trade)
+    return /founder|client|manager/.test(trade)
+      ? { text: `Then you're in the right place. Tell me what you're working on, or go straight to him at ${EMAIL}. If you'd like proof first, start with [CPGRAMS](/work/cpgrams).`, next: ["Is he available?", "Why should we hire him?", "Show me his best work"] }
+      : { text: "Good company, then. You might like how things were made more than how they look: try his process, or how he built the boxes on [the homepage](/).", next: ["How does he work?", "How did he make the boxes?", "Give me advice to become a designer"] };
+  if (/^i am aayush$/.test(plain)) return { text: "Then you know all of this already. Go and fix something by two pixels." };
+  if (/\b(my name|who am i|remember me)\b/.test(plain))
+    return { text: m.name ? `${m.name}. I'll remember it until you close this page, then it's gone.` : "You haven't told me yet. What should I call you?" };
+  if (/^(?:hi |hey |hello )?(?:i am|i work|we are|i come|i'm) (?:from|at|with|for) \S+( \S+)?$/.test(plain) && !top?.t.project)
+    return { text: `Good to have you here. If you're hiring, he's looking for product design and product roles, and he's free full time from January to June 2027. If you've only got a few minutes, start with [CPGRAMS](/work/cpgrams).`, next: ["Why should we hire him?", "Is he available?", "Show me his best work"] };
+  if (/^(his )?(phone|number|mobile|phone number)$/.test(plain)) return { text: `I don't give out a number. Email is quickest: ${EMAIL}. The [contact page](/contact) works too.` };
+
   const maths = sum(plain) ?? clock(plain, now);
   if (maths) return { text: maths };
 
@@ -450,10 +505,24 @@ function one(raw: string, m: Memory, now: Date, alone: boolean): { text: string;
     }
   }
 
-  const term = TERMS.find((t) => t.re.test(plain));
+  const pair = versus(q, ranked);
+  if (pair) return { text: pair, next: ["Show me his best work", "Which projects are live?"] };
+
+  const term = [...GLOSSARY, ...TERMS].find((t) => t.re.test(plain) || t.re.test(q));
   if (term) {
     m.topic = term.topic;
     return { text: term.say, next: TOPICS.find((t) => t.id === term.topic)?.next };
+  }
+
+  /* "anything similar?" after a project: the ones that share most with it */
+  const was = PROJECTS.find((t) => t.id === (last?.project ? last.id : m.project));
+  if (was && /\b(similar|others? like|more like|like (this|that|it)|same kind|same type)\b/.test(q) && !top?.t.project) {
+    const near = PROJECTS.filter((p) => p !== was && !p.id.startsWith(was.id))
+      .map((p) => ({ p, n: p.project!.tags.filter((x) => was.project!.tags.includes(x)).length }))
+      .sort((a, b) => b.n - a.n)
+      .slice(0, 3)
+      .map((x) => x.p);
+    return { text: `Closest to ${was.name}: ${join(near)}.`, next: near.map((p) => `Tell me about ${p.name}`) };
   }
 
   const list = listOf(q);
@@ -480,6 +549,8 @@ function one(raw: string, m: Memory, now: Date, alone: boolean): { text: string;
     if (["leadership", "teamwork"].includes(t.id)) own.add("team");
     if (["process", "journey", "contact", "location", "years", "count", "site", "advice", "rates", "resume"].includes(t.id)) own.add("how");
     if (["whyhire"].includes(t.id)) own.add("why");
+    /* "explain CPGRAMS" wants the whole of it, not one more detail */
+    if (/\b(explain|understand)\b/.test(q)) own.add("more");
     /* "what did he do at KPMG?" wants the story, not a job title */
     if (!/\b(role|responsib|contribut|part)/.test(q)) own.add("role");
     if (["years", "journey"].includes(t.id)) own.add("when");
@@ -488,6 +559,10 @@ function one(raw: string, m: Memory, now: Date, alone: boolean): { text: string;
     return { text: answer(t, wants.filter((w) => !own.has(w)), m, false), next: t.next };
   }
 
+  if (!last && /^(tell me|show me|say)? ?(something )?more\b/.test(q)) {
+    const about = TOPICS.find((t) => t.id === "about")!;
+    return { text: answer(about, ["more"], m, false), next: about.next };
+  }
   if (last && POINTS_BACK.test(q) && words <= 6) return { text: answer(last, ["more"], m, true), next: last.next };
 
   if (aboutHim) {
@@ -505,9 +580,11 @@ function one(raw: string, m: Memory, now: Date, alone: boolean): { text: string;
     return { text: "I didn't catch that. You could ask what he's made, how he started or whether he's free.", next: DEFAULT_NEXT };
   }
   const x = subject(plain);
-  const land = LANDINGS[(m.used.land = (m.used.land ?? -1) + 1) % LANDINGS.length];
+  /* start somewhere different for each question, then go round */
+  m.used.land = (m.used.land ?? plain.length) + 1;
+  const land = LANDINGS[m.used.land % LANDINGS.length];
   m.topic = land.topic;
-  const open = x ? pick(m, "open", OPENERS.map((f) => f(x))) : "That's outside what I know.";
+  const open = x ? pick(m, "open", OPENERS.map((f) => f(x))) : "That's not one I can answer.";
   return { text: `${open[0].toUpperCase()}${open.slice(1)} ${land.text}`, next: TOPICS.find((t) => t.id === land.topic)?.next };
 }
 
@@ -521,7 +598,7 @@ function split(raw: string) {
 }
 
 export function reply(question: string, memory: Memory = newMemory(), now = new Date()): Reply {
-  const m: Memory = { topic: memory.topic, project: memory.project, used: { ...memory.used }, asked: [...memory.asked, tidy(question)] };
+  const m: Memory = { topic: memory.topic, project: memory.project, used: { ...memory.used }, asked: [...memory.asked, tidy(question)], name: memory.name };
   const parts = split(question.slice(0, 600));
   const said: string[] = [];
   let next: string[] | undefined;

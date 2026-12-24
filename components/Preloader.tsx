@@ -21,9 +21,9 @@ import { SEEN_KEY, SILENT_ROUTES, type Sides } from "@/lib/ascii/shared";
   nobody needs the introduction twice.
 
   Two looks, to compare (?ldr=dark / ?ldr=light, light by default):
-    light - white paper; the words start black and, word by word, take on
-            the hero's gradient (indigo, violet, magenta), the last name and
-            the logo fully in it
+    light - white paper; the words and the logo in the colours of the ASCII
+            sides (amber, coral, pink, violet, blue, teal), opening out word
+            by word until the last name and the logo have all of them
     dark  - deep indigo, lilac-white words, a white logo
 
   The light look has ASCII sides: bright characters that roll in from the
@@ -86,11 +86,11 @@ function Mark({ className, gradient }: { className?: string; gradient: boolean }
     <svg className={className} viewBox="-0.66 -0.52 1.32 1.04" aria-hidden focusable="false">
       {gradient && (
         <defs>
-          {/* the hero's gradient, across the whole mark */}
-          <linearGradient id="ldr-mark-grad" x1="-0.6" y1="0.5" x2="0.6" y2="-0.5" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#3b1590" />
-            <stop offset="0.55" stopColor="#7c3aed" />
-            <stop offset="1" stopColor="#ff3d8b" />
+          {/* the last word's gradient, same colours and slant (globals.css) */}
+          <linearGradient id="ldr-mark-grad" x1="-0.6" y1="-0.1" x2="0.6" y2="0.1" gradientUnits="userSpaceOnUse">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <stop key={n} offset={(n - 1) / 5} style={{ stopColor: `var(--ldr-${n})` }} />
+            ))}
           </linearGradient>
         </defs>
       )}
@@ -310,7 +310,7 @@ export default function Preloader() {
           <span
             key={i}
             className="ldr__name"
-            /* 0 -> 1 along the run: how far into the gradient this word is */
+            /* 0 -> 1 along the run: how much of the gradient this word shows */
             style={{ "--t": (i / (NAMES.length - 1)).toFixed(3) } as React.CSSProperties}
           >
             {n}

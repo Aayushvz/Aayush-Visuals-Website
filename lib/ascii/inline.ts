@@ -7,12 +7,14 @@ import { DEFAULT_LOOK, LOOKS, SEEN_KEY, SILENT_ROUTES, type Sides } from "./shar
   components/Preloader.tsx then picks the running field up from
   window.__ldrSides and tells it when the words start and when to leave.
 
-  Two canvases (.ldr__ascii). The page draws the opening frame on the first,
-  there and then. A worker takes the second, starts from that same frame, and
-  once it has drawn the first is thrown away: nothing visibly changes hands.
+  Two canvases (.ldr__ascii). The page plays on the first, there and then,
+  and keeps a worker told how far it has got. The worker plays on the second,
+  over the top, from that same moment, and once it covers the first the page
+  stops: nothing visibly changes hands.
 */
 
-type Field = Sides & { resize(w: number, h: number, dpr: number): void };
+type Field = Sides & { resize(w: number, h: number, dpr: number): void; now(): [number, number] };
+type Remote = Sides & Pick<Field, "resize">;
 type Start = (c: HTMLCanvasElement, o: object, make: (w: number, h: number) => HTMLCanvasElement) => Field;
 
 /* has to stand alone: it is turned into text and runs before any module */
@@ -33,30 +35,51 @@ function boot(draw: (scope: unknown) => void, looks: readonly string[], fallback
   draw(window);
   const start = (window as unknown as { startAscii: Start }).startAscii;
   const make = (w: number, h: number) => Object.assign(document.createElement("canvas"), { width: w, height: h });
-  const box = (): [number, number, number] => [innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1)];
+  const box = (): [number, number, number] => [innerWidth, innerHeight, Math.min(innerWidth < 700 ? 3 : 2, devicePixelRatio || 1)];
   const [w, h, dpr] = box();
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const o = { look: asked && looks.indexOf(asked) >= 0 ? asked : fallback, w, h, dpr, mode: still ? "still" : "run" };
 
-  let field: Field;
+  let field: Remote;
   if (still || typeof OffscreenCanvas === "undefined" || !live.transferControlToOffscreen) {
-    field = start(live, o, make);
+    field = start(live, { ...o, mode: still ? "still" : "lead" }, make);
   } else {
-    start(first, { ...o, mode: "first" }, make);
+    const lead = start(first, { ...o, mode: "lead" }, make);
     const url = URL.createObjectURL(new Blob([`(${draw.toString()})(self)`], { type: "text/javascript" }));
     const worker = new Worker(url);
     const off = live.transferControlToOffscreen();
+    let up = false;
     worker.onmessage = () => {
+      up = true;
       URL.revokeObjectURL(url);
-      first.remove();
+      /* "drawn" comes some frames before the drawing is on screen, and nothing
+         says when it is. So play on underneath for a bit, and leave the canvas
+         there: taking it away on the message blanked the sides on a busy load */
+      setTimeout(lead.stop, 250);
     };
     worker.postMessage({ type: "start", canvas: off, o }, [off]);
     const send = (type: string, args: unknown[]) => worker.postMessage({ type, args });
+    const tell = () => {
+      if (up) return;
+      send("from", lead.now());
+      requestAnimationFrame(tell);
+    };
+    tell();
     field = {
-      sync: (at, beats) => send("sync", [at, beats]),
-      exit: () => send("exit", []),
+      sync: (at, beats) => {
+        lead.sync(at, beats);
+        send("sync", [at, beats]);
+      },
+      exit: () => {
+        lead.exit();
+        send("exit", []);
+      },
       resize: (...b) => send("resize", b),
-      stop: () => worker.terminate(),
+      stop: () => {
+        up = true;
+        lead.stop();
+        worker.terminate();
+      },
     };
   }
 

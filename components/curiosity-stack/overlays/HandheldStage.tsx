@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GAMES_ARCHIVE } from "@/data/curiosity-stack";
-import { useBlip } from "./CartridgeOverlay";
+import { useBlip } from "./useBlip";
 import { LCD_H, LCD_W, PixelScreen, drawMenu, drawPage, menuRows, pageLines } from "./pixelScreen";
 
 /*
@@ -78,7 +78,7 @@ export default function HandheldStage() {
       const t = e.target as HTMLElement | null;
       /* only while the console's scene has the focus, or nothing does:
          arrows on a focused box still turn the box */
-      const inside = !t || t === document.body || !!t.closest(".stagePanel");
+      const inside = !t || t === document.body || !!t.closest(".stagePanel, .csoSheet");
       if (!inside || (t && /INPUT|TEXTAREA|SELECT/.test(t.tagName))) return;
       const map: Record<string, Key> = {
         ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",

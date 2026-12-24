@@ -179,7 +179,9 @@ export class StackEngine {
     key.position.set(...LIGHT);
     key.target.position.set(0.3, 1.4, 0);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    /* a phone shows the pile at half the size, so half the map is as sharp */
+    const map = window.matchMedia("(max-width: 768px)").matches ? 1024 : 2048;
+    key.shadow.mapSize.set(map, map);
     key.shadow.radius = 7;
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.012;
@@ -325,10 +327,18 @@ export class StackEngine {
   }
 
   /** the pile arrives: each box is set down on the one before it */
-  arrive() {
+  /* `settled`: the visitor is already looking at a still of the pile, so
+     take its place instead of dropping the boxes in */
+  arrive(settled = false) {
     if (this.shown || this.dead) return;
     this.shown = true;
     this.contact.visible = true;
+    if (settled) {
+      this.bodies.forEach((b) => (b.box.group.visible = true));
+      this.renderer.shadowMap.needsUpdate = true;
+      this.wake();
+      return;
+    }
     [...this.bodies].reverse().forEach((b, n) => {
       window.setTimeout(() => {
         if (this.dead) return;
@@ -346,7 +356,7 @@ export class StackEngine {
     this.frame = f;
     const W = f.w + f.padX * 2;
     const H = f.h + f.padTop + f.padBottom;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, this.sharp);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(W, H, false);
     /* the stack is about four units across; let it fill the layout box */
@@ -587,9 +597,33 @@ export class StackEngine {
     }
   }
 
+  /*
+    A phone that can't draw the pile at full sharpness in time gets it a
+    little softer instead of stuttering. Judged on 40 frames in a row
+    against the screen's own pace, and it only ever steps down, so the
+    picture never flickers between the two.
+  */
+  private sharp = 2;
+  private pace: number[] = [];
+
+  private keepUp(ms: number) {
+    this.pace.push(ms);
+    if (this.pace.length < 40) return;
+    const p = this.pace.sort((a, b) => a - b);
+    this.pace = [];
+    const usual = p[20];
+    const best = p[4];
+    const now = Math.min(window.devicePixelRatio || 1, this.sharp);
+    if (now > 1.25 && usual > 9 && (usual > 20 || usual > best * 1.6)) {
+      this.sharp = Math.max(1.25, now - 0.35);
+      if (this.frame) this.resize(this.frame);
+    }
+  }
+
   private tick = (now: number) => {
     this.raf = 0;
     if (this.dead || !this.frame || !this.bodies.length) return;
+    if (this.last) this.keepUp(now - this.last);
     const dt = this.last ? Math.min((now - this.last) / 1000, 1 / 24) : 1 / 60;
     this.last = now;
     const n = Math.max(1, Math.ceil(dt / (1 / 240)));

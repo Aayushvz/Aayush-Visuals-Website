@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useLowPowerMode } from "./useLowPowerMode";
+import { viewH } from "@/lib/viewport";
 
 /*
   Pixel Starfield + Drifting Cloud Layers Background
@@ -198,8 +199,10 @@ export default function PixelBackground() {
     const clouds = lowPower ? [ALL_CLOUDS[0], ALL_CLOUDS[2], ALL_CLOUDS[4], ALL_CLOUDS[7]] : ALL_CLOUDS;
 
     const resize = () => {
+      const h = viewH();
+      if (W === window.innerWidth && H === h) return; // only a phone's browser bar moving
       W = window.innerWidth;
-      H = window.innerHeight;
+      H = h;
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       canvas.style.width = `${W}px`;

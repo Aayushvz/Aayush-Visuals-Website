@@ -26,12 +26,15 @@ export default function Cover({
   alt,
   className,
   fallback,
+  onShape,
 }: {
   kind: CoverKind;
   query: string;
   alt: string;
   className?: string;
   fallback: React.ReactNode;
+  /** width over height, once the real cover is here */
+  onShape?: (ratio: number) => void;
 }) {
   const key = `${kind}:${query}`;
   const [url, setUrl] = useState<string | null>(() => resolved.get(key) ?? null);
@@ -89,7 +92,10 @@ export default function Cover({
         */
         decoding="async"
         referrerPolicy="no-referrer"
-        onLoad={() => setReady(true)}
+        onLoad={(e) => {
+          setReady(true);
+          onShape?.(e.currentTarget.naturalWidth / (e.currentTarget.naturalHeight || 1));
+        }}
         onError={() => {
           resolved.set(key, null);
           setUrl(null);

@@ -9,6 +9,7 @@ import { smooth } from "./scroll";
 import type { ScrollState } from "./scroll";
 import "./zhu.css";
 import { hasWebGL } from "@/lib/webgl";
+import { viewH } from "@/lib/viewport";
 
 /*
   /test/zhu - the guillaumezhu.com hero, in the Aayush Visuals purple.
@@ -170,13 +171,13 @@ export default function ZhuHero({ embedded = false }: { embedded?: boolean }) {
       lastT = now;
       window.clearTimeout(idle);
       idle = window.setTimeout(() => (scroll.current.v = 0), 120);
-      const exitLen = Math.min(850, Math.max(500, window.innerHeight * 0.85));
+      const exitLen = Math.min(850, Math.max(500, viewH() * 0.85));
       const e = Math.min(1, Math.max(0, (passed - pin) / exitLen));
       const ease = e * e; // power2.in, like the reference
       fr.style.transform = e > 0 ? `scale(${1 - 0.04 * ease}, ${1 - 0.1 * ease})` : "";
       /* the page's side rails stay off over the hero (globals.css), until
          the panel after it has covered half the screen */
-      document.documentElement.classList.toggle("in-zh-hero", passed < pin + window.innerHeight * 0.5);
+      document.documentElement.classList.toggle("in-zh-hero", passed < pin + viewH() * 0.5);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(measure);

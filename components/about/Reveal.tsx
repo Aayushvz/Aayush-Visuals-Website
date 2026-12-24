@@ -9,6 +9,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { viewH } from "@/lib/viewport";
 
 /*
   The About story's scroll engine.
@@ -116,7 +117,7 @@ function write(t: Tracked) {
 }
 
 function measure(t: Tracked) {
-  read(t, window.innerHeight || 1);
+  read(t, viewH());
   write(t);
 }
 
@@ -136,7 +137,7 @@ let lastY = -1;
 let idle = 0;
 
 function frame() {
-  const vh = window.innerHeight || 1;
+  const vh = viewH();
   for (const t of active) read(t, vh);
   for (const t of active) write(t);
 

@@ -7,8 +7,8 @@ import { ASCII_BOOT } from "./inline.ts";
 type F = { w: number; h: number; t: number; enter: number; exit: number; load: number };
 type Out = { v: number; hue: number; lit: number };
 type Maths = {
-  shoreline(y: number, side: number, f: F): number;
-  sample(cx: number, cy: number, x: number, y: number, shore: number, side: number, f: F, o: Out): void;
+  frame(f: F, cell: number, each: (cx: number, cy: number, o: Out) => void): void;
+  layout(w: number, h: number, cell: number): { cols: number; rows: number; ox: number; oy: number };
 };
 /* a stand-in window, so it does not take this for a worker */
 const scope = {} as { asciiMaths: Maths };
@@ -22,17 +22,10 @@ test("the inline script parses on its own", () => {
 });
 
 const base: F = { w: 1440, h: 800, t: 6, enter: 1, exit: 0, load: 1 };
+const CELL = 7;
 function each(f: F, fn: (x: number, y: number, o: Out, i: number) => void) {
-  const o: Out = { v: 0, hue: 0, lit: 0 };
-  let i = 0;
-  for (let cy = 0; cy * 15 < f.h; cy++)
-    for (let cx = 0; cx * 15 < f.w; cx++) {
-      const x = (cx + 0.5) * 15;
-      const y = (cy + 0.5) * 15;
-      const side = x < f.w / 2 ? 0 : 1;
-      A.sample(cx, cy, x, y, A.shoreline(y, side, f), side, f, o);
-      fn(x, y, o, i++);
-    }
+  const g = A.layout(f.w, f.h, CELL);
+  A.frame(f, CELL, (cx, cy, o) => fn(g.ox + (cx + 0.5) * CELL, g.oy + (cy + 0.5) * CELL, o, cy * g.cols + cx));
 }
 const lit = (f: F) => {
   let n = 0;
@@ -56,11 +49,13 @@ test("there from the first frame, fuller by the end, gone after the exit", () =>
 });
 
 test("no flicker: from one frame to the next a cell barely changes", () => {
-  const seen: number[] = [];
-  each(base, (_, __, o, i) => (seen[i] = o.v));
+  const was: number[] = [];
+  const now: number[] = [];
+  each(base, (_, __, o, i) => (was[i] = o.v));
+  each({ ...base, t: base.t + 1 / 60 }, (_, __, o, i) => (now[i] = o.v));
   let worst = 0;
-  each({ ...base, t: base.t + 1 / 60 }, (_, __, o, i) => (worst = Math.max(worst, Math.abs(o.v - seen[i]))));
-  assert.ok(worst < 0.17, `largest step was ${worst}`); // under one character
+  for (let i = 0; i < Math.max(was.length, now.length); i++) worst = Math.max(worst, Math.abs((was[i] ?? 0) - (now[i] ?? 0)));
+  assert.ok(worst < 0.15, `largest step was ${worst}`); // under one character
 });
 
 test("colour and opacity stay in range", () => {

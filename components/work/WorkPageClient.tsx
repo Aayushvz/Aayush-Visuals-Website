@@ -5,6 +5,7 @@ import MobileNav from "@/components/MobileNav";
 import Cursor from "@/components/Cursor";
 
 import Reveals from "@/components/Reveals";
+import LoadAhead from "@/components/LoadAhead";
 import Footer from "@/components/Footer";
 import HomeContact from "@/components/HomeContact";
 import WorksSection from "./WorksSection";
@@ -27,6 +28,7 @@ export default function WorkPageClient({ works }: { works: WorkItem[] }) {
       <Cursor />
 
       <Reveals />
+      <LoadAhead />
       {/* The footer sits OUTSIDE main so it still reads as a contentinfo
           landmark, which a footer nested inside main does not. It has to
           stay a sibling of the stage for the parallax - sticky travels

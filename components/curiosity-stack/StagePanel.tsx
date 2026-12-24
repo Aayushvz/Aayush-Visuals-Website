@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { OverlayType } from "./CuriosityStackStage";
-import "./overlays/overlays.css";
 import "./overlays/stage.css";
 
 /*

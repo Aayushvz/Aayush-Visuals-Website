@@ -14,7 +14,9 @@
   versions of `main` are used in turn.
 */
 
-export type Ask = "main" | "more" | "when" | "role" | "team" | "tools" | "result" | "challenge" | "why" | "how" | "link";
+import { MORE } from "./more.ts";
+
+export type Ask = "main" | "more" | "when" | "role" | "team" | "tools" | "result" | "challenge" | "why" | "how" | "link" | "pick";
 
 export interface Topic {
   id: string;
@@ -97,7 +99,7 @@ export const PROJECTS: Topic[] = [
     "Layover",
     "2025",
     ["product", "startup", "mobile", "app", "branding", "research"],
-    ["layover", "airport", "lounge", "flight", "flights", "boarding", "pnr", "travel app", "startup"],
+    ["layover", "airport", "lounge", "flight", "flights", "boarding", "pnr", "travel app"],
     {
       main: [
         "Layover makes airport waiting time useful. Enter a terminal or a PNR and you can see what's open now, order a meal to your gate or book a lounge seat. Aayush took it from nothing to four products: the site, the app, the restaurant portal and the admin console. [Read the case study](/work/layover).",
@@ -105,7 +107,7 @@ export const PROJECTS: Topic[] = [
       challenge: "An airport is full of food and lounges, and you still can't tell what's open, how far it is, or whether you'll make it back before boarding.",
       how: "He treated it as a time problem, not a food problem. Once that clicked, prep time became the loudest thing on every card, and the QR code stopped being about payment and became a way to skip the queue.",
       role: "Lead product designer from zero: research, competitor analysis, structure and 20+ screens, all the way to engineering handoff.",
-      result: "It got funded, and pilot talks are under way with Indian airports.",
+      result: "It got funded, and pilot talks are under way with Indian airports. The site is up at [mylayover.in](https://mylayover.in/).",
       tools: "Figma, with a lot of prototyping.",
       when: "He worked on it across 2025 and into 2026.",
       why: "The question behind it was simple: will my order arrive before I board?",
@@ -127,7 +129,7 @@ export const PROJECTS: Topic[] = [
       role: "He led the design end to end, from the visual direction and design system to all ten pages, and built it in Webflow.",
       tools: "Webflow, Figma and motion work.",
       when: "December 2025 to February 2026, against a fixed launch date.",
-      result: "The site is live, all ten pages of it.",
+      result: "It's live, all ten pages of it. [Have a look at the real thing](https://mike-tyson-invitational-3821139c156afc7.webflow.io/).",
     },
     ["What other websites has he built?", "Who has he worked with?"]
   ),
@@ -193,6 +195,7 @@ export const PROJECTS: Topic[] = [
       main: "Elevation Capital had good research on how Indian startups use AI, in a PDF almost nobody was going to finish. He rebuilt it as a site where the numbers are the interface. [Read the case study](/work/elevation-capital).",
       challenge: "86% of founders planned to spend more on AI and 85% of engineering teams already ran it in production. Buried in a forty-page document, none of that lands.",
       how: "Each finding gets its own moment on screen, so you reach the conclusion by moving through it. It stays readable on a phone, and the team can update it themselves.",
+      result: "It's live, and it's their real report. [Open it here](https://stateofaiadoption.elevationcapital.com/).",
       role: "Design engineer: he designed it and built it, including the charts and the motion.",
       tools: "Built natively in Framer, designed in Figma.",
     },
@@ -208,7 +211,7 @@ export const PROJECTS: Topic[] = [
       main: "Yantra is VIT's week of tech events and hackathons. Instead of a page that reads like a timetable, the front door is a 3D world you walk into, with one sign-up portal underneath. [Read the case study](/work/yantra).",
       role: "Manager. He led a team of 30+ to design and ship it.",
       how: "It was tuned for cheap phones and weak networks, because that's what most visitors had.",
-      result: "100K+ visits.",
+      result: "100K+ visits, and you can still [walk into it](https://yantra-xi.vercel.app/).",
       tools: "Next.js, Three.js, Blender, Tailwind, and PostHog to see how people used it.",
       team: "30+ people, led by Aayush.",
     },
@@ -360,7 +363,7 @@ export const FACTS: Topic[] = [
   {
     id: "about",
     name: "Aayush",
-    keys: ["who is aayush", "who is he", "who is aayush raj", "about aayush", "about him", "about yourself", "introduce", "introduction", "intro", "bio", "summary", "tell me about aayush", "what does he do", "what does aayush do", "what do you do", "describe him", "describe aayush", "elevator pitch", "in short", "tldr", "overview", "profile", "background"],
+    keys: ["who is aayush", "who is he", "who is this guy", "who is this", "who is this person", "who is aayush raj", "about aayush", "about him", "about yourself", "introduce", "introduction", "intro", "bio", "summary", "tell me about aayush", "what does he do", "what he does", "what does aayush do", "what do you do", "describe him", "describe aayush", "elevator pitch", "in short", "tldr", "overview", "profile", "background"],
     a: {
       main: [
         "Aayush Raj is a product designer and design engineer from India. He designs digital products and then builds them, which is a rarer mix than it should be. He's studying computer science at VIT Vellore, and recently designed a 22-language grievance chatbot for the Government of India at KPMG.",
@@ -374,7 +377,7 @@ export const FACTS: Topic[] = [
   {
     id: "best",
     name: "his best work",
-    keys: ["best work", "best project", "best projects", "top projects", "favourite project", "favorite project", "proudest", "proud of", "highlight", "highlights", "projects", "portfolio", "case studies", "case study", "his work", "show me his work", "what has he worked on", "what has he done", "what has he made", "what has he built", "worked on", "notable", "impressive", "examples", "samples", "sample work", "which project should i see", "where should i start", "must see"],
+    keys: ["best work", "best project", "best projects", "top projects", "favourite project", "favorite project", "proudest", "proud of", "highlight", "highlights", "projects", "portfolio", "case studies", "case study", "his work", "show me his work", "what can i see", "what has he worked on", "what has he done", "what has he made", "what has he built", "worked on", "notable", "impressive", "examples", "samples", "sample work", "which project should i see", "where should i start", "must see", "see more", "see everything"],
     hints: ["work", "project", "built", "made", "designed"],
     a: {
       main: [
@@ -399,7 +402,7 @@ export const FACTS: Topic[] = [
   {
     id: "hire",
     name: "working with him",
-    keys: ["hire", "hiring", "we are hiring", "i am a recruiter", "i am recruiting", "looking for a product designer", "looking for a designer", "looking for a ux designer", "looking for a ui designer", "looking for someone", "is he free", "free next", "free now", "free to start", "available", "availability", "open to work", "open for work", "looking for a job", "looking for work", "looking for a role", "full time", "fulltime", "full-time", "part time", "internship", "intern for us", "join us", "join our", "job", "vacancy", "opening", "opportunity", "opportunities", "recruit", "recruiter", "notice period", "start date", "when can he start", "how soon", "can he start", "free to work", "work with him", "work with us", "work together", "collaborate", "collaboration", "collab", "position", "what roles", "what kind of role", "what role is he looking for"],
+    keys: ["hire", "hiring", "we are hiring", "i am a recruiter", "i am recruiting", "looking for a product designer", "looking for a designer", "looking for a ux designer", "looking for a ui designer", "looking for someone", "need a product designer", "need a ux designer", "need a ui designer", "is he free", "free next", "free now", "free to start", "available", "availability", "open to work", "open for work", "looking for a job", "looking for work", "looking for a role", "full time", "fulltime", "full-time", "part time", "internship", "intern for us", "join us", "join our", "job", "vacancy", "opening", "opportunity", "opportunities", "recruit", "recruiter", "notice period", "start date", "when can he start", "how soon", "can he start", "free to work", "work with him", "work with us", "work together", "collaborate", "collaboration", "collab", "position", "what roles", "what kind of role", "what role is he looking for"],
     hints: ["role", "work"],
     a: {
       main: [
@@ -429,7 +432,7 @@ export const FACTS: Topic[] = [
   {
     id: "weakness",
     name: "his weak spots",
-    keys: ["weakness", "weaknesses", "bad at", "worst at", "flaw", "flaws", "improve on", "areas of improvement", "fail", "failure", "failures", "mistake", "mistakes", "struggle with", "red flag", "red flags", "downside"],
+    keys: ["weakness", "weaknesses", "bad at", "worst at", "flaw", "flaws", "improve on", "areas of improvement", "fail", "failed", "failure", "failures", "mistake", "mistakes", "struggle with", "red flag", "red flags", "downside"],
     a: {
       main: "He'd be the best person to answer that honestly. What I can tell you is how he describes his start: make something, realise it looks terrible, fix it, repeat. He also admits that Figma \"became a place where I overthink everything\". Ask him in an interview, it's a good question.",
     },
@@ -584,7 +587,7 @@ export const FACTS: Topic[] = [
   {
     id: "education",
     name: "his education",
-    keys: ["education", "study", "what he studies", "he studies", "studied", "studying", "student", "college", "university", "school", "degree", "vit", "vellore", "btech", "b tech", "graduate", "graduation", "graduating", "cgpa", "gpa", "grades", "marks", "percentage", "major", "academics", "academic", "class x", "class xii", "12th", "10th", "qualification", "qualifications", "computer science"],
+    keys: ["education", "study", "what he studies", "he studies", "studied", "studying", "student", "college", "university", "school", "degree", "vit", "vellore", "btech", "b tech", "graduate", "graduation", "graduating", "cgpa", "gpa", "grades", "marks", "percentage", "major", "academics", "academic", "class x", "class xii", "12th", "10th", "qualification", "qualifications", "computer science", "semester", "which year is he in", "what year is he in", "final year", "drop out", "dropped out", "dropout"],
     a: {
       main: [
         "He's doing a B.Tech in Computer Science at VIT Vellore, 2023 to 2027, with a CGPA of 8.23. Design he taught himself first, then learned properly along the way.",
@@ -748,7 +751,7 @@ export const FACTS: Topic[] = [
   {
     id: "journey",
     name: "how he got here",
-    keys: ["how did he start", "how did he begin", "how did he get into", "get into design", "got into design", "started designing", "start designing", "began designing", "journey", "his story", "story", "origin", "why design", "why did he choose design", "why did he become", "became a designer", "first job", "first design", "first client", "first project", "thumbnail", "thumbnails", "youtube", "youtuber", "youtubers", "lockdown", "beginnings", "childhood", "inspired him to"],
+    keys: ["how did he start", "how did he learn", "who taught him", "how did he begin", "how did he get into", "get into design", "got into design", "started designing", "start designing", "began designing", "journey", "his story", "story", "origin", "why design", "why did he choose design", "why did he become", "became a designer", "first job", "first design", "first client", "first project", "thumbnail", "thumbnails", "youtube", "youtuber", "youtubers", "lockdown", "beginnings", "childhood", "his childhood", "about his childhood", "inspired him to"],
     a: {
       main: [
         "Lockdown, 2020. He wanted skins and characters in his games, and his parents did not believe in investing in his gaming career. So he learned Photoshop and sold thumbnails and posters to YouTubers. The plan was to buy skins. The side effect was that he liked designing.",
@@ -855,6 +858,7 @@ export const FACTS: Topic[] = [
     keys: ["music", "song", "songs", "playlist", "listen", "listens", "listening", "artist", "artists", "band", "bands", "album", "albums", "singer", "spotify", "daft punk", "tame impala", "tycho", "toto", "fleetwood mac", "soundtrack", "vinyl"],
     a: {
       main: "Tame Impala, Daft Punk, Tycho, Bonobo and Fleetwood Mac are all in his box, along with \"Africa\" by Toto and Christopher Cross's \"Sailing\". You can play previews on the record player near the end of [the homepage](/).",
+      pick: "Put on \"Sailing\" by Christopher Cross if it's late, or anything by Daft Punk if it isn't. Both are in his record box near the end of [the homepage](/), and you can listen right there.",
     },
     next: ["What films does he like?", "What books does he like?"],
   },
@@ -864,6 +868,7 @@ export const FACTS: Topic[] = [
     keys: ["movie", "movies", "film", "films", "cinema", "watch", "watches", "watching", "director", "interstellar", "blade runner", "spider verse", "spiderverse", "grand budapest", "wes anderson", "nolan", "netflix", "tv show", "tv shows", "series", "actor", "actress", "bollywood", "hollywood"],
     a: {
       main: "Five on his list: Blade Runner 2049, Spider-Man: Into the Spider-Verse, Interstellar, Her and The Grand Budapest Hotel. Read as a designer's list, it makes sense. Every one of them is about how a world looks.",
+      pick: "Tonight? Spider-Man: Into the Spider-Verse if you want to feel good, Her if you want to feel something, and Blade Runner 2049 if the screen is big and the lights are off. All three are in his box on [the homepage](/).",
       why: "He watches like a designer: the light in Blade Runner, the halftone dots in Spider-Verse, the symmetry in Grand Budapest.",
     },
     next: ["What games does he play?", "What music does he like?"],
@@ -874,6 +879,7 @@ export const FACTS: Topic[] = [
     keys: ["book", "books", "reading", "reads", "read", "author", "authors", "favourite book", "favorite book", "library", "inspiration", "inspirations", "inspires", "inspired by", "influences", "influence", "role model", "role models", "idol", "idols", "admire", "admires", "look up to", "looks up to", "favourite designer", "favorite designer", "dieter rams", "jony ive", "steve jobs", "apple", "bruno munari", "helvetica", "braun"],
     a: {
       main: "Dieter Rams, Jony Ive and Bruno Munari take up most of the shelf, next to books on Helvetica, Braun, Leica and car design. There's also The Making of Prince of Persia, a diary of building a game. You can open them on [the homepage](/).",
+      pick: "From his shelf, start with Design as Art by Bruno Munari: short, funny, and it makes you look at spoons differently. If you like games, take The Making of Prince of Persia. Both are in the books box on [the homepage](/).",
       why: "They're nearly all about people who cared about details most users never notice.",
     },
     next: ["How does he work?", "What music does he like?"],
@@ -884,6 +890,7 @@ export const FACTS: Topic[] = [
     keys: ["game", "games", "gaming", "gamer", "play", "plays", "video game", "video games", "playstation", "ps5", "xbox", "nintendo", "zelda", "elden ring", "hades", "monument valley", "spider man", "spiderman", "marvel", "skins", "valorant", "bgmi", "pubg", "minecraft", "gta", "free fire", "fortnite", "esports"],
     a: {
       main: "Marvel's Spider-Man, Breath of the Wild, Hades, Elden Ring and Monument Valley are on his Game Boy, near the end of [the homepage](/). Games are also how he got into design: he sold thumbnails to pay for skins.",
+      pick: "From his Game Boy: Monument Valley if you've got an evening, Hades if you've got a week, Elden Ring if you've got nobody waiting for you. Or play the one [he made](/cricket). It takes six balls.",
       why: "Partly fun, partly study. A good game teaches you its rules without a manual, and that's what an interface is trying to do.",
     },
     next: ["Has he made any games?", "How did he start?"],
@@ -916,7 +923,7 @@ export const FACTS: Topic[] = [
   {
     id: "startup",
     name: "startups",
-    keys: ["startups", "founding designer", "founding", "founder", "zero to one", "0 to 1", "early stage", "own company", "entrepreneur", "entrepreneurship", "crestic", "crestic era", "canvas and co", "canvas & co"],
+    keys: ["startup", "startups", "founding designer", "founding", "founder", "zero to one", "0 to 1", "early stage", "own company", "entrepreneur", "entrepreneurship", "crestic", "crestic era", "canvas and co", "canvas & co"],
     a: {
       main: "He was the founding product designer at a college startup, [Layover](/work/layover): no product, no design system, and, as he puts it, no magical \"make it good\" button. Before that he was at Canvas & Co. in 2024, and he's done brand work with the studio Crestic Era.",
     },
@@ -943,7 +950,7 @@ export const FACTS: Topic[] = [
   {
     id: "advice",
     name: "advice from his story",
-    keys: ["advice", "tips", "become a designer", "become a product designer", "be a designer", "how do i become", "how can i become", "how to become", "how do i learn", "how to learn design", "learn design", "learn figma", "learn ui", "getting started in design", "beginner designer", "should i learn", "portfolio tips"],
+    keys: ["advice", "tips", "become a designer", "become a product designer", "be a designer", "be like him", "like aayush", "how do i become", "how can i become", "how to become", "how do i learn", "how to learn design", "learn design", "learn figma", "learn ui", "getting started in design", "beginner designer", "should i learn", "portfolio tips"],
     a: {
       main: "His own route was: make something, realise it looks terrible, fix it, repeat. He sold thumbnails before he knew what UX was, then did the Google UX certificate, worked in college design teams, and learned to code. If you want one habit to copy, he judges a design small before he judges it large.",
     },
@@ -951,4 +958,4 @@ export const FACTS: Topic[] = [
   },
 ];
 
-export const TOPICS: Topic[] = [...PROJECTS, ...FACTS];
+export const TOPICS: Topic[] = [...PROJECTS, ...FACTS, ...MORE];

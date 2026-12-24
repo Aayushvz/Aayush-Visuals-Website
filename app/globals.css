@@ -1032,7 +1032,7 @@ html.has-cursor .cursorRing {
   position: sticky;
   top: 0;
   z-index: 5;
-  min-height: 100svh;
+  min-height: 100vh;
 }
 
 .zh--embedded + .aboutStage .about__steps {
@@ -1051,7 +1051,7 @@ html.has-cursor .cursorRing {
   position: sticky;
   top: 0;
   z-index: 5;
-  min-height: 100svh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: var(--cream);
@@ -1454,7 +1454,7 @@ html.has-cursor .cursorRing {
      the element as 250svh, which beat every stylesheet - including the phone
      rule that tried to shorten it, so a phone spent two and a half screens on
      one sentence. It lives here now so the phone block can have its own. */
-  min-height: 175svh;
+  min-height: 175vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1509,6 +1509,8 @@ html.has-cursor .cursorRing {
   background-image: radial-gradient(rgba(244, 241, 234, 0.11) 1px, transparent 1px);
   background-size: 16px 16px;
 }
+/* the pinned pane covers the section's own dots with its own */
+.statement__sticky { background-color: var(--bridge-dark); }
 
 /* PLANE 2: typography wrapper — receives a slight scroll drift from the
    rAF loop (transform only, never layout) */
@@ -1543,10 +1545,10 @@ html.has-cursor .cursorRing {
 }
 
 /* scrubbed word reveal: each word brightens in sequence as the panel
-   rises (--tp 0→1 from Statement.tsx), dimmed → full — fully reversible
+   rises (opacity from Statement.tsx), dimmed → full — fully reversible
    on upward scroll since it derives purely from scroll position */
 .statement__word {
-  opacity: clamp(0.22, calc(var(--tp, 1) * 13 - var(--i, 0)), 1);
+  opacity: 1;
 }
 
 .statement__word--strong {
@@ -1598,13 +1600,13 @@ html.has-cursor .cursorRing {
   align-items: center;
 }
 
-/* horizontal segments grow inward from the rails, scrubbed by --lineP */
+/* horizontal segments grow inward from the rails, scrubbed by Statement.tsx */
 .statement__seg {
   flex: 1 1 0;
   height: 1px;
   background: var(--cream);
   opacity: 0.45;
-  transform: scaleX(var(--lineP, 1));
+  transform: scaleX(1);
 }
 
 .statement__seg--left {
@@ -4082,7 +4084,7 @@ html.has-cursor .cursorRing {
      collapse to nothing and the panel presents a clean flat edge */
 
   /* statement: no idle float, no staggered entrance, words fully bright
-     (Statement.tsx also pins --tp to 1 and skips its loop) */
+     (Statement.tsx also skips its loop) */
   .toolTile__obj {
     animation: none;
   }
@@ -4397,7 +4399,7 @@ html.has-cursor .cursorRing {
       Shorten this any further and the sentence stops mid-reveal; the two
       numbers have to move together.
     */
-    min-height: 160svh;
+    min-height: 160vh;
     padding: 76px 24px calc(100px + env(safe-area-inset-bottom));
     align-items: center;
   }
@@ -5084,7 +5086,7 @@ html.has-cursor .cursorRing {
 .aboutPostBanner {
   position: relative;
   z-index: 2;
-  margin-top: -100svh;
+  margin-top: -100vh;
 }
 
 /* ============================================================
@@ -5534,14 +5536,14 @@ html.contact-page-active body {
   z-index: 2;
   /* stage must be opaque so the purple footer doesn't bleed through */
   background: var(--cream);
+  /* anything a pixel too wide makes a phone lay the whole page out wider,
+     and everything on it grows; clip (unlike hidden) leaves sticky alone */
+  overflow-x: clip;
 }
 .aboutParallax__footerWrap,
-/* The homepage footer is mounted on approach, so it sits inside the
-   DeferUntilNear wrapper rather than directly in .hpParallax. Sticky
-   travels within its PARENT box, so it has to be the wrapper that
-   sticks - on the footer itself it would have nowhere to move. The
-   direct-child selector stays so the pattern still works if the
-   section is ever mounted without the wrapper. */
+/* The homepage footer sits in a wrapper (see HomeDeferred). Sticky travels
+   within its PARENT box, so it has to be the wrapper that sticks - on the
+   footer itself it would have nowhere to move. */
 .hpParallax__footerWrap,
 .hpParallax > .footer {
   position: sticky;
@@ -6223,10 +6225,8 @@ html.contact-page-active body {
      instead - see the gate at the end of the ring block below */
   position: sticky;
   top: 0;
+  /* vh throughout the pinned sections, never dvh or svh: see lib/viewport.ts */
   height: 100vh;
-  /* the small-viewport unit matters only on a phone, where the URL bar moves;
-     on a desktop it resolves to the same number as the line above */
-  height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -6371,7 +6371,6 @@ html.contact-page-active body {
     position: sticky;
     top: 0;
     height: 100vh;
-    height: 100dvh;
     width: 100%;
     overflow: hidden;
     /* 8vh landed at 65px on a normal phone while the pill's bottom edge sits
@@ -6416,7 +6415,6 @@ html.contact-page-active body {
     /* the CTA above is hidden on phones, so the deck takes back its height
        instead of leaving a gap where the button used to be */
     height: calc(100vh - 196px);
-    height: calc(100dvh - 196px);
     margin-top: 10px;
   }
 
@@ -6547,7 +6545,7 @@ html.contact-page-active body {
   .services-wrapper {
     /* whatever is left under the heading, capped so the ring does not stretch
        on a tall phone; the projected card is 259 x 1.48 = 383px */
-    height: min(440px, calc(100dvh - 200px));
+    height: min(440px, calc(100vh - 200px));
     transform: perspective(1258px);
     /* the carousel takes horizontal gestures, the page keeps vertical ones -
        declared here so the compositor scrolls without waiting on the drag
@@ -7946,19 +7944,27 @@ html.ldr-again .ldr__name {
   animation: none;
 }
 
-/* light: each word is filled with the hero's gradient mixed into black by
-   how early it comes (--t, 0 -> 1), so the run starts black and ends fully
-   in colour. Padding keeps descenders and marks inside the clipped fill */
+/* light: the words and the logo are filled with the colours of the ASCII
+   sides, warm on the left and cool on the right as they are. A shade deeper
+   than there, so that small type still reads on white. */
+.ldr--light {
+  --ldr-1: #cc7400;
+  --ldr-2: #e5492b;
+  --ldr-3: #ec2679;
+  --ldr-4: #9a2bf0;
+  --ldr-5: #2b6cf6;
+  --ldr-6: #0a8a86;
+}
+
+/* The gradient opens out along the run (--t, 0 -> 1): the first word shows
+   the middle of it, the last all of it, so the colours travel with the sides.
+   Padding keeps descenders and marks inside the clipped fill */
 .ldr--light .ldr__name {
-  --k: calc((1 - var(--t)) * 100%);
   padding: 0.15em 0.1em;
   color: transparent;
-  background: linear-gradient(
-    100deg,
-    color-mix(in oklab, #111111 var(--k), #3b1590),
-    color-mix(in oklab, #111111 var(--k), #7c3aed) 55%,
-    color-mix(in oklab, #111111 var(--k), #ff3d8b)
-  );
+  background-image: linear-gradient(100deg, var(--ldr-1), var(--ldr-2), var(--ldr-3), var(--ldr-4), var(--ldr-5), var(--ldr-6));
+  background-position: 50% 0;
+  background-size: calc(160% - var(--t) * 60%) 100%;
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -8436,7 +8442,7 @@ html.ldr-again .ldr__name {
   position: relative;
   /* two screens: the content is pinned for the first, so the page holds
      here for one scroll before moving on */
-  height: 200svh;
+  height: 200vh;
   /* a clear break after the experiments row above */
   margin-top: clamp(64px, 12vh, 140px);
   background: var(--cream);
@@ -8450,7 +8456,7 @@ html.ldr-again .ldr__name {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  height: 100svh;
+  height: 100vh;
   box-sizing: border-box;
   /* the top clears the floating nav; the heading sits in the bottom left
      corner, over the faded edge of the field */
@@ -8576,7 +8582,7 @@ html.ldr-again .ldr__name {
   object-fit: cover;
   /* grey until the scroll through the section reaches this photo: each
      one turns over 40% of the scroll, starting in order from the logo */
-  filter: grayscale(calc(1 - clamp(0, (var(--p, 0) - var(--k, 0) * 0.6) / 0.4, 1))) contrast(1.05);
+  filter: grayscale(calc(1 - var(--c, 0))) contrast(1.05);
   transition: filter 0.3s ease;
 }
 
@@ -8896,7 +8902,7 @@ html.ldr-again .ldr__name {
 .lab--pinned .lab__stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -10075,7 +10081,6 @@ html.ldr-again .ldr__name {
   top: var(--pin-top, 0px);
   width: 100%;
   min-height: 100vh;
-  min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: center;
