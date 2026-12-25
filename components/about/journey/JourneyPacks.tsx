@@ -16,12 +16,13 @@ import "./journey.css";
 
   It all started because he wanted new skins and characters for his games, so
   every year is one: a printed card with that year's character sealed in the
-  front of it. Each rides a flying cloud. On a large screen they come in one
-  by one out of the distance as the page scrolls, stop to be read, and leave
-  past you; anywhere smaller they float one under the other.
+  front of it. Each rides a flying cloud. They come in one by one out of the
+  distance as the page scrolls, stop to be read, and leave past you. On a
+  screen too low for that, or for anyone who wants less movement, they stand
+  one under the other.
 */
 
-const WIDE = "(min-width: 1080px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)";
+const FLYING = "(min-height: 560px) and (prefers-reduced-motion: no-preference)";
 
 const css = (c: number[]) => `rgb(${c.map(Math.round).join(" ")})`;
 const COLOURS = skyColours(MILESTONES);
@@ -37,8 +38,6 @@ export default function JourneyPacks() {
   const holdRef = useRef<HTMLDivElement>(null);
   /* which pack is being read, for the sky */
   const reading = useRef(0);
-  /* and how fast they are going past */
-  const wind = useRef(0);
   /* how high the clouds lie: over the screen on the way in, sinking on the way out */
   const lift = useRef(0);
   const packs = useRef<(HTMLLIElement | null)[]>([]);
@@ -58,7 +57,6 @@ export default function JourneyPacks() {
       paint: share(COLOURS(reading.current, 1)),
       at: reading.current,
       end: last,
-      wind: wind.current,
     });
     const stopSky = flow(skyRef.current, SKY, { res: 1600, image: "/about/journey/sky-peaks.webp", uniforms });
 
@@ -96,17 +94,22 @@ export default function JourneyPacks() {
     const els = packs.current.filter((e): e is HTMLLIElement => !!e);
     const hung = els.map((e) => e.querySelector<HTMLElement>(".pack__hung")!);
     const figs = els.map((e) => e.querySelector<HTMLElement>(".pack__figure"));
+    const clouds = els.map((e) => [...e.querySelectorAll<HTMLElement>(".pack__cloud")]);
     const n = els.length;
-    const wide = window.matchMedia(WIDE);
+    const flying = window.matchMedia(FLYING);
     const s: Swing[] = els.map(() => ({ a: 0, w: 0 }));
 
     let raf = 0;
     let before = 0;
     let unit = 1;
     let tall = 1;
+    let drift = 0;
     let goal = 0;
     let x = 0;
     let v = 0;
+    /* the sky follows the packs, a little later: it goes a long way round from
+       one colour to the next, and in no more time than a pack takes it flashes */
+    let tone = 0;
     let first = true;
     let lastY = window.scrollY;
     let lastV = 0;
@@ -155,8 +158,8 @@ export default function JourneyPacks() {
     let shown = "";
     let mids: number[] = [];
     const paintBehind = () => {
-      let at = x;
-      if (!wide.matches && mids.length) {
+      let at = tone;
+      if (!flying.matches && mids.length) {
         const y = window.innerHeight * 0.55 - hold.getBoundingClientRect().top;
         let k = 0;
         while (k < n - 2 && y > mids[k + 1]) k++;
@@ -174,25 +177,27 @@ export default function JourneyPacks() {
     };
 
     const draw = () => {
-      wind.current = wide.matches ? v : 0;
       seam();
       paintBehind();
       els.forEach((el, i) => {
         const off = i - x;
-        if (wide.matches) {
-          const seen = off > -1.35 && off < 2.4;
+        if (flying.matches) {
+          /* wider than what can be seen, so that a pack is ready before it shows */
+          const seen = off > -2 && off < 3.4;
           el.style.visibility = seen ? "" : "hidden";
           if (!seen) return;
           const f = flight(off);
-          el.style.zIndex = String(20 - Math.round(off * 4));
           el.style.transform = `translate3d(${(f.x * unit).toFixed(2)}px, ${(f.y * tall).toFixed(2)}px, 0) scale(${f.s.toFixed(4)}) rotate(${f.lean.toFixed(3)}deg)`;
           hung[i].style.transform = `rotate(${s[i].a.toFixed(3)}deg) rotateY(${f.turn.toFixed(2)}deg)`;
+          /* the cloud goes off ahead of its pack, clear of the words on the next */
+          const ahead = (Math.max(-1, Math.min(0, off)) * drift * unit).toFixed(1);
+          for (const c of clouds[i]) c.style.transform = `translate3d(${ahead}px, 0, 0)`;
         } else {
           hung[i].style.transform = `rotate(${s[i].a.toFixed(3)}deg)`;
         }
         /* the figure stands in front of its card, so it shifts against it */
         const f = figs[i];
-        if (f) f.style.transform = `translate3d(${(Math.max(-1, Math.min(1, wide.matches ? off : 0)) * -20 - s[i].a * 1.6).toFixed(2)}px, 0, 0)`;
+        if (f) f.style.transform = `translate3d(${(Math.max(-1, Math.min(1, flying.matches ? off : 0)) * -20 - s[i].a * 1.6).toFixed(2)}px, 0, 0)`;
       });
     };
 
@@ -201,7 +206,7 @@ export default function JourneyPacks() {
       const dt = Math.min(0.034, (now - (before || now - 16)) / 1000);
       before = now;
       let busy = false;
-      if (wide.matches) {
+      if (flying.matches) {
         const was = v;
         for (let q = 0; q < 3; q++) {
           const h = dt / 3;
@@ -209,6 +214,8 @@ export default function JourneyPacks() {
           x += v * h;
         }
         if (Math.abs(goal - x) < 0.0003 && Math.abs(v) < 0.001) { x = goal; v = 0; } else busy = true;
+        tone += (x - tone) * (1 - Math.exp(-dt / 0.3));
+        if (Math.abs(x - tone) < 0.0005) tone = x; else busy = true;
         const pull = dt ? ((v - was) / dt) * -7 : 0;
         s.forEach((p, i) => { if (Math.abs(i - x) < 2.4) busy = swing(p, pull, dt, i) || busy; else p.a = p.w = 0; });
       } else {
@@ -228,18 +235,20 @@ export default function JourneyPacks() {
 
     const onScroll = () => {
       if (!near()) return;
-      if (wide.matches) read();
+      if (flying.matches) read();
       wake();
     };
     const measure = () => {
-      if (wide.matches) {
+      if (flying.matches) {
         unit = els[0].offsetWidth;
         tall = els[0].offsetHeight;
+        drift = tall > unit ? 0.5 : 0.24;
         read();
-        if (first || !near()) { x = goal; v = 0; }
+        if (first || !near()) { x = tone = goal; v = 0; }
         first = false;
       } else {
         els.forEach((e) => { e.style.transform = ""; e.style.visibility = ""; });
+        clouds.flat().forEach((c) => { c.style.transform = ""; });
         const top = hold.getBoundingClientRect().top;
         mids = els.map((e) => { const r = e.getBoundingClientRect(); return r.top - top + r.height / 2; });
       }
@@ -250,7 +259,7 @@ export default function JourneyPacks() {
     const click = (e: MouseEvent) => {
       const i = els.findIndex((el) => el.contains(e.target as Node));
       if (i < 0) return;
-      if (wide.matches && Math.abs(i - x) > 0.4) {
+      if (flying.matches && Math.abs(i - x) > 0.4) {
         const r = hold.getBoundingClientRect();
         window.scrollTo({ top: window.scrollY + r.top + LEAD * viewH() + restAt(i, n) * run(r), behavior: "smooth" });
         return;
@@ -261,16 +270,25 @@ export default function JourneyPacks() {
       wake();
     };
 
+    /* their pictures are fetched and unpacked well before the first comes in */
+    const ahead = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      ahead.disconnect();
+      hold.querySelectorAll("img").forEach((pic) => { pic.loading = "eager"; pic.decode().catch(() => {}); });
+    }, { rootMargin: "250% 0px" });
+    ahead.observe(hold);
+
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(hold);
-    wide.addEventListener("change", measure);
+    flying.addEventListener("change", measure);
     window.addEventListener("scroll", onScroll, { passive: true });
     hold.addEventListener("click", click);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      wide.removeEventListener("change", measure);
+      ahead.disconnect();
+      flying.removeEventListener("change", measure);
       window.removeEventListener("scroll", onScroll);
       hold.removeEventListener("click", click);
     };
@@ -291,7 +309,7 @@ export default function JourneyPacks() {
               key={m.year}
               className="pack"
               ref={(el) => { packs.current[i] = el; }}
-              style={{ "--i": i, "--paint": m.paint, "--ink": m.ink } as React.CSSProperties}
+              style={{ "--i": i, zIndex: MILESTONES.length - i, "--paint": m.paint, "--ink": m.ink } as React.CSSProperties}
             >
               <div className="pack__hung">
                 <canvas className="pack__cloud pack__cloud--back" width={NIMBUS_SIZE[0]} height={NIMBUS_SIZE[1]} aria-hidden />
@@ -302,6 +320,7 @@ export default function JourneyPacks() {
                     <span className="pack__year">{m.year}</span>
                     <h3 className="pack__title">{m.title}</h3>
                     <p className="pack__copy">{m.copy}</p>
+                    <p className="pack__brief">{m.brief}</p>
                   </div>
                   <div className="pack__bubble">
                     {/* eslint-disable @next/next/no-img-element */}

@@ -60,7 +60,11 @@ for year, (src, cx, cy, hh, lift) in ART.items():
         back = nd.gaussian_filter(a[tuple(idx)].astype(np.float32), (2, 2, 0)); back = np.where(far[..., None], back, a).astype(np.uint8)
         crop(Image.fromarray(back), cx, cy, hh).save(DIR / f"{year}.webp", quality=84, method=6)
         al = nd.gaussian_filter(m.astype(np.float32), 0.8); al = np.clip((al - 0.35) / 0.5, 0, 1)
-        crop(Image.fromarray(np.dstack([a, (al * 255).astype(np.uint8)]), "RGBA"), cx, cy, hh).save(DIR / f"{year}-figure.webp", quality=86, method=6)
+        fig = crop(Image.fromarray(np.dstack([a, (al * 255).astype(np.uint8)]), "RGBA"), cx, cy, hh)
+        # its shadow on the card behind it is part of the picture: worked out by the browser, it would be again for every frame
+        f = np.asarray(fig, np.float32) / 255; on = f[..., 3]; sh = 0.34 * nd.shift(nd.gaussian_filter(on, 8), (17, 9)); both = on + sh * (1 - on)
+        rgb = (f[..., :3] * on[..., None] + np.array([20, 8, 24]) / 255 * (sh * (1 - on))[..., None]) / np.maximum(both, 1e-3)[..., None]
+        Image.fromarray((np.dstack([rgb, both]) * 255 + 0.5).clip(0, 255).astype(np.uint8), "RGBA").save(DIR / f"{year}-figure.webp", quality=86, method=6)
     else:
         crop(im, cx, cy, hh).save(DIR / f"{year}.webp", quality=84, method=6)
 

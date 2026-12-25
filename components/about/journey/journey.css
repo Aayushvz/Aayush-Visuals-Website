@@ -75,17 +75,17 @@
 }
 
 /* the cloud, in two halves with the foot of the pack between them. The canvas
-   is 1.4 packs wide. */
+   is 1.6 packs wide. */
 .pack__cloud {
   position: absolute;
-  left: -20%;
+  left: -30%;
   bottom: 0;
-  width: 140%;
-  aspect-ratio: 1400 / 330;
+  width: 160%;
+  aspect-ratio: 1600 / 420;
   pointer-events: none;
 }
-.pack__cloud--back { translate: 0 46%; }
-.pack__cloud--front { z-index: 3; translate: 0 67%; }
+.pack__cloud--back { translate: 0 28%; }
+.pack__cloud--front { z-index: 3; translate: 0 47%; }
 
 /* fog drifting by, nearer than anything else; only where the packs fly, as
    anywhere else it would drift over the words */
@@ -191,11 +191,18 @@
   text-wrap: balance;
 }
 
-.pack__copy {
+.pack__copy,
+.pack__brief {
   margin: 0.8em 0 0;
   font-size: 1em;
   line-height: 1.52;
   text-wrap: pretty;
+}
+/* the whole story where there is room for it, a line or two where there is not */
+.pack__brief { display: none; }
+@media (max-width: 899px), (max-aspect-ratio: 1/1) {
+  .pack__copy { display: none; }
+  .pack__brief { display: block; }
 }
 
 /* the art sits in a formed tray; the plastic is a picture of its own light */
@@ -218,7 +225,8 @@
   height: 100%;
 }
 .pack__back { border-radius: 8.7% / 7.5%; }
-.pack__figure { filter: drop-shadow(0.35em 0.7em 0.5em rgba(20, 8, 24, 0.32)); }
+/* it moves against its card, and is moved without painting the card again */
+.pack__figure { will-change: transform; }
 .pack__plastic {
   left: -4.84%;
   top: -4.17%;
@@ -236,41 +244,41 @@
   padding: 0 var(--page-rail-inset) clamp(96px, 14vh, 150px);
 }
 .pack {
-  font-size: 16px;
-  width: min(100%, 430px);
+  font-size: 15px;
+  width: min(100%, 560px);
   margin-inline: auto;
 }
-@media (min-width: 700px) {
-  .pack { width: min(100%, 820px); }
+.pack__card {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+  gap: 1.4em;
+}
+@media (min-width: 900px) {
+  .pack { width: min(100%, 820px); font-size: 16px; }
   .pack__card {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
     gap: 2em;
     padding: 1.8em 1.8em 2.4em;
   }
 }
-
-/* on a phone the figure comes first, then its story */
-@media (max-width: 699px) {
-  .pack__bubble { order: -1; }
-  .pack__dots {
-    -webkit-mask: linear-gradient(#000 38%, transparent 62%);
-    mask: linear-gradient(#000 38%, transparent 62%);
-    background-size: auto 100%;
-  }
+@media (max-width: 559px) {
+  .pack { font-size: 14px; }
+  .pack__year { font-size: 3.6em; }
+  .pack__title { font-size: 1.3em; }
 }
 
 /* ---- flying past, one at a time ---- */
 
-@media (min-width: 1080px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+@media (min-height: 560px) and (prefers-reduced-motion: no-preference) {
   .packs {
-    --title: clamp(56px, 9.6vh, 104px);
+    --title: clamp(46px, 9.6vh, 104px);
     /* under the menu comes the title, and the packs have what is left, less
        the cloud below them */
     --under: calc(94px + var(--title) + 14px);
     --room: calc(100vh - var(--under));
     --ph: min(calc((var(--room) - 14px) / 1.17), 700px, 45vw);
     --pw: calc(var(--ph) * 1.78);
-    height: calc(100vh + (var(--count) - 1) * 72vh + (var(--lead) + var(--tail)) * 100vh);
+    --step: 76vh;
+    height: calc(100vh + (var(--count) - 1) * var(--step) + (var(--lead) + var(--tail)) * 100vh);
   }
   .packs__stage {
     position: sticky;
@@ -318,5 +326,40 @@
   .pack__bubble { width: auto; height: calc(var(--ph) - 4.1em); }
   .pack__year { font-size: 5.6em; }
   /* the year at the top of the card, the story at the foot of it */
-  .pack__title { margin-top: auto; }
+  .pack__title { margin-top: auto; font-size: 1.62em; }
+}
+
+/* on a screen that is taller than it is wide the card stands up: the picture,
+   and under it the year with a line or two */
+@media (min-height: 560px) and (max-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference) {
+  .packs {
+    --title: clamp(44px, 6.6vh, 92px);
+    --pw: min(68vw, calc((var(--room) - 14px) / 1.18 / 1.76), 470px);
+    --ph: calc(var(--pw) * 1.76);
+    --step: 64vh;
+  }
+  .packs__list { top: calc(var(--under) + (var(--room) - var(--ph) * 1.12) * 0.40); }
+  .pack { font-size: calc(var(--pw) / 20); }
+  /* and its cloud is as big as it is on a wide screen, not as narrow as it is */
+  .pack__cloud { left: -62%; width: 224%; }
+  .pack__cloud--back { translate: 0 30%; }
+  .pack__cloud--front { translate: 0 46%; }
+  .pack__card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 1em;
+    padding: 1.05em 1.05em 2.3em;
+    border-radius: 1.6em;
+  }
+  .pack__bubble { order: -1; width: 100%; height: auto; }
+  .pack__mark { position: absolute; right: 0.1em; top: 0.55em; width: 4.6em; }
+  .pack__year { margin-top: 0; font-size: 3.1em; }
+  .pack__title { margin-top: auto; font-size: 1.36em; line-height: 1.1; }
+  .pack__brief { margin-top: 0.35em; font-size: max(1.04em, 12.5px); line-height: 1.36; }
+  .pack__dots {
+    -webkit-mask: linear-gradient(transparent 50%, #000 76%);
+    mask: linear-gradient(transparent 50%, #000 76%);
+    background-size: auto 100%;
+    opacity: 0.1;
+  }
 }

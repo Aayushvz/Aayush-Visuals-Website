@@ -19,7 +19,6 @@ vec3 cloud(float tone, float near){
   return mix(air,c,mix(.52,1.,near));
 }
 `;
-const COLOURS = TINT + `uniform float at; uniform float end; uniform float wind;`;
 
 /* the banks of cloud and the far peaks between them. The summit of the climb
    (../climb/shaders.ts) is drawn with these too. The picture has seven rows of
@@ -68,7 +67,7 @@ vec4 before(vec4 c, vec2 p, float at, float lift, vec2 s){
 `;
 
 export const SKY = BANKS + `
-uniform float at; uniform float end; uniform float wind; uniform float lift;
+uniform float at; uniform float end; uniform float lift;
 void main(){
   vec2 uv=gl_FragCoord.xy/size; float a=size.x/size.y; vec2 p=vec2(uv.x*a,uv.y);
   vec3 deep=mix(wall,paint,.46), pale=mix(wall,vec3(1.),.62);
@@ -82,29 +81,22 @@ void main(){
   c=mix(c,mix(pale,vec3(1.),.45),.80*exp(-d*d/.05));
   c=mix(c,mix(wall,vec3(1.),.94),smoothstep(.0765,.0735,d));
   c=before(behind(vec4(c,1.),p,at,lift,s),p,at,lift,s).rgb;
-  /* the air rushing by while a pack is on its way */
-  float rush=clamp(abs(wind)*.55,0.,1.);
-  float streak=smoothstep(.62,.80,mist(vec2(p.x*.045+at*.55,uv.y*2.6)))*smoothstep(.40,.66,mist(vec2(p.x*.10+at*.30,uv.y*.9+.3)));
-  c=mix(c,vec3(1.),rush*.55*streak);
   gl_FragColor=vec4(c+grain(),1.);
 }`;
 
 /* both halves of the cloud under a pack, one above the other: what is behind
    the pack in the top half of the canvas, what is in front in the bottom */
-export const NIMBUS_SIZE = [1120, 264] as const;
-export const NIMBUS = COLOURS + `
-float row(float n, vec2 q){ return texture2D(pic,vec2(q.x,(n+clamp(q.y,.006,.994))/4.)).r; }
+export const NIMBUS_SIZE = [1280, 336] as const;
+export const NIMBUS = TINT + `
+vec2 row(float n, vec2 q){ q.y=clamp(q.y,.006,.994); return vec2(texture2D(pic,vec2(q.x,(n+q.y)/4.)).r,texture2D(pic,vec2(q.x,(n+1.+q.y)/4.)).r); }
 void main(){
   vec2 uv=vec2(gl_FragCoord.x/size.x,1.-gl_FragCoord.y/size.y);
   float front=step(.5,uv.y); vec2 q=vec2(uv.x,fract(uv.y*2.));
-  /* it billows, more at the top, and is pulled out behind when it flies */
-  float up=smoothstep(1.,.25,q.y);
-  q+=vec2(.0050*sin(q.y*17.+t*.9+front*2.)+.0034*sin(q.x*31.-t*.7),(.012*sin(q.x*23.+t*.8+front)+.008*sin(q.x*47.-t*1.1))*up);
-  q.x-=clamp(wind,-2.,2.)*.012*(1.-q.y)*sin(q.y*9.+t*2.);
-  if(q.x<0.||q.x>1.) { gl_FragColor=vec4(0.); return; }
-  float shape=smoothstep(.10,.82,row(front*2.+1.,q)), tone=row(front*2.,q);
-  /* thinning into mist below */
-  shape*=1.-.22*smoothstep(.62,.80,q.y+.05*sin(q.x*26.+t*.5));
-  vec3 k=cloud(tone*mix(.88,1.,front),1.);
-  gl_FragColor=vec4(k*shape,shape);
+  /* it billows: every part drifts slowly up and out, and before it has gone
+     far it has faded into the same cloud starting over */
+  vec2 go=vec2((q.x-.5)*.030+.010*sin(q.y*5.+q.x*9.+front*2.),-.055*smoothstep(1.,.3,q.y)+.026*cos(q.x*13.+q.y*4.+front));
+  float a=fract(t*.055), b=fract(a+.5);
+  vec2 k=mix(row(front*2.,q-go*(a-.5)),row(front*2.,q-go*(b-.5)),abs(a*2.-1.));
+  float shape=smoothstep(.04,.96,k.y);
+  gl_FragColor=vec4(cloud(k.x*mix(.90,1.,front),1.)*shape,shape);
 }`;
