@@ -203,6 +203,12 @@ void main(){
   o=c*fade;
 }`;
 
+/* a sheet that was drawn smaller, laid over the frame, with the grain that
+   keeps slow colours from showing in steps */
+export const LAY = `#version 300 es
+precision highp float; uniform sampler2D pic; in vec2 at; out vec4 o;` + GRAIN + `
+void main(){ vec4 c=texture(pic,vec2(at.x,1.-at.y)); if(c.a<.002) discard; o=vec4(c.rgb+grain()*c.a,c.a); }`;
+
 /* one flat colour coming up from below */
 export const FLOOR = `#version 300 es
 precision highp float; uniform vec3 ink; uniform float from,to; in vec2 at; out vec4 o;

@@ -42,7 +42,10 @@ export function say(stops: Stop[], at: number) {
     const off = at < s.span[0] - 0.3 ? "before" : at > s.span[1] + 0.3 ? "after" : at > s.span[0] + 0.2 && at < s.span[1] - 0.16 ? "still" : "";
     if (off && off === s.was) continue;
     s.was = off;
+    const near = !off || off === "still";
     s.words.forEach((el, i) => {
+      /* a layer of its own only while it is about to be used */
+      el.style.willChange = near ? "transform, opacity" : "auto";
       const [k, down] = word(at, s.span, i);
       el.style.opacity = k.toFixed(3);
       el.style.transform = Math.abs(down) > 0.05 && k > 0 ? `translate3d(0, ${down.toFixed(1)}px, 0)` : "";

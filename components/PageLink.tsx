@@ -18,6 +18,8 @@ import type { AnchorHTMLAttributes, ReactNode } from "react";
 type Props = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string;
   children: ReactNode;
+  /** false: not before somebody reaches for it (lib/intent.ts) */
+  prefetch?: false;
 };
 
 export default function PageLink({ href, children, onClick, ...rest }: Props) {

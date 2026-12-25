@@ -59,6 +59,10 @@ export default function SkillDeck({
     if (!stage || !section || !holder) return;
     const cards = cardRefs.current.filter((c): c is HTMLElement => !!c);
     const total = SLOTS.length;
+    const glass = [...stage.querySelectorAll<HTMLElement>(".glass, .glassEdge")];
+    const wrote: string[] = [];
+    /* where the section is on the page, measured when that changes shape */
+    const box = { top: 0, height: 0 };
 
     let l: Layout = layout(1440, 860, 720);
     let size = { w: 1440, h: 860 };
@@ -87,12 +91,22 @@ export default function SkillDeck({
         const x = p.x + c.ox * free;
         const y = p.y + c.oy * free + (p.inside ? kick : 0);
         const tilt = Math.max(-9, Math.min(9, c.vx * 0.007)) * c.grip;
-        el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${(p.r + tilt).toFixed(3)}deg) scale(${(1 + 0.06 * up).toFixed(4)})`;
-        el.style.zIndex = String(p.inside ? (SLOTS[i].rear ? 5 - (i - 2) : 9 - i) : 20 + c.z);
+        const to = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${(p.r + tilt).toFixed(3)}deg) scale(${(1 + 0.06 * up).toFixed(4)})`;
+        const z = String(p.inside ? (SLOTS[i].rear ? 5 - (i - 2) : 9 - i) : 20 + c.z);
+        /* most of them are lying still */
+        const all = `${to}${z}${up.toFixed(3)}`;
+        if (all === wrote[i]) return;
+        wrote[i] = all;
+        el.style.transform = to;
+        el.style.zIndex = z;
         el.style.setProperty("--up", up.toFixed(3));
       });
-      holder.style.transform = `translate3d(${l.holder.x}px, ${(l.holder.foot + kick).toFixed(2)}px, 0)`;
-      stage.style.setProperty("--kick", `${kick.toFixed(2)}px`);
+      const give = `translate3d(${l.holder.x}px, ${(l.holder.foot + kick).toFixed(2)}px, 0)`;
+      if (give === wrote[total]) return;
+      wrote[total] = give;
+      holder.style.transform = give;
+      const kicked = kick ? `translate3d(0, ${kick.toFixed(2)}px, 0)` : "";
+      glass.forEach((g) => { g.style.transform = kicked; });
     };
 
     const step = (now: number) => {
@@ -177,6 +191,9 @@ export default function SkillDeck({
 
     const measure = () => {
       const r = stage.getBoundingClientRect();
+      const whole = section.getBoundingClientRect();
+      box.top = whole.top + window.scrollY;
+      box.height = whole.height;
       const title = section.querySelector<HTMLElement>(".capabilities__footerTitle");
       if (!r.width || !r.height) return;
       size = { w: stage.clientWidth, h: stage.clientHeight };
@@ -191,9 +208,9 @@ export default function SkillDeck({
     /* where the page is inside the section, in hundredths of a screen */
     const read = () => {
       if (still) return;
-      const r = section.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight) return;
-      const pos = (-r.top / (stage.clientHeight || window.innerHeight)) * 100;
+      const top = box.top - window.scrollY;
+      if (top + box.height < 0 || top > window.innerHeight) return;
+      const pos = (-top / (size.h || window.innerHeight)) * 100;
       if (performance.now() > forced) setCount(countAt(pos, count));
       const n = nextAt(pos, count);
       if (Math.abs(n - next) > 0.01) { next = n; wake(); }
@@ -261,6 +278,7 @@ export default function SkillDeck({
     setAllOut(count === total);
     const ro = new ResizeObserver(measure);
     ro.observe(stage);
+    ro.observe(document.body);
     document.fonts?.ready.then(measure);
     window.addEventListener("scroll", read, { passive: true });
     return () => {

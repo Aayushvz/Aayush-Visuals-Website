@@ -36,14 +36,15 @@ export type Uniforms = Record<string, number | readonly number[]>;
    shader can read as `pic`; nothing is shown until it has arrived. */
 /* `size` fixes the size of the canvas instead, for one that is only drawn to
    be copied from; `drawn` is called after every frame, while the picture can
-   still be copied. `alpha` leaves what is not painted clear.
+   still be copied. `alpha` leaves what is not painted clear. `fps` is for
+   what moves so slowly that fewer pictures a second look the same.
 
    Nothing is made before the page is quiet, or within three screens of it, and
    then it is made on the side: the driver puts the program together and the picture is
    unpacked while the page goes on scrolling. */
-type Options = { uniforms?: () => Uniforms; res?: number; image?: string; size?: [number, number]; alpha?: boolean; watch?: Element; drawn?: () => void };
+type Options = { uniforms?: () => Uniforms; res?: number; image?: string; size?: [number, number]; alpha?: boolean; watch?: Element; drawn?: () => void; fps?: number };
 
-export function flow(cv: HTMLCanvasElement, frag: string, { uniforms, res = 720, image, size: fixed, alpha = false, watch, drawn }: Options = {}) {
+export function flow(cv: HTMLCanvasElement, frag: string, { uniforms, res = 720, image, size: fixed, alpha = false, watch, drawn, fps }: Options = {}) {
   let gl: WebGLRenderingContext;
   let prog: WebGLProgram;
   let gone = false;
@@ -106,6 +107,7 @@ export function flow(cv: HTMLCanvasElement, frag: string, { uniforms, res = 720,
   let raf = 0;
   let seen = false;
   let last = 0;
+  let painted = 0;
   let t = 8;
 
   let ready = !image;
@@ -126,6 +128,8 @@ export function flow(cv: HTMLCanvasElement, frag: string, { uniforms, res = 720,
     raf = requestAnimationFrame(frame);
     t += Math.min(0.05, (now - (last || now)) / 1000);
     last = now;
+    if (fps && now - painted < 1000 / fps - 5) return;
+    painted = now;
     paint();
   };
   const wake = () => {

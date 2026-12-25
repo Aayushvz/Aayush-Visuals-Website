@@ -1,5 +1,10 @@
 import Link from "next/link";
+import { useIntent } from "@/lib/intent";
 import { CAMPS } from "./camps";
+
+function Project({ href, label }: { href: string; label: string }) {
+  return <Link className="trail__link" href={href} {...useIntent(href)}>{label}</Link>;
+}
 
 /* Everywhere he has worked, one camp after another up the mountain. The tents
    and the flags are in the picture (engine.ts); these are the words to them. */
@@ -23,7 +28,7 @@ export default function Trail() {
                 <p data-word>
                   {c.link.href.startsWith("#")
                     ? <a className="trail__link" href={c.link.href}>{c.link.label}</a>
-                    : <Link className="trail__link" href={c.link.href}>{c.link.label}</Link>}
+                    : <Project {...c.link} />}
                 </p>
               )}
             </div>

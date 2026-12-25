@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useMotionValueEvent } from "framer-motion";
 import type { ProjectCardData } from "@/components/projects/card";
 import ProjectMedia from "@/components/projects/ProjectMedia";
 import PageLink from "@/components/PageLink";
 import { saveOrigin } from "@/lib/navOrigin";
+import { useIntent } from "@/lib/intent";
 
 /*
   WorkHero — the choreographed hero of the /work page. It is ONE section
@@ -45,15 +46,11 @@ const SLOTS: Record<number, Slot> = {
   3: { y: 73, s: 0.86, o: 0.32 },
   4: { y: 90, s: 0.82, o: 0 },
   5: { y: 105, s: 0.78, o: 0 },
-  6: { y: 118, s: 0.74, o: 0 },
-  7: { y: 130, s: 0.70, o: 0 },
   [-1]: { y: -28, s: 0.95, o: 1 },
   [-2]: { y: -52, s: 0.9, o: 0.78 },
   [-3]: { y: -73, s: 0.86, o: 0.32 },
   [-4]: { y: -90, s: 0.82, o: 0 },
   [-5]: { y: -105, s: 0.78, o: 0 },
-  [-6]: { y: -118, s: 0.74, o: 0 },
-  [-7]: { y: -130, s: 0.70, o: 0 },
 };
 
 /* Mobile-specific slots: extreme scaling and vertical fanning, fully opaque */
@@ -64,15 +61,11 @@ const MOBILE_SLOTS: Record<number, Slot> = {
   3: { y: 165, s: 0.55, o: 1 },
   4: { y: 200, s: 0.40, o: 0 },
   5: { y: 230, s: 0.30, o: 0 },
-  6: { y: 250, s: 0.20, o: 0 },
-  7: { y: 265, s: 0.10, o: 0 },
   [-1]: { y: -65, s: 0.85, o: 1 },
   [-2]: { y: -120, s: 0.70, o: 1 },
   [-3]: { y: -165, s: 0.55, o: 1 },
   [-4]: { y: -200, s: 0.40, o: 0 },
   [-5]: { y: -230, s: 0.30, o: 0 },
-  [-6]: { y: -250, s: 0.20, o: 0 },
-  [-7]: { y: -265, s: 0.10, o: 0 },
 };
 
 const HIDDEN_ENTER: Slot = { y: 63, s: 0.9, o: 0 };
@@ -86,6 +79,73 @@ function signedOffset(i: number, front: number, N: number) {
 }
 
 type Phase = "enter" | "split" | "stack" | "cycling";
+
+/* the last slot that shows (on its way in or out), and the one that stands
+   for every card further off than that */
+const SHOWS = 4;
+const FAR = SHOWS + 1;
+
+/* One card. Only those whose slot has changed are drawn again: of all the
+   projects, the few that show. */
+const Card = memo(function Card({ p, d, entered, isMobile, wrapped }: {
+  p: ProjectCardData; d: number; entered: boolean; isMobile: boolean; wrapped: boolean;
+}) {
+  const href = `/work/${p.id}`;
+  const intent = useIntent(href);
+  const slot = entered ? (isMobile ? MOBILE_SLOTS : SLOTS)[d] : isMobile ? MOBILE_HIDDEN_ENTER : HIDDEN_ENTER;
+  const shows = Math.abs(d) <= SHOWS;
+  /*
+    Only the front card is a live target. The ones peeking behind it are
+    partly occluded and the far ones are at zero opacity — a click landing on
+    an invisible card would be a trap, so pointer events and tab stops both
+    follow the front slot.
+  */
+  const isFront = entered && d === 0;
+  return (
+    <motion.article
+      className="workHero__card"
+      style={{
+        zIndex: 100 - Math.abs(d),
+        /* past the last that shows, there is nothing to draw */
+        visibility: shows ? "visible" : "hidden",
+        willChange: shows ? "transform, opacity" : "auto",
+        pointerEvents: isFront ? "auto" : "none",
+      }}
+      initial={false}
+      animate={{ y: slot.y, scale: slot.s, opacity: slot.o }}
+      transition={
+        wrapped || !shows
+          ? { duration: 0 }
+          : { y: SPRING, scale: SPRING, opacity: { duration: 0.5, ease: EASE } }
+      }
+    >
+      <PageLink
+        className="workHero__cardLink"
+        href={href}
+        {...intent}
+        tabIndex={isFront ? 0 : -1}
+        aria-hidden={!isFront}
+        aria-label={`View the ${p.title} project`}
+        /* remember where this came from so the project's back control returns
+           here rather than to the works grid */
+        onClick={fromAbout}
+      >
+        <ProjectMedia
+          className="workHero__cardImg"
+          src={p.bgVideoUrl ?? p.deck}
+          alt={p.title}
+          poster={p.deck}
+          /* not eager: this deck sits far below the fold on /about, and eager
+             meant its first loop (505 KB) and two covers at fetchpriority=high
+             were fetched with the page, competing with the hero. Lazy media
+             still arrives well before the deck scrolls into view. */
+          eager={false}
+        />
+      </PageLink>
+    </motion.article>
+  );
+});
+const fromAbout = () => saveOrigin("/about");
 
 /* progress below this "top zone" belongs to autoplay; above it, scroll drives */
 const ENGAGE = 0.02;
@@ -210,69 +270,14 @@ export default function WorkHero({ projects }: { projects: ProjectCardData[] }) 
 
         <div className="workHero__stack">
           {projects.map((p, i) => {
-            const d = signedOffset(i, front, N);
-            const activeSlots = isMobile ? MOBILE_SLOTS : SLOTS;
-            const activeHidden = isMobile ? MOBILE_HIDDEN_ENTER : HIDDEN_ENTER;
-            const slot =
-              !entered
-                ? activeHidden
-                : activeSlots[d] ?? (d > 0 ? activeSlots[3] : activeSlots[-3]);
+            const real = signedOffset(i, front, N);
+            const d = Math.max(-FAR, Math.min(FAR, real));
             /* the one card that jumped across the seam (top -> bottom) is
                snapped so it never slides through the centre of the stack */
             const prev = prevOffset.current[p.id];
-            const wrapped =
-              prev !== undefined && Math.abs(d - prev) > Math.floor(N / 2) - 1;
-            prevOffset.current[p.id] = d;
-                          /*
-                Only the front card is a live target. The ones peeking behind
-                it are partly occluded and the far ones are at zero opacity —
-                a click landing on an invisible card would be a trap, so
-                pointer events and tab stops both follow the front slot.
-              */
-              const isFront = entered && d === 0;
-              return (
-                <motion.article
-                  key={p.id}
-                  className="workHero__card"
-                  style={{
-                    zIndex: 100 - Math.abs(d),
-                    /* past the last that shows, there is nothing to draw */
-                    visibility: Math.abs(d) > 4 ? "hidden" : "visible",
-                    pointerEvents: isFront ? "auto" : "none",
-                  }}
-                  initial={false}
-                  animate={{ y: slot.y, scale: slot.s, opacity: slot.o }}
-                  transition={
-                    wrapped || Math.abs(d) > 4
-                      ? { duration: 0 }
-                      : { y: SPRING, scale: SPRING, opacity: { duration: 0.5, ease: EASE } }
-                  }
-                >
-                  <PageLink
-                    className="workHero__cardLink"
-                    href={`/work/${p.id}`}
-                    tabIndex={isFront ? 0 : -1}
-                    aria-hidden={!isFront}
-                    aria-label={`View the ${p.title} project`}
-                    /* remember where this came from so the project's back
-                       control returns here rather than to the works grid */
-                    onClick={() => saveOrigin("/about")}
-                  >
-                    <ProjectMedia
-                      className="workHero__cardImg"
-                      src={p.bgVideoUrl ?? p.deck}
-                      alt={p.title}
-                      poster={p.deck}
-                      /* not eager: this deck sits far below the fold on
-                         /about, and eager meant its first loop (505 KB) and
-                         two covers at fetchpriority=high were fetched with
-                         the page, competing with the hero. Lazy media still
-                         arrives well before the deck scrolls into view. */
-                      eager={false}
-                    />
-                  </PageLink>
-                </motion.article>
-            );
+            const wrapped = Math.abs(d) <= SHOWS && prev !== undefined && Math.abs(real - prev) > Math.floor(N / 2) - 1;
+            prevOffset.current[p.id] = real;
+            return <Card key={p.id} p={p} d={d} entered={entered} isMobile={isMobile} wrapped={wrapped} />;
           })}
         </div>
 

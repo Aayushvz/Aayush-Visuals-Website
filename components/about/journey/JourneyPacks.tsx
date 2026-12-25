@@ -41,6 +41,8 @@ export default function JourneyPacks() {
   /* how high the clouds lie: over the screen on the way in, sinking on the way out */
   const lift = useRef(0);
   const packs = useRef<(HTMLLIElement | null)[]>([]);
+  /* which of them can be seen, where they fly */
+  const shows = useRef<boolean[] | null>(null);
 
   /* the sky, and the cloud under each pack: one is drawn, off the page, and
      copied to every pack that can be seen, so they are always the colour of
@@ -60,22 +62,31 @@ export default function JourneyPacks() {
     });
     const stopSky = flow(skyRef.current, SKY, { res: 1600, image: "/about/journey/sky-peaks.webp", uniforms });
 
-    const [w, h] = NIMBUS_SIZE;
+    /* on a small screen a little less of it, as every pack keeps a copy */
+    const less = window.matchMedia("(max-width: 820px), (pointer: coarse)").matches ? 0.75 : 1;
+    const [w, h] = NIMBUS_SIZE.map((v) => v * less);
     const master = document.createElement("canvas");
     const halves = packs.current.map((el) => [...(el?.querySelectorAll<HTMLCanvasElement>(".pack__cloud") ?? [])]);
+    halves.flat().forEach((c) => { c.width = w; c.height = h; });
     const pens = halves.map((two) => two.map((c) => c.getContext("2d")));
     const stopNimbus = flow(master, NIMBUS, {
       size: [w, h * 2],
       alpha: true,
       watch: hold,
+      /* it turns over at a pixel or two a second */
+      fps: 20,
       image: "/about/journey/nimbus.webp",
       uniforms,
       drawn: () => {
         halves.forEach((two, i) => {
           const el = packs.current[i];
-          if (!el || el.style.visibility === "hidden") return;
-          const r = el.getBoundingClientRect();
-          if (r.bottom < -200 || r.top > window.innerHeight + 60) return;
+          if (!el) return;
+          if (shows.current) {
+            if (!shows.current[i]) return;
+          } else {
+            const r = el.getBoundingClientRect();
+            if (r.bottom < -200 || r.top > window.innerHeight + 60) return;
+          }
           two.forEach((_, k) => {
             const pen = pens[i][k];
             if (!pen) return;
@@ -104,6 +115,8 @@ export default function JourneyPacks() {
     let unit = 1;
     let tall = 1;
     let drift = 0;
+    let reach = 1;
+    let wide = 1;
     let goal = 0;
     let x = 0;
     let v = 0;
@@ -116,9 +129,15 @@ export default function JourneyPacks() {
 
     /* before the first pack there is a way in, and after the last a way out;
        both in screens. In between, the packs. */
-    const run = (r: DOMRect) => r.height - viewH() * (1 + LEAD + TAIL);
+    /* measured when the page changes shape, and never while it scrolls */
+    const box = { top: 0, height: 0 };
+    const rect = () => {
+      const top = box.top - window.scrollY;
+      return { top, bottom: top + box.height, height: box.height };
+    };
+    const run = (r: { height: number }) => r.height - viewH() * (1 + LEAD + TAIL);
     const read = () => {
-      const r = hold.getBoundingClientRect();
+      const r = rect();
       const h = viewH();
       const came = -r.top / h;
       const left = r.bottom / h - 1;
@@ -132,7 +151,7 @@ export default function JourneyPacks() {
     const climb = hold.closest(".climb");
     let shownAt = "";
     const seam = () => {
-      const r = hold.getBoundingClientRect();
+      const r = rect();
       const h = viewH();
       const came = -r.top / h;
       const left = r.bottom / h - 1;
@@ -150,7 +169,7 @@ export default function JourneyPacks() {
       if (fogRef.current) fogRef.current.style.opacity = word.toFixed(3);
     };
     const near = () => {
-      const r = hold.getBoundingClientRect();
+      const r = rect();
       return r.bottom > -200 && r.top < window.innerHeight + 200;
     };
 
@@ -160,7 +179,7 @@ export default function JourneyPacks() {
     const paintBehind = () => {
       let at = tone;
       if (!flying.matches && mids.length) {
-        const y = window.innerHeight * 0.55 - hold.getBoundingClientRect().top;
+        const y = window.innerHeight * 0.55 - rect().top;
         let k = 0;
         while (k < n - 2 && y > mids[k + 1]) k++;
         const f = Math.max(0, Math.min(1, (y - mids[k]) / (mids[k + 1] - mids[k])));
@@ -172,8 +191,23 @@ export default function JourneyPacks() {
       const c = css(COLOURS(at, 0));
       if (c === shown) return;
       shown = c;
-      if (wallRef.current) wallRef.current.style.backgroundColor = c;
+      /* behind the drawn sky nobody sees it, and it is a whole screen to paint */
+      if (wallRef.current && skyRef.current?.style.opacity !== "1") wallRef.current.style.backgroundColor = c;
       if (dotRef.current) dotRef.current.style.color = css(COLOURS(at, 1));
+    };
+
+    /* only what has changed is written */
+    const wrote = new Map<HTMLElement, string>();
+    const move = (el: HTMLElement, to: string) => {
+      if (wrote.get(el) === to) return;
+      wrote.set(el, to);
+      el.style.transform = to;
+    };
+    const seen = els.map(() => true);
+    const show = (i: number, on: boolean) => {
+      if (seen[i] === on) return;
+      seen[i] = on;
+      els[i].classList.toggle("pack--away", !on);
     };
 
     const draw = () => {
@@ -182,22 +216,22 @@ export default function JourneyPacks() {
       els.forEach((el, i) => {
         const off = i - x;
         if (flying.matches) {
-          /* wider than what can be seen, so that a pack is ready before it shows */
-          const seen = off > -2 && off < 3.4;
-          el.style.visibility = seen ? "" : "hidden";
-          if (!seen) return;
           const f = flight(off);
-          el.style.transform = `translate3d(${(f.x * unit).toFixed(2)}px, ${(f.y * tall).toFixed(2)}px, 0) scale(${f.s.toFixed(4)}) rotate(${f.lean.toFixed(3)}deg)`;
-          hung[i].style.transform = `rotate(${s[i].a.toFixed(3)}deg) rotateY(${f.turn.toFixed(2)}deg)`;
+          /* with its cloud, and with room to spare, so that a pack is ready
+             before it shows */
+          show(i, Math.abs(f.x * unit) - unit * reach * f.s < wide * 0.75);
+          if (!seen[i]) return;
+          move(el, `translate3d(${(f.x * unit).toFixed(2)}px, ${(f.y * tall).toFixed(2)}px, 0) scale(${f.s.toFixed(4)}) rotate(${f.lean.toFixed(3)}deg)`);
+          move(hung[i], `rotate(${s[i].a.toFixed(3)}deg) rotateY(${f.turn.toFixed(2)}deg)`);
           /* the cloud goes off ahead of its pack, clear of the words on the next */
           const ahead = (Math.max(-1, Math.min(0, off)) * drift * unit).toFixed(1);
-          for (const c of clouds[i]) c.style.transform = `translate3d(${ahead}px, 0, 0)`;
+          for (const c of clouds[i]) move(c, `translate3d(${ahead}px, 0, 0)`);
         } else {
-          hung[i].style.transform = `rotate(${s[i].a.toFixed(3)}deg)`;
+          move(hung[i], `rotate(${s[i].a.toFixed(3)}deg)`);
         }
         /* the figure stands in front of its card, so it shifts against it */
         const f = figs[i];
-        if (f) f.style.transform = `translate3d(${(Math.max(-1, Math.min(1, flying.matches ? off : 0)) * -20 - s[i].a * 1.6).toFixed(2)}px, 0, 0)`;
+        if (f) move(f, `translate3d(${(Math.max(-1, Math.min(1, flying.matches ? off : 0)) * -20 - s[i].a * 1.6).toFixed(2)}px, 0, 0)`);
       });
     };
 
@@ -206,6 +240,14 @@ export default function JourneyPacks() {
       const dt = Math.min(0.034, (now - (before || now - 16)) / 1000);
       before = now;
       let busy = false;
+      /* nobody is here any more: straight to where it was going, and done */
+      if (!near()) {
+        x = tone = goal;
+        v = 0;
+        s.forEach((p) => { p.a = p.w = 0; });
+        before = 0;
+        return draw();
+      }
       if (flying.matches) {
         const was = v;
         for (let q = 0; q < 3; q++) {
@@ -239,17 +281,25 @@ export default function JourneyPacks() {
       wake();
     };
     const measure = () => {
+      const r = hold.getBoundingClientRect();
+      box.top = r.top + window.scrollY;
+      box.height = r.height;
+      wide = window.innerWidth;
+      wrote.clear();
+      shows.current = flying.matches ? seen : null;
       if (flying.matches) {
         unit = els[0].offsetWidth;
         tall = els[0].offsetHeight;
         drift = tall > unit ? 0.5 : 0.24;
+        /* half of the cloud's width, in packs (journey.css) */
+        reach = tall > unit ? 1.12 : 0.8;
         read();
         if (first || !near()) { x = tone = goal; v = 0; }
         first = false;
       } else {
-        els.forEach((e) => { e.style.transform = ""; e.style.visibility = ""; });
+        els.forEach((e, i) => { e.style.transform = ""; show(i, true); });
         clouds.flat().forEach((c) => { c.style.transform = ""; });
-        const top = hold.getBoundingClientRect().top;
+        const top = r.top;
         mids = els.map((e) => { const r = e.getBoundingClientRect(); return r.top - top + r.height / 2; });
       }
       draw();
@@ -260,8 +310,8 @@ export default function JourneyPacks() {
       const i = els.findIndex((el) => el.contains(e.target as Node));
       if (i < 0) return;
       if (flying.matches && Math.abs(i - x) > 0.4) {
-        const r = hold.getBoundingClientRect();
-        window.scrollTo({ top: window.scrollY + r.top + LEAD * viewH() + restAt(i, n) * run(r), behavior: "smooth" });
+        const r = rect();
+        window.scrollTo({ top: box.top + LEAD * viewH() + restAt(i, n) * run(r), behavior: "smooth" });
         return;
       }
       if (window.getSelection()?.toString()) return;
@@ -281,6 +331,8 @@ export default function JourneyPacks() {
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(hold);
+    /* or anything above it, which moves it */
+    ro.observe(document.body);
     flying.addEventListener("change", measure);
     window.addEventListener("scroll", onScroll, { passive: true });
     hold.addEventListener("click", click);

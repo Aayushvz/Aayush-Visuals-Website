@@ -267,8 +267,7 @@ html:not(.climb-on) .summit {
 
 /* ================= on the way up ================= */
 .climb-on .opening { height: 200vh; }
-/* the words come out of the picture, and only the engine knows when */
-.climb-on .climb--live [data-word] { will-change: transform, opacity; }
+/* the words come out of the picture, and only the engine knows when (words.ts) */
 
 /* one after another down the page, wherever the screen is small: the picture
    goes by behind them, and nothing can be cut off */

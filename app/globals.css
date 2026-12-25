@@ -1846,7 +1846,7 @@ html.has-cursor .cursorRing {
   --gh: 0.8;
   position: absolute;
   left: calc(var(--hx, 50%) - var(--cw) * 0.62);
-  top: calc(var(--hy, 60%) - var(--cw) * var(--gh) + var(--kick, 0px));
+  top: calc(var(--hy, 60%) - var(--cw) * var(--gh));
   width: calc(var(--cw) * 1.24);
   height: calc(var(--cw) * var(--gh));
   border-radius: calc(var(--cw) * 0.075);
@@ -1884,7 +1884,7 @@ html.has-cursor .cursorRing {
 .glassEdge {
   position: absolute;
   left: var(--hx, 50%);
-  top: calc(var(--hy, 60%) + var(--cw) * 0.0625 + var(--kick, 0px));
+  top: calc(var(--hy, 60%) + var(--cw) * 0.0625);
   width: calc(var(--cw) * 1.36406);
   aspect-ratio: 873 / 592;
   translate: -50% -100%;

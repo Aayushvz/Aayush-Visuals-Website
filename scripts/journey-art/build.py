@@ -99,7 +99,10 @@ u, v = (xx + yy) / p / 1.4142, (xx - yy) / p / 1.4142
 r = np.hypot(((u % 1) - 0.5), ((v % 1) - 0.5))
 f = np.clip(1 - np.hypot((xx - W * 0.78) / (W * 0.62), (yy - H * 0.5) / (H * 0.95)), 0, 1)
 a = np.clip((0.62 * f ** 0.8 - r) * p / 1.2 + 0.5, 0, 1) * (f > 0.02)
-Image.fromarray(np.dstack([np.zeros((H, W, 3)), a * 255]).astype(np.uint8), "RGBA").save(DIR / "dots.webp", quality=60, method=6, alpha_quality=70)
+# fading out towards the words: sideways on a card that lies, downwards on one that stands
+def dots(name, a, size): Image.fromarray(np.dstack([np.zeros((*a.shape, 3)), a * 255]).astype(np.uint8), "RGBA").resize(size, Image.LANCZOS).save(DIR / name, quality=60, method=6, alpha_quality=60)
+dots("dots.webp", a * np.clip((xx / W - 0.46) / 0.28, 0, 1), (880, 512))
+dots("dots-tall.webp", (a * np.clip((yy / H - 0.50) / 0.26, 0, 1))[:, 368:732], (364, 640))
 for q in sorted(DIR.glob("*.webp")): print(q.name, round(q.stat().st_size / 1024), "KB")
 
 if len(sys.argv) > 1:

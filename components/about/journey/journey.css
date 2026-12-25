@@ -153,8 +153,6 @@
   border-radius: inherit;
   background: center / cover no-repeat;
   opacity: 0.15;
-  -webkit-mask: linear-gradient(90deg, transparent 46%, #000 74%);
-  mask: linear-gradient(90deg, transparent 46%, #000 74%);
   pointer-events: none;
 }
 /* the pictures of these come once the page is up (AboutPageClient.tsx) */
@@ -321,6 +319,10 @@
   }
   .packs__fog { display: block; }
   .pack__hung { will-change: transform; }
+  /* out of sight: nothing of it is drawn or moves */
+  .pack--away { visibility: hidden; will-change: auto; }
+  .packs__list .pack--away .pack__hung { animation: none; will-change: auto; }
+  .pack--away .pack__figure { will-change: auto; }
   .pack__card {
     height: var(--ph);
     grid-template-columns: minmax(0, 1fr) auto;
@@ -361,9 +363,7 @@
   .pack__title { margin-top: auto; font-size: 1.36em; line-height: 1.1; }
   .pack__brief { margin-top: 0.35em; font-size: max(1.04em, 12.5px); line-height: 1.36; }
   .pack__dots {
-    -webkit-mask: linear-gradient(transparent 50%, #000 76%);
-    mask: linear-gradient(transparent 50%, #000 76%);
-    background-size: auto 100%;
     opacity: 0.1;
   }
+  .about-quiet .pack__dots { background-image: url("/about/journey/dots-tall.webp"); }
 }
