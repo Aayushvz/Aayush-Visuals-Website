@@ -6864,19 +6864,32 @@ html.ldr-again .ldr__name {
   .cstackHold::after { height: 60vh; }
 }
 
+/*
+  Exactly one screen, whatever its height, so it holds where it lands. The
+  pile stands in the middle, but never higher than clears the navbar: the
+  space above it has a least height and the space below gives way. On a short
+  screen the pile is drawn smaller (see .cstack3DContainer).
+*/
 .cstackSection {
   position: sticky;
-  top: var(--pin-top, 0px);
+  top: 0;
   width: 100%;
-  min-height: 100vh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   background-color: var(--cream);
   color: var(--ink);
-  padding: clamp(72px, 10vh, 120px) var(--page-rail-inset) clamp(50px, 7vh, 90px);
+  padding: 1vh var(--page-rail-inset) 0;
   overflow: visible;
   box-sizing: border-box;
+}
+
+.cstackSection::before,
+.cstackSection::after { content: ""; flex: 1 1 0; }
+.cstackSection::before { min-height: 12.5vh; }
+/* here the names are above the pile, and they clear the navbar too */
+@media (max-width: 900px) {
+  .cstackSection::before { min-height: calc(82px + 23vw); }
 }
 
 /* Immersive Studio Environment: Spotlight Glow, Architectural Drafting Grid & Edge Vignettes */
@@ -6955,6 +6968,7 @@ html.ldr-again .ldr__name {
 .cstackSection__container {
   position: relative;
   z-index: 1;
+  flex: none;
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
@@ -6966,7 +6980,6 @@ html.ldr-again .ldr__name {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: clamp(20px, 3vh, 40px) 0 clamp(30px, 5vh, 60px);
 }
 
 /* ============================================================
@@ -6991,7 +7004,7 @@ html.ldr-again .ldr__name {
   position: relative;
   width: 100%;
   aspect-ratio: 360 / 460;
-  max-width: 480px;
+  max-width: min(480px, 69.8vh);
   margin: 0 auto;
   container: cstack-art / inline-size;
   /* World units and dimensions calibrated for perfect framing */
