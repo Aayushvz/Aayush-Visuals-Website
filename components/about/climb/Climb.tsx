@@ -126,7 +126,7 @@ export default function Climb({ children }: { children: ReactNode }) {
           box.classList.add("climb--live");
           say(stops, place());
           engine?.load("ledge");
-          quiet = whenQuiet(() => engine?.load("trail"), 1200);
+          quiet = whenQuiet(() => engine?.load("trail"), 200);
         },
         onFrame: words,
         onLost: () => {

@@ -282,7 +282,7 @@ export default function SkillDeck({
       {CARDS.map((c, i) => (
         <article key={c.slug} className="skillCard" ref={(el) => { cardRefs.current[i] = el; }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/skills/${c.slug}.webp`} alt={c.title} width={1000} height={628} decoding="async" draggable={false} />
+          <img src={`/skills/${c.slug}.webp`} alt={c.title} width={1000} height={628} loading="lazy" decoding="async" draggable={false} />
         </article>
       ))}
       <button

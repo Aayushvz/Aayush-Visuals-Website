@@ -12,7 +12,7 @@ import { saving, whenQuiet } from "@/lib/ahead";
   passes a whole screen faster than a picture arrives, and the section turns
   up empty. This way they are already here.
 */
-export default function LoadAhead() {
+export default function LoadAhead({ after }: { after?: number }) {
   useEffect(() => {
     if (saving()) return;
     let gone = false;
@@ -38,11 +38,11 @@ export default function LoadAhead() {
       };
       next();
       next();
-    });
+    }, after);
     return () => {
       gone = true;
       cancel();
     };
-  }, []);
+  }, [after]);
   return null;
 }

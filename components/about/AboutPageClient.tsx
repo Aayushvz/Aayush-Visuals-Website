@@ -6,6 +6,7 @@ import MobileNav from "@/components/MobileNav";
 import Cursor from "@/components/Cursor";
 import Reveals from "@/components/Reveals";
 import LoadAhead from "@/components/LoadAhead";
+import { whenQuiet } from "@/lib/ahead";
 import Climb from "./climb/Climb";
 import Opening from "./climb/Opening";
 import Ledge from "./climb/Ledge";
@@ -21,8 +22,11 @@ import Capabilities from "@/components/Capabilities";
 export default function AboutPageClient({ projects }: { projects: ProjectCardData[] }) {
   useEffect(() => {
     document.documentElement.classList.add("about-page-active");
+    /* the backgrounds of what is further down wait for the opening */
+    const cancel = whenQuiet(() => document.documentElement.classList.add("about-quiet"), 300);
     return () => {
-      document.documentElement.classList.remove("about-page-active");
+      cancel();
+      document.documentElement.classList.remove("about-page-active", "about-quiet");
     };
   }, []);
 
@@ -32,7 +36,8 @@ export default function AboutPageClient({ projects }: { projects: ProjectCardDat
       <MobileNav position="top" />
       <Cursor />
       <Reveals />
-      <LoadAhead />
+      {/* the trail goes first (climb/Climb.tsx) */}
+      <LoadAhead after={1800} />
 
       <div className="aboutPage__content">
         {/* one climb up one mountain, over one day: the valley at sunrise, the

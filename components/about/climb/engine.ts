@@ -178,10 +178,13 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
   /* ---- the parts of the land ---- */
   const pics = new Map<string, { tex: WebGLTexture; since: number; wide: number; tall: number }>();
   const frame = gl.createFramebuffer();
+  const early = (window as Window & { __climb?: Record<string, Promise<Response>> }).__climb;
   const bring = async (urls: string[]) => {
     for (const url of urls) {
       try {
-        const res = await fetch(url);
+        /* the page may have asked for it already, before any of this was here */
+        const res = await (early?.[url] ?? fetch(url));
+        if (early) delete early[url];
         if (!res.ok) throw new Error(String(res.status));
         return await createImageBitmap(await res.blob());
       } catch {

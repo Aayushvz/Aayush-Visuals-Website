@@ -16,12 +16,12 @@ import { mediaSrc } from "@/lib/mediaSrc";
   muted and playsInline because a card that asks for sound or hijacks the
   screen on iOS is a card people leave; `poster` so the frame is filled
   from the first paint rather than showing a black box while 1.4MB
-  arrives; and preload="metadata" so a page with several of these does not
+  arrives; and preload="none" so a page with several of these does not
   pull every loop before the visitor has scrolled to one.
 
   Playback starts on approach rather than on mount. `autoplay` OVERRIDES
   preload: a browser told to play immediately downloads enough to do so, so
-  the metadata hint was being ignored and a 505KB loop was arriving during
+  the hint was being ignored and a 505KB loop was arriving during
   first load for a card most visitors never scroll to. Holding play() until
   the card is near the viewport lets preload mean what it says, and pausing
   on the way out stops off-screen cards decoding frames forever.
@@ -72,7 +72,7 @@ export default function ProjectMedia({
           v.pause();
         }
       },
-      { rootMargin: "200px 0px" }
+      { rootMargin: "500px 0px" }
     );
     io.observe(v);
     return () => io.disconnect();
@@ -91,7 +91,7 @@ export default function ProjectMedia({
         muted
         loop
         playsInline
-        preload={eager ? "auto" : "metadata"}
+        preload={eager ? "auto" : "none"}
         disableRemotePlayback
         disablePictureInPicture
         /* decorative: the card is labelled by the project title beside it,

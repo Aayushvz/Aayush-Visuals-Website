@@ -236,12 +236,14 @@ export default function WorkHero({ projects }: { projects: ProjectCardData[] }) 
                   className="workHero__card"
                   style={{
                     zIndex: 100 - Math.abs(d),
+                    /* past the last that shows, there is nothing to draw */
+                    visibility: Math.abs(d) > 4 ? "hidden" : "visible",
                     pointerEvents: isFront ? "auto" : "none",
                   }}
                   initial={false}
                   animate={{ y: slot.y, scale: slot.s, opacity: slot.o }}
                   transition={
-                    wrapped
+                    wrapped || Math.abs(d) > 4
                       ? { duration: 0 }
                       : { y: SPRING, scale: SPRING, opacity: { duration: 0.5, ease: EASE } }
                   }
@@ -258,9 +260,9 @@ export default function WorkHero({ projects }: { projects: ProjectCardData[] }) 
                   >
                     <ProjectMedia
                       className="workHero__cardImg"
-                      src={p.bgVideoUrl ?? p.cover}
+                      src={p.bgVideoUrl ?? p.deck}
                       alt={p.title}
-                      poster={p.cover}
+                      poster={p.deck}
                       /* not eager: this deck sits far below the fold on
                          /about, and eager meant its first loop (505 KB) and
                          two covers at fetchpriority=high were fetched with

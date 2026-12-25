@@ -46,7 +46,9 @@ export function say(stops: Stop[], at: number) {
       const [k, down] = word(at, s.span, i);
       el.style.opacity = k.toFixed(3);
       el.style.transform = Math.abs(down) > 0.05 && k > 0 ? `translate3d(0, ${down.toFixed(1)}px, 0)` : "";
-      el.style.visibility = k > 0.001 ? "" : "hidden";
+      /* clear rather than hidden: screen readers still read it, and the Tab
+         key still finds the links in it (Climb.tsx then goes there) */
+      el.style.pointerEvents = k > 0.5 ? "" : "none";
     });
   }
 }

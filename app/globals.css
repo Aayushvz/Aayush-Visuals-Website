@@ -1891,9 +1891,13 @@ html.has-cursor .cursorRing {
   background: center / 100% 100% no-repeat;
   pointer-events: none;
 }
-.glassEdge--back { z-index: 1; background-image: url("/skills/glass-back.webp"); }
-.glassEdge--rear { z-index: 5; background-image: url("/skills/glass-rear.webp"); }
-.glassEdge--front { z-index: 10; background-image: url("/skills/glass-front.webp"); }
+/* (their pictures come once the page is up: AboutPageClient.tsx) */
+.glassEdge--back { z-index: 1; }
+.about-quiet .glassEdge--back { background-image: url("/skills/glass-back.webp"); }
+.glassEdge--rear { z-index: 5; }
+.about-quiet .glassEdge--rear { background-image: url("/skills/glass-rear.webp"); }
+.glassEdge--front { z-index: 10; }
+.about-quiet .glassEdge--front { background-image: url("/skills/glass-front.webp"); }
 
 /* what is pressed: the glass, and the cards standing out of the top */
 .holder__press {

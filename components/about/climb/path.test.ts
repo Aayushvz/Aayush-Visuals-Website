@@ -113,7 +113,9 @@ for (const [name, m] of Object.entries(PAGES)) {
 const go99 = (m: Marks) => path(keysFor(m))(m.cover[1] + EVENING);
 
 test("the sea of cloud comes down to the journey and sinks away after it", () => {
-  assert.ok(liftIn(-0.3) >= 1.25);
+  /* the nearest bank stands at -.16 and rises 1.1 for 1 (sky.ts): the journey
+     has to begin with it over the whole of the screen */
+  assert.ok(-0.16 + 1.1 * liftIn(-0.3) > 1);
   assert.equal(liftIn(LEAD), 0);
   assert.ok(liftOut(TAIL) === 0 || Object.is(liftOut(TAIL), -0));
   let was = 2;

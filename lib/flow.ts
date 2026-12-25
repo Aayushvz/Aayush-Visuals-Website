@@ -8,6 +8,8 @@
   behind it is what there is without WebGL.
 */
 
+import { saving, whenQuiet } from "./ahead";
+
 const VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 
 /* shared by the shaders: the size of the canvas, the seconds gone by, a soft
@@ -36,8 +38,8 @@ export type Uniforms = Record<string, number | readonly number[]>;
    be copied from; `drawn` is called after every frame, while the picture can
    still be copied. `alpha` leaves what is not painted clear.
 
-   Nothing is made before the page is within three screens of it, and then it
-   is made on the side: the driver puts the program together and the picture is
+   Nothing is made before the page is quiet, or within three screens of it, and
+   then it is made on the side: the driver puts the program together and the picture is
    unpacked while the page goes on scrolling. */
 type Options = { uniforms?: () => Uniforms; res?: number; image?: string; size?: [number, number]; alpha?: boolean; watch?: Element; drawn?: () => void };
 
@@ -48,7 +50,10 @@ export function flow(cv: HTMLCanvasElement, frag: string, { uniforms, res = 720,
   let poll = 0;
   let made = false;
 
+  let begun = false;
   const make = () => {
+    if (begun || gone) return;
+    begun = true;
     const got = cv.getContext("webgl", { alpha, antialias: false, depth: false, powerPreference: "low-power" });
     const p = got?.createProgram();
     if (!got || !p) return;
@@ -143,6 +148,9 @@ export function flow(cv: HTMLCanvasElement, frag: string, { uniforms, res = 720,
 
   const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); make(); } }, { rootMargin: "300% 0px" });
   near.observe(watch ?? cv);
+  /* or as soon as the page has nothing else to do, so that it is not done
+     while somebody is scrolling */
+  const calm = saving() ? () => {} : whenQuiet(() => { if (!begun) { near.disconnect(); make(); } }, 2600);
   const ro = new ResizeObserver(size);
   if (!fixed) ro.observe(cv);
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); });
@@ -154,6 +162,7 @@ export function flow(cv: HTMLCanvasElement, frag: string, { uniforms, res = 720,
     gone = true;
     clearTimeout(poll);
     near.disconnect();
+    calm();
     cancelAnimationFrame(raf);
     ro.disconnect();
     io.disconnect();

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import AboutPageClient from "@/components/about/AboutPageClient";
 import { toCard } from "@/components/projects/card";
 import { PROJECTS } from "@/components/projects/projectData";
+import { LAYERS } from "@/components/about/climb/layers";
 import { OG_IMAGE, PERSON_NAME, ROLE, SITE_URL } from "@/lib/site";
 
 /* bare title — the root layout's template appends " - Aayush Raj" */
@@ -90,7 +91,10 @@ const jsonLd = {
   ],
 };
 
-const MOVES = `(function(){var c=navigator.connection;if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!(c&&(c.saveData||/2g/.test(c.effectiveType||""))))document.documentElement.classList.add("climb-on")})()`;
+/* what the opening is made of is asked for at once, not when the engine that
+   draws it has arrived (engine.ts takes these answers over) */
+const ART = [...new Set(LAYERS.map((l) => l.src))];
+const MOVES = `(function(){var c=navigator.connection;if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!(c&&(c.saveData||/2g/.test(c.effectiveType||"")))){document.documentElement.classList.add("climb-on");var s=matchMedia("(max-width: 820px), (pointer: coarse)").matches?"-s":"",a=window.__climb={};${JSON.stringify(ART)}.forEach(function(n){var u="/about/climb/"+n+s+".avif";(a[u]=fetch(u,{priority:"low"})).catch(function(){})})}})()`;
 
 export default function AboutPage() {
   return (

@@ -106,7 +106,7 @@
   bottom: 0;
   width: calc(100% + 1600px);
   height: 100%;
-  background: url("/about/journey/fog.webp") 0 100% / 1600px 100% repeat-x;
+  background: 0 100% / 1600px 100% repeat-x;
   animation: fog 46s linear infinite;
 }
 .packs__fog::after {
@@ -151,12 +151,16 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: url("/about/journey/dots.webp") center / cover no-repeat;
+  background: center / cover no-repeat;
   opacity: 0.15;
   -webkit-mask: linear-gradient(90deg, transparent 46%, #000 74%);
   mask: linear-gradient(90deg, transparent 46%, #000 74%);
   pointer-events: none;
 }
+/* the pictures of these come once the page is up (AboutPageClient.tsx) */
+.about-quiet .pack__dots { background-image: url("/about/journey/dots.webp"); }
+.about-quiet .packs__fog::before,
+.about-quiet .packs__fog::after { background-image: url("/about/journey/fog.webp"); }
 
 .pack__text {
   position: relative;

@@ -45,3 +45,15 @@ each is finished and looked at (laptop and phone) before the next begins.
   no hitch that comes from our own work.
 - Nothing is fetched before it is near. First picture as early as possible.
 - Checked on a production build, on a laptop, and as a phone four times slower.
+
+## Where it ended
+
+1. Done. "about" stands on the shoulder of the name; cloud with light and shade in every sky.
+2. Done. The section and its photograph are gone.
+3. Done. New rock (`trail_land`, cut by its own water); a camp's words are gone before they would move. The passages in and out of the trail go through banks of cloud (`SEA`, front = 2) rather than a flat colour.
+4. Done. Filmed on the production build: no odd frames. One small card at a time on phones.
+5. Done. `scripts/climb-art/person.py` makes the figure as a sculpture lit by the sun it looks at.
+6. Waits for his photograph: replace `public/about/portrait.webp` (and `portrait-suit.webp`, then `scripts/journey-art/build.py`, for the Today card).
+7. Done. The opening's pictures are asked for in the page itself, those of later sections only once it is up; the deck draws only the cards that show; graphics are set up while the page is quiet.
+
+Not tested: a real telephone, Safari.
