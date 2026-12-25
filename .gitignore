@@ -56,3 +56,4 @@ training videos/
 
 # art scripts
 __pycache__/
+scripts/climb-art/.cache/

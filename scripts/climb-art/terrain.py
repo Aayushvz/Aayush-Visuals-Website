@@ -165,8 +165,10 @@ def _lens(h, c, w, t, ex, ey, ez, horizon, fov, near, far, yaw):
                 p, q = int(y), int(x); v, u = y - p, x - q
                 g = h[p, q] * (1 - u) * (1 - v) + h[p, q + 1] * u * (1 - v) + h[p + 1, q] * (1 - u) * v + h[p + 1, q + 1] * u * v
                 r = t * horizon - (g - ez) / z * f
+                if oldr > 1e8: # the first of it: what is below that is not in this slice
+                    while row >= 0 and row + 0.5 >= r: row -= 1
                 while row >= 0 and row + 0.5 >= r:
-                    k = 1.0 if oldr <= r else min(1.0, max(0.0, (oldr - row - 0.5) / (oldr - r)))
+                    k = 1.0 if oldr <= r or oldr > 1e8 else min(1.0, max(0.0, (oldr - row - 0.5) / (oldr - r)))
                     zz = was + (z - was) * k
                     where[row, i, 0] = zz; where[row, i, 1] = (ex + dx * zz) / c; where[row, i, 2] = (ey + dy * zz) / c
                     row -= 1
@@ -247,7 +249,7 @@ def _wood(n, c, per, seed, ok, tall):
                     ty, tx = a + h1, b + h2; p, q = int(ty / per / c), int(tx / per / c)
                     if p < 0 or q < 0 or p >= n or q >= n or ok[p, q] < h3: continue
                     size = 0.55 + 0.75 * h1 * h3 + 0.2 * h2; d = np.sqrt((y - ty) ** 2 + (x - tx) ** 2) / (0.42 + 0.22 * size)
-                    if d < 1: top = max(top, (1 - d) ** 0.8 * size)
+                    if d < 1: top = max(top, (1 - d) ** 1.15 * size)
             out[i, j] = top * tall; kind[i, j] = min(1.0, top * 6)
     return out, kind
 

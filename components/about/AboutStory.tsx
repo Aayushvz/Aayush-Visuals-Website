@@ -43,19 +43,14 @@ function ActLabel({ n, children }: { n: string; children: ReactNode }) {
   );
 }
 
-type Props = {
-  /** Hands each act's root back to the page so the status bar can track it. */
-  sectionRef: (i: number) => (el: HTMLElement | null) => void;
-};
-
-export default function AboutStory({ sectionRef }: Props) {
+export default function AboutStory() {
   return (
     <>
       {/* ================= 02 · BEGINNINGS =================
           Flipped: the image leads from the left and takes the top of the act,
           the quote answers it from the right. The formation rows then run
           full width, which stops the act resolving into two neat columns. */}
-      <section id="ch-02" className="abAct abAct--beginnings" ref={sectionRef(2)}>
+      <section id="ch-02" className="abAct abAct--beginnings">
         <div className="abAct__inner">
           <ActLabel n="02">Beginnings</ActLabel>
 
@@ -123,13 +118,13 @@ export default function AboutStory({ sectionRef }: Props) {
   that slides over it. Split into a second component purely so the page can
   put the banner between them without either half knowing about it.
 */
-export function AboutStoryLower({ sectionRef, projects }: Props & { projects: ProjectCardData[] }) {
+export function AboutStoryLower({ projects }: { projects: ProjectCardData[] }) {
   return (
     <>
       {/* ================= 03 · JOURNEY =================
           Every year is a collectible hanging in a shop, because the whole
           thing began with wanting new characters for a game. */}
-      <section id="ch-03" className="abAct abAct--journey" ref={sectionRef(3)}>
+      <section id="ch-03" className="abAct abAct--journey">
         <JourneyPacks />
       </section>
 
@@ -137,7 +132,7 @@ export function AboutStoryLower({ sectionRef, projects }: Props & { projects: Pr
           The choreographed deck that used to open /work. It lives here now:
           the front card is a live link into that project, and the CTA leads
           to the full grid. */}
-      <section className="abAct--work" ref={sectionRef(4)} id="ch-04">
+      <section className="abAct--work" id="ch-04">
         <WorkHero projects={projects} />
       </section>
 

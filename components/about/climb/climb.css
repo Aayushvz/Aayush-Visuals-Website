@@ -1,0 +1,112 @@
+/* The climb: the picture behind, the sections in front. */
+
+.climb {
+  display: grid;
+  background: var(--ab-bg);
+  font-family: var(--font-aeonik), var(--font-primary), sans-serif;
+}
+.climb__view,
+.climb__acts {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.climb__view {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--ab-bg);
+}
+/* the picture stays until the last of the climb has gone by */
+.climb__acts {
+  position: relative;
+  padding-bottom: 100vh;
+}
+
+/* ---- the first frame, as the engine will draw it ---- */
+.climb__first {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#5a54c4 0, #806cc3 13%, #a382bf 26%, #c795b6 40%, #e6a4a7 53%, #ffb296 64%, #ffb296 70%, #c695be 78%);
+}
+/* as wide as the engine sets it, and standing on the same line: an empty box
+   on the line decides where the line is */
+.climb__name {
+  --line: 50.5vh;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  font-weight: 500;
+  font-size: min(24.1vw, 56vh);
+  line-height: 0;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  color: transparent;
+  /* room for the tail of the y, as the paint stops where the box does */
+  padding-bottom: 0.4em;
+  background: linear-gradient(#e2dcf3 22vh, #ffeadb 50vh) text;
+  -webkit-background-clip: text;
+}
+.climb__name::before {
+  content: "";
+  display: inline-block;
+  height: var(--line);
+}
+@media (max-aspect-ratio: 5/4) {
+  .climb__name {
+    --line: 32.5vh;
+    font-size: 27vw;
+  }
+}
+.climb__land {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  height: max(100%, 41.84vw);
+  max-width: none;
+}
+.climb__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.4s linear;
+}
+.climb--live .climb__canvas { opacity: 1; }
+
+/* ---- the opening ---- */
+.opening {
+  height: 200vh;
+}
+/* where the picture stands still there is nothing to scroll through */
+.climb--still .opening { height: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .opening { height: 0; }
+}
+/* the next section comes up through the mist, which is its own colour by then */
+.climb + * { position: relative; margin-top: -36vh; }
+.climb + *::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: 34vh;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--ab-bg) 60%, transparent) 50%, var(--ab-bg));
+  pointer-events: none;
+}
+.climb--still + * { margin-top: 0; }
+.climb--still + *::before { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .climb + * { margin-top: 0; }
+  .climb + *::before { display: none; }
+}
+.opening h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

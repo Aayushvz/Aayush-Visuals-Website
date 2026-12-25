@@ -2,7 +2,7 @@
 
 Date: 25 December 2026
 Page: `/about` only ("Journey" in the menu). Nothing on any other page changes.
-Status: plan approved with the recommended options (1A, 2A, 3A, 4A, 5A, painted layers).
+Status: plan approved with the recommended options (1A, 2A, 3A, 4A, 5A, painted layers). The opening (section 1) is built.
 
 How this document works: Part 1 holds for every section. Part 2 is one prompt per section. Each section opens with **STARTS WITH** and closes with **ENDS WITH**, and every STARTS WITH is a word-for-word copy of the ENDS WITH before it. Part 3 stitches them together, and Part 4 says how we know it is done.
 
@@ -280,7 +280,7 @@ Removed from this page: the old dark hero, the strip of moving logos and the sta
 
 ## 3.3 Length
 
-Opening 2, ledge 3.3, trail 5.6, rise 0.8, Journey as today, fall 0.7, summit 1.8. The whole climb is about 21 screens on a computer. Someone who only wants the projects or contact can reach them from the menu at any point.
+Opening 2, ledge 3.3, trail 5.6, rise 0.8, Journey as today, fall 0.7, summit 1.8. The whole climb is about 20 screens on a computer. Someone who only wants the projects or contact can reach them from the menu at any point.
 
 ---
 
