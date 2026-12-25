@@ -20,8 +20,8 @@
 
 /* --u is one pixel of the drawing, on the screen. The word is 334 of them
    wide and 82 high (scripts/city-art/title.py) */
-.ttl { --u: calc(min((100vw - 20px - 2 * var(--side)) / 334, 48svh / 82)); --side: clamp(20px, 5vw, 96px); }
-.ttl__mid { place-self: center; width: calc(var(--u) * 334); padding-top: 62px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: clamp(14px, 3.4svh, 34px) 24px; }
+.ttl { --u: calc(min((100vw - 20px - 2 * var(--side)) / 334, 46svh / 82)); --side: clamp(20px, 5vw, 96px); }
+.ttl__mid { place-self: center; width: calc(var(--u) * 334); padding-top: 52px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 24px; }
 .ttl__word { grid-column: 1 / -1; position: relative; margin: 0; width: calc(var(--u) * 334); height: calc(var(--u) * 82); }
 
 /* a letter: the shade it throws, and the building coming up out of the ground.
@@ -37,29 +37,47 @@
 @keyframes ttl-home { 50% { background-position-y: calc(var(--u) * -164); } }
 
 /* he has tied his line to the word */
+.ttl__word { z-index: 1; pointer-events: none; }
+.ttl__letter { pointer-events: auto; }
 .ttl__swing { position: absolute; left: calc(var(--u) * 196); top: calc(var(--u) * 58); height: calc(var(--u) * 10 + clamp(14px, 6svh, 64px)); width: 2px; background: #fff; transform-origin: 50% 0; opacity: 0; animation: ttl-swing 2.3s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
 .ttl.is-up .ttl__swing { opacity: 1; transition: opacity 0.2s 0.9s; }
 .ttl__swing img { position: absolute; top: calc(100% - 8px); left: 50%; width: calc(23px * var(--big, 3)); height: auto; max-width: none; translate: -34% 0; scale: 1 -1; image-rendering: pixelated; }
 @keyframes ttl-swing { from { transform: rotate(15deg); } to { transform: rotate(-13deg); } }
 
-.ttl__mid p { margin: 0; font-size: clamp(17px, 1.36vw, 23px); font-weight: 500; line-height: 1.42; letter-spacing: -0.01em; max-width: 25em; text-wrap: balance; }
+.ttl__mid p { margin: 0; font-size: clamp(17px, 1.36vw, 23px); font-weight: 500; line-height: 1.42; letter-spacing: -0.01em; margin-top: clamp(12px, 3svh, 30px); }
 
-/* keys of the same town: the yellow of its windows, and they go down */
-.ttl__row { display: flex; align-items: center; gap: 10px; }
-.ttl button { border: 0; padding: 0; height: 54px; border-radius: 14px; cursor: pointer; font: inherit; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; transition: transform 0.12s, box-shadow 0.12s, background-color 0.2s; }
-.ttl .ttl__play { gap: 10px; padding: 0 26px 0 21px; background: #ffd84d; color: #2b0a6b; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; box-shadow: 0 5px 0 #d8892b, 0 16px 28px -8px rgba(30, 4, 80, 0.7); }
-.ttl__play svg { width: 18px; height: 18px; fill: currentColor; }
-.ttl .ttl__play[aria-busy="true"] svg { animation: ttl-wait 0.7s ease-in-out infinite alternate; }
-@keyframes ttl-wait { to { opacity: 0.25; } }
-.ttl .ttl__sound { width: 54px; color: #fff; background: #5a22c9; box-shadow: 0 5px 0 #351085, 0 16px 28px -8px rgba(30, 4, 80, 0.7); }
-.ttl__sound svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ttl__sound .ttl__wave { fill: none; }
-.ttl .ttl__play:active { transform: translateY(5px); box-shadow: 0 0 0 #d8892b, 0 6px 14px -6px rgba(30, 4, 80, 0.7); }
-.ttl .ttl__sound:active { transform: translateY(5px); box-shadow: 0 0 0 #351085, 0 6px 14px -6px rgba(30, 4, 80, 0.7); }
+/* The street runs the whole width of the frame, at the feet of the letters:
+   kerb, road, the line down the middle, kerb. --k is one pixel of the cab. The
+   cab's sheet is five rows: the cab, the same with its lamps on, its wheels,
+   the same turned, and its shade */
+.ttl { --k: 3px; }
+.ttl__street { grid-column: 1 / -1; position: relative; height: calc(var(--k) * 40); }
+.ttl__street::before { content: ""; position: absolute; inset: 0 -50vw; background:
+  linear-gradient(#b89cff 0 0) 0 0 / 100% var(--k) no-repeat,
+  linear-gradient(#7d55e0 0 0) 0 var(--k) / 100% calc(var(--k) * 2) no-repeat,
+  linear-gradient(#7d55e0 0 0) 0 100% / 100% calc(var(--k) * 2) no-repeat,
+  repeating-linear-gradient(90deg, #8f6df0 0 calc(var(--k) * 10), transparent 0 calc(var(--k) * 20)) 0 calc(var(--k) * 24) / 100% var(--k) no-repeat,
+  #2b1064; }
+.ttl button { border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ttl__cab { position: absolute; left: 0; top: calc(var(--k) * 1); width: calc(var(--k) * 72); height: calc(var(--k) * 36); transform: translateX(-60vw); }
+.ttl.is-up .ttl__cab { transform: none; transition: transform 1.25s 0.45s cubic-bezier(0.16, 0.84, 0.3, 1); }
+.ttl__cab::before, .ttl__cab::after, .ttl__cab i { content: ""; position: absolute; inset: 0; background: url("/playground/city/taxi.webp") 0 0 / 100% 500%; image-rendering: pixelated; }
+.ttl__cab::before { background-position-y: 100%; }
+.ttl__cab::after { background-position-y: 50%; }
+.ttl.is-up .ttl__cab::after { animation: ttl-wheel 0.16s 0.45s steps(1) 6; }
+.ttl.is-up .ttl__cab i { animation: ttl-engine 0.5s steps(1) infinite; }
+@keyframes ttl-wheel { 50% { background-position-y: 75%; } }
+@keyframes ttl-engine { 50% { transform: translateY(calc(var(--k) * -0.34)); } }
+.ttl__cab:active i { transform: translateY(var(--k)); animation: none !important; }
+.ttl .ttl__cab[aria-busy="true"]::after, .ttl.is-leaving .ttl__cab::after { animation: ttl-wheel 0.16s steps(1) infinite; }
+.ttl .ttl__cab[aria-busy="true"] i, .ttl.is-leaving .ttl__cab i { background-position-y: 25%; }
+.ttl .ttl__sound { justify-self: end; margin-top: clamp(12px, 3svh, 30px); width: 54px; height: 54px; background: url("/playground/city/sound.webp") 100% 0 / 200% 100%; image-rendering: pixelated; }
+.ttl .ttl__sound[aria-pressed="true"] { background-position-x: 0; }
+.ttl__sound:active { transform: translateY(3px); }
 .ttl :focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 @media (hover: hover) {
-  .ttl .ttl__play:hover { background: #ffe583; }
-  .ttl .ttl__sound:hover { background: #6c33de; }
+  .ttl__cab:hover i { background-position-y: 25%; }
+  .ttl__sound:hover { filter: brightness(1.25); }
   /* everybody in it puts the light on */
   .ttl.is-up .ttl__letter:hover i { animation: none; background-position-y: calc(var(--u) * -246); }
 }
@@ -68,36 +86,46 @@
 .ttl.is-leaving .ttl__frame { inset: -48px; border-radius: 0; transition: inset 0.9s cubic-bezier(0.76, 0, 0.24, 1), border-radius 0.9s; }
 .ttl.is-leaving .ttl__shade { opacity: 0; transition: opacity 0.9s; }
 .ttl.is-leaving .ttl__letter i { transform: translateY(100%); animation: none; transition: transform 0.4s calc(var(--i) * 22ms) cubic-bezier(0.6, 0, 0.9, 0.5); }
-.ttl.is-leaving .ttl__letter::before, .ttl.is-leaving .ttl__swing, .ttl.is-leaving .ttl__mid p, .ttl.is-leaving .ttl__row { opacity: 0; transition: opacity 0.25s; }
+.ttl.is-leaving .ttl__letter::before, .ttl.is-leaving .ttl__swing, .ttl.is-leaving .ttl__mid p, .ttl.is-leaving .ttl__sound { opacity: 0; transition: opacity 0.25s; }
+.ttl.is-leaving .ttl__cab { transform: translateX(110vw); transition: transform 0.75s cubic-bezier(0.6, 0, 0.9, 0.5); }
+.ttl.is-leaving .ttl__street::before { opacity: 0; transition: opacity 0.35s 0.5s; }
 
-/* taller than wide: the word in two rows at the top, what to do at the foot,
-   and the square between them */
+@media (min-height: 860px) and (min-width: 1200px) { .ttl { --k: 4px; } }
+
+/* taller than wide: the word at the top, the street at the foot, and the
+   square between them */
 @media (max-aspect-ratio: 1/1) {
-  .ttl { --side: clamp(14px, 4.4vw, 44px); --u: calc(min((100vw - 20px - 2 * var(--side)) / 169, 44svh / 144)); }
+  .ttl { --side: clamp(14px, 4.4vw, 44px); --u: calc((100vw - 20px - 2 * var(--side)) / 334); }
   .ttl__shade { background:
     linear-gradient(0deg, rgba(38, 8, 92, 0.86), rgba(38, 8, 92, 0.5) 20%, transparent 40%),
     linear-gradient(180deg, rgba(76, 24, 190, 0.78), rgba(112, 40, 214, 0.34) 42%, rgba(255, 61, 139, 0.42) 100%); }
-  .ttl__mid { place-self: stretch; width: auto; padding: 88px var(--side) calc(var(--side) + 8px); grid-template: auto 1fr / 1fr; gap: 0; align-content: space-between; }
-  .ttl__word { width: calc(var(--u) * 169); height: calc(var(--u) * 144); justify-self: center; }
-  .ttl__letter { left: calc(var(--u) * var(--x2)); top: calc(var(--u) * 62 * var(--row)); }
-  .ttl__mid p { align-self: end; margin-bottom: 20px; }
-  .ttl__play { flex: 1; }
-  .ttl__swing { left: calc(var(--u) * 101); top: calc(var(--u) * 118); height: calc(var(--u) * 10 + clamp(4px, (100svh - 600px) * 0.34, 96px)); --big: 3; }
+  .ttl__mid { place-self: stretch; width: auto; padding: 92px var(--side) calc(var(--side) + 6px); grid-template: auto 1fr auto / minmax(0, 1fr); }
+  .ttl__word { justify-self: center; }
+  /* one line of it is all there is room for */
+  .ttl__mid p { grid-row: 2; align-self: end; margin: 0 0 14px; white-space: nowrap; }
+  .ttl__mid p span { display: none; }
+  .ttl__street, .ttl .ttl__sound { grid-area: 3 / 1; }
+  .ttl .ttl__sound { position: relative; z-index: 1; margin: 0; }
+  .ttl__swing { height: calc(var(--u) * 10 + clamp(60px, 17svh, 220px)); --big: 3; }
 }
+@media (min-width: 380px) and (max-aspect-ratio: 1/1) { .ttl { --k: 3.6667px; } }
 @media (min-width: 700px) and (max-aspect-ratio: 1/1) {
-  .ttl__mid p { font-size: 22px; }
-  .ttl__play { flex: 0 0 auto; }
-  .ttl__swing { --big: 4; }
+  .ttl { --k: 5px; }
+  .ttl__mid p { font-size: 2.4vw; margin-bottom: 20px; }
+  .ttl__mid p span { display: inline; }
+  .ttl .ttl__sound { width: 72px; height: 72px; }
+  .ttl__swing { --big: 5; }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
-  .ttl__mid { padding-top: 52px; }
-  .ttl__mid p { font-size: 15px; }
-  .ttl button { height: 46px; }
-  .ttl .ttl__sound { width: 46px; }
+  .ttl { --k: 2px; --u: calc(min((100vw - 20px - 2 * var(--side)) / 334, 39svh / 82)); }
+  .ttl__mid { padding-top: 58px; }
+  .ttl__mid p { font-size: 15px; margin-top: 10px; }
+  .ttl .ttl__sound { width: 36px; height: 36px; margin-top: 10px; }
   .ttl__swing { --big: 2; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ttl__swing { animation: none; transform: rotate(6deg); }
-  .ttl.is-up .ttl__letter i { animation: none; }
+  .ttl.is-up .ttl__letter i, .ttl.is-up .ttl__cab i, .ttl.is-up .ttl__cab::after { animation: none; }
+  .ttl.is-up .ttl__cab { transition: none; }
   .ttl.is-leaving * { transition-duration: 0.01s !important; transition-delay: 0s !important; }
 }

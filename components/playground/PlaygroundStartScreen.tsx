@@ -4,13 +4,11 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { LETTERS } from "./letters";
 import "./start-screen.css";
 
-/* on a tall screen the word stands in two rows, broken before this letter */
-const BREAK = 6;
-
 /*
   The title, over the living city. The word is part of the town: every letter
   is a building, drawn by scripts/city-art/title.py, and they go up one after
-  another as the page opens. A still of the city holds the place until the
+  another as the page opens. The way in is the cab in the street in front of
+  it (scripts/city-art/taxi.py), which drives off with you. A still of the city holds the place until the
   real one is drawing behind it.
 */
 type Props = { ready: boolean; waiting: boolean; leaving: boolean; sound: boolean; onSound: (on: boolean) => void; onPlay: () => void };
@@ -54,25 +52,22 @@ export default function PlaygroundStartScreen({ ready, waiting, leaving, sound, 
                 key={i}
                 aria-hidden="true"
                 className="ttl__letter"
-                style={{ "--i": i, "--from": from, "--w": w, "--x": x, "--x2": i < BREAK ? x : x - LETTERS[BREAK][3] - 2, "--row": i < BREAK ? 0 : 1 } as CSSProperties}
+                style={{ "--i": i, "--from": from, "--w": w, "--x": x } as CSSProperties}
               >
                 <i data-letter={c} />
               </span>
             ))}
           </h1>
-          <p>Walk around my pixel city. Some doors open games, others open my projects.</p>
-          <div className="ttl__row">
-            <button type="button" className="ttl__play" onClick={onPlay} aria-busy={waiting}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.3c0-1.3 1.4-2.1 2.5-1.4l11.3 7.7c1 .7 1 2.1 0 2.8L9 21.1c-1.1.7-2.5-.1-2.5-1.4z" /></svg>
-              Play
-            </button>
-            <button type="button" className="ttl__sound" aria-pressed={sound} aria-label="Sound" onClick={() => onSound(!sound)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5z" />
-                <path className="ttl__wave" d={sound ? "M16 9a4.2 4.2 0 0 1 0 6M18.7 6.5a8 8 0 0 1 0 11" : "M16.5 9.5l5 5M21.5 9.5l-5 5"} />
-              </svg>
+          {/* the street the word stands on, with a cab waiting in it */}
+          <div className="ttl__street">
+            <button type="button" className="ttl__cab" aria-label="Play" onClick={onPlay} aria-busy={waiting}>
+              <i />
             </button>
           </div>
+          <p>
+            Walk around my pixel city. <span>Some doors open games, others open my projects.</span>
+          </p>
+          <button type="button" className="ttl__sound" aria-pressed={sound} aria-label="Sound" onClick={() => onSound(!sound)} />
         </div>
       </div>
     </section>
