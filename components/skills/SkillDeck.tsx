@@ -15,13 +15,14 @@ import { CLEAR, SLOTS, countAt, layout, nextAt, pose, type Layout } from "./deck
   and nothing runs at all while everything is lying still.
 */
 
-const CARDS = [
+/* the grainy ones are half the size as avif */
+const CARDS: { slug: string; title: string; avif?: boolean }[] = [
   { slug: "product-design", title: "Product Design" },
-  { slug: "ui-ux-design", title: "UI/UX Design" },
+  { slug: "ui-ux-design", title: "UI/UX Design", avif: true },
   { slug: "design-systems", title: "Design Systems" },
-  { slug: "brand-identity", title: "Brand Identity" },
+  { slug: "brand-identity", title: "Brand Identity", avif: true },
   { slug: "creative-development", title: "Creative Development" },
-  { slug: "motion-design", title: "Motion Design" },
+  { slug: "motion-design", title: "Motion Design", avif: true },
 ];
 
 const PULL = 6.2; // how quickly a card makes its journey
@@ -59,6 +60,7 @@ export default function SkillDeck({
     if (!stage || !section || !holder) return;
     const cards = cardRefs.current.filter((c): c is HTMLElement => !!c);
     const total = SLOTS.length;
+    const shades = cards.map((c) => c.firstElementChild as HTMLElement);
     const glass = [...stage.querySelectorAll<HTMLElement>(".glass, .glassEdge")];
     const wrote: string[] = [];
     /* where the section is on the page, measured when that changes shape */
@@ -99,7 +101,7 @@ export default function SkillDeck({
         wrote[i] = all;
         el.style.transform = to;
         el.style.zIndex = z;
-        el.style.setProperty("--up", up.toFixed(3));
+        shades[i].style.opacity = up.toFixed(3);
       });
       const give = `translate3d(${l.holder.x}px, ${(l.holder.foot + kick).toFixed(2)}px, 0)`;
       if (give === wrote[total]) return;
@@ -299,8 +301,12 @@ export default function SkillDeck({
       <span className="glassEdge glassEdge--front" aria-hidden />
       {CARDS.map((c, i) => (
         <article key={c.slug} className="skillCard" ref={(el) => { cardRefs.current[i] = el; }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/skills/${c.slug}.webp`} alt={c.title} width={1000} height={628} loading="lazy" decoding="async" draggable={false} />
+          <i className="skillCard__shade" aria-hidden />
+          <picture>
+            {c.avif && <source srcSet={`/skills/${c.slug}.avif`} type="image/avif" />}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/skills/${c.slug}.webp`} alt={c.title} width={1000} height={628} loading="lazy" decoding="async" draggable={false} />
+          </picture>
         </article>
       ))}
       <button

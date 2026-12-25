@@ -44,8 +44,9 @@ export default function AnimationBudget() {
 
       Each such footer is preceded by a zero-height marker where it falls in
       flow ([data-anim-anchor]). The footer is idled until that marker comes
-      within the same 300px margin, which is when it is about to be
-      uncovered; it never pops in mid-freeze, exactly like the sections.
+      onto the screen, which is the moment it starts being uncovered. Its
+      seventy animations would otherwise cost every frame of the contact
+      section, where nobody can see one of them.
     */
     const anchorIo = new IntersectionObserver(
       (entries) => {
@@ -54,7 +55,7 @@ export default function AnimationBudget() {
           if (wrap) wrap.classList.toggle("anim-idle", !e.isIntersecting);
         }
       },
-      { rootMargin: "300px 0px" }
+      { rootMargin: "24px 0px" }
     );
 
     /* re-scan after route changes: sections are swapped by the App Router

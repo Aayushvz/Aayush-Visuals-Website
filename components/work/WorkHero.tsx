@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion, useScroll, useMotionValueEvent } from "framer-motion";
+import { useReducedMotion, useScroll, useMotionValueEvent } from "framer-motion";
 import type { ProjectCardData } from "@/components/projects/card";
 import ProjectMedia from "@/components/projects/ProjectMedia";
 import PageLink from "@/components/PageLink";
@@ -33,8 +33,6 @@ import { useIntent } from "@/lib/intent";
   per scroll-step, never per frame, so React does not re-render on scroll.
 */
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-const SPRING = { type: "spring", stiffness: 240, damping: 28, mass: 0.9 } as const;
 
 /* signed-offset slots: 0 = front, negative = above (recent), positive = below
    (upcoming). Symmetric peek, 3 layers each side, scale + opacity fall off. */
@@ -85,13 +83,42 @@ type Phase = "enter" | "split" | "stack" | "cycling";
 const SHOWS = 4;
 const FAR = SHOWS + 1;
 
+/* what is on a card; it only changes as the card comes to the front */
+const Face = memo(function Face({ p, isFront }: { p: ProjectCardData; isFront: boolean }) {
+  const href = `/work/${p.id}`;
+  const intent = useIntent(href);
+  return (
+    <PageLink
+      className="workHero__cardLink"
+      href={href}
+      {...intent}
+      tabIndex={isFront ? 0 : -1}
+      aria-hidden={!isFront}
+      aria-label={`View the ${p.title} project`}
+      /* remember where this came from so the project's back control returns
+         here rather than to the works grid */
+      onClick={fromAbout}
+    >
+      <ProjectMedia
+        className="workHero__cardImg"
+        src={p.bgVideoUrl ?? p.deck}
+        alt={p.title}
+        poster={p.deck}
+        /* not eager: this deck sits far below the fold on /about, and eager
+           meant its first loop (505 KB) and two covers at fetchpriority=high
+           were fetched with the page, competing with the hero. Lazy media
+           still arrives well before the deck scrolls into view. */
+        eager={false}
+      />
+    </PageLink>
+  );
+});
+
 /* One card. Only those whose slot has changed are drawn again: of all the
    projects, the few that show. */
 const Card = memo(function Card({ p, d, entered, isMobile, wrapped }: {
   p: ProjectCardData; d: number; entered: boolean; isMobile: boolean; wrapped: boolean;
 }) {
-  const href = `/work/${p.id}`;
-  const intent = useIntent(href);
   const slot = entered ? (isMobile ? MOBILE_SLOTS : SLOTS)[d] : isMobile ? MOBILE_HIDDEN_ENTER : HIDDEN_ENTER;
   const shows = Math.abs(d) <= SHOWS;
   /*
@@ -102,47 +129,20 @@ const Card = memo(function Card({ p, d, entered, isMobile, wrapped }: {
   */
   const isFront = entered && d === 0;
   return (
-    <motion.article
-      className="workHero__card"
+    <article
+      className={`workHero__card${wrapped || !shows ? " workHero__card--snap" : ""}`}
       style={{
         zIndex: 100 - Math.abs(d),
         /* past the last that shows, there is nothing to draw */
         visibility: shows ? "visible" : "hidden",
         willChange: shows ? "transform, opacity" : "auto",
         pointerEvents: isFront ? "auto" : "none",
+        transform: `translateY(${slot.y}px) scale(${slot.s})`,
+        opacity: slot.o,
       }}
-      initial={false}
-      animate={{ y: slot.y, scale: slot.s, opacity: slot.o }}
-      transition={
-        wrapped || !shows
-          ? { duration: 0 }
-          : { y: SPRING, scale: SPRING, opacity: { duration: 0.5, ease: EASE } }
-      }
     >
-      <PageLink
-        className="workHero__cardLink"
-        href={href}
-        {...intent}
-        tabIndex={isFront ? 0 : -1}
-        aria-hidden={!isFront}
-        aria-label={`View the ${p.title} project`}
-        /* remember where this came from so the project's back control returns
-           here rather than to the works grid */
-        onClick={fromAbout}
-      >
-        <ProjectMedia
-          className="workHero__cardImg"
-          src={p.bgVideoUrl ?? p.deck}
-          alt={p.title}
-          poster={p.deck}
-          /* not eager: this deck sits far below the fold on /about, and eager
-             meant its first loop (505 KB) and two covers at fetchpriority=high
-             were fetched with the page, competing with the hero. Lazy media
-             still arrives well before the deck scrolls into view. */
-          eager={false}
-        />
-      </PageLink>
-    </motion.article>
+      <Face p={p} isFront={isFront} />
+    </article>
   );
 });
 const fromAbout = () => saveOrigin("/about");

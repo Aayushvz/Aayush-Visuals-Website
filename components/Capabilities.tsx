@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import TornEdge from "./TornEdge";
 import FlowingLight from "./skills/FlowingLight";
 import SkillDeck from "./skills/SkillDeck";
+import { glassReady } from "./skills/glassReady";
 
 const CALM = "(prefers-reduced-motion: reduce)";
 const isCalm = () => window.matchMedia(CALM).matches;
@@ -28,6 +29,7 @@ export default function Capabilities() {
      and only then changed for someone who asked for less motion */
   const still = useSyncExternalStore(onCalm, isCalm, () => false);
   const [out, setOut] = useState(0);
+  useEffect(() => glassReady(), []);
 
   return (
     <section

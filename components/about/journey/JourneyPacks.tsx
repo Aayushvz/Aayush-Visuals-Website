@@ -219,7 +219,7 @@ export default function JourneyPacks() {
           const f = flight(off);
           /* with its cloud, and with room to spare, so that a pack is ready
              before it shows */
-          show(i, Math.abs(f.x * unit) - unit * reach * f.s < wide * 0.75);
+          show(i, Math.abs(f.x * unit) - unit * reach * f.s < wide * 0.6);
           if (!seen[i]) return;
           move(el, `translate3d(${(f.x * unit).toFixed(2)}px, ${(f.y * tall).toFixed(2)}px, 0) scale(${f.s.toFixed(4)}) rotate(${f.lean.toFixed(3)}deg)`);
           move(hung[i], `rotate(${s[i].a.toFixed(3)}deg) rotateY(${f.turn.toFixed(2)}deg)`);

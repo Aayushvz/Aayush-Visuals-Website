@@ -1893,11 +1893,20 @@ html.has-cursor .cursorRing {
 }
 /* (their pictures come once the page is up: AboutPageClient.tsx) */
 .glassEdge--back { z-index: 1; }
-.about-quiet .glassEdge--back { background-image: url("/skills/glass-back.webp"); }
+.about-quiet .glassEdge--back {
+  background-image: url("/skills/glass-back.webp");
+  background-image: image-set(url("/skills/glass-back.avif") type("image/avif"), url("/skills/glass-back.webp") type("image/webp"));
+}
 .glassEdge--rear { z-index: 5; }
-.about-quiet .glassEdge--rear { background-image: url("/skills/glass-rear.webp"); }
+.about-quiet .glassEdge--rear {
+  background-image: url("/skills/glass-rear.webp");
+  background-image: image-set(url("/skills/glass-rear.avif") type("image/avif"), url("/skills/glass-rear.webp") type("image/webp"));
+}
 .glassEdge--front { z-index: 10; }
-.about-quiet .glassEdge--front { background-image: url("/skills/glass-front.webp"); }
+.about-quiet .glassEdge--front {
+  background-image: url("/skills/glass-front.webp");
+  background-image: image-set(url("/skills/glass-front.avif") type("image/avif"), url("/skills/glass-front.webp") type("image/webp"));
+}
 
 /* what is pressed: the glass, and the cards standing out of the top */
 .holder__press {
@@ -1938,14 +1947,14 @@ html.has-cursor .cursorRing {
   will-change: transform;
 }
 .is-set .skillCard { opacity: 1; }
-.skillCard::before {
-  content: "";
+.skillCard__shade {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   box-shadow: 0 40px 50px -4px rgba(8, 2, 30, 0.6);
-  opacity: var(--up, 0);
+  opacity: 0;
 }
+.skillCard picture { display: contents; }
 .skillCard img {
   position: relative;
   display: block;
@@ -4161,8 +4170,13 @@ html.contact-page-active body {
   border: 1px solid var(--heroCard-border, rgba(0, 0, 0, 0.08));
   box-shadow: var(--heroCard-shadow);
   pointer-events: none; /* purely visual; never blocks scroll/touch */
-  will-change: transform, opacity;
+  /* a spring (stiffness 240, damping 28, mass 0.9) written out as a curve, so
+     that the browser moves the cards by itself; the first is for one that
+     does not know the second */
+  transition: transform 0.52s cubic-bezier(0.25, 0.6, 0.3, 1), opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-timing-function: linear(0, 0.043, 0.142, 0.262, 0.385, 0.499, 0.6, 0.686, 0.756, 0.813, 0.859, 0.894, 0.922, 0.942, 0.958, 0.97, 0.979, 0.985, 0.989, 0.993, 0.995, 0.997, 0.998, 0.999, 0.999, 1, 1), cubic-bezier(0.22, 1, 0.36, 1);
 }
+.workHero__card--snap { transition: none; }
 
 .workHero__cardImg {
   width: 100%;
@@ -5273,6 +5287,11 @@ html.dpl-page .preloader {
     opacity: 0;
   }
 }
+
+/* Setting a word in eight more scripts is half of the work of the first
+   paint. They come right after it (lib/ascii/inline.ts), and never on a visit
+   that goes straight to the logo */
+html:not(.ldr-words) .ldr__name:not(:first-child) { display: none; }
 
 html.ldr-again .ldr__name {
   opacity: 0;

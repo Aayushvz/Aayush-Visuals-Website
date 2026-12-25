@@ -29,6 +29,8 @@ function boot(draw: (scope: unknown) => void, looks: readonly string[], fallback
   } catch {}
   /* a repeat visit has the logo but no words: keep the first from showing */
   if (again) document.documentElement.classList.add("ldr-again");
+  /* the other words are set once the first one has been painted */
+  else requestAnimationFrame(() => setTimeout(() => document.documentElement.classList.add("ldr-words"), 30));
   const [first, live] = Array.from(document.querySelectorAll<HTMLCanvasElement>(".ldr__ascii"));
   if (!live || asked === "off" || query.get("ldr") === "dark") return;
 

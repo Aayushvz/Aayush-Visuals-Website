@@ -24,7 +24,11 @@ export default function LoadAhead({ after }: { after?: number }) {
         const url = img.currentSrc || img.src;
         if (!url) return next();
         /* a copy, not the element: one that is display:none never loads */
-        const copy = new Image();
+        const around = img.parentElement;
+        const copy =
+          around instanceof HTMLPictureElement
+            ? (around.cloneNode(true) as HTMLPictureElement).querySelector("img")! // it may pick another kind
+            : new Image();
         copy.fetchPriority = "low";
         copy.onload = copy.onerror = () => {
           img.loading = "eager";
@@ -34,6 +38,7 @@ export default function LoadAhead({ after }: { after?: number }) {
           copy.sizes = img.sizes;
           copy.srcset = img.srcset;
         }
+        copy.loading = "eager";
         copy.src = img.src;
       };
       next();

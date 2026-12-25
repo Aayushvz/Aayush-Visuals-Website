@@ -192,6 +192,8 @@ export default function Preloader() {
 
     /* the words: each fades and lifts in, holds, and fades and lifts out */
     let t = 0;
+    /* there by now, unless the page got here before its first paint */
+    if (!again) document.documentElement.classList.add("ldr-words");
     if (!again) words.forEach((w, i) => {
       const hold = holdOf(i);
       const f = Math.min(0.3, FADE / hold);
