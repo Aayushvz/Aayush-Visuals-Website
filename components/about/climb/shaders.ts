@@ -188,6 +188,17 @@ uniform vec3 gold; uniform float slide,lift,front,fade; uniform vec2 sun; in vec
 ` + BANKS + `
 void main(){
   vec2 p=vec2(at.x*screen.x/screen.y,1.-at.y);
+  if(front>1.5){
+    /* right through them: bank after bank going past the lens. A bank that
+       another one hides is not worth its samples. */
+    vec4 c=vec4(0.);
+    for(int i=0;i<4;i++){
+      float f=float(i), foot=lift-f*.46;
+      if(foot<-1.||p.y<foot-.40&&i<3) continue;
+      c=bank(c,p,mod(f+2.,3.),.92,foot,slide*(.34+f*.05)+t*.011+f*1.37,.62+f*.12,sun);
+    }
+    o=c*fade; return;
+  }
   vec4 c=front>.5?before(vec4(0.),p,slide,lift,sun):behind(vec4(0.),p,slide,lift,sun);
   o=c*fade;
 }`;

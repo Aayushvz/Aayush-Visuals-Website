@@ -33,7 +33,11 @@ vec4 bank(vec4 c, vec2 p, float n, float tall, float foot, float slide, float ne
   if(q.y<0.) return c;
   vec2 stir=vec2(mist(p*.42+vec2(t*.011,-t*.017)+n*.3),mist(p*.42+vec2(-t*.013,t*.015)+.5+n*.3))-.5;
   q+=stir*vec2(.0085,.034)*smoothstep(1.,.45,q.y);
-  float shape=smoothstep(.18,.80,row(n+3.,q)), tone=row(n,q);
+  /* small billows of its own, which go where it goes */
+  vec2 own=vec2(p.x+slide,p.y-foot)/tall;
+  float puff=mist(own*vec2(.62,1.9)+n*.31)-.5, wisp=mist(own.yx*vec2(.9,2.3)+n*.17+.4)-.5;
+  q+=vec2(puff*.020+wisp*.012,wisp*.050+puff*.030)*smoothstep(.98,.6,q.y);
+  float shape=smoothstep(.18,.80,row(n+3.,q)), tone=clamp(row(n,q)+(puff+wisp)*.16,0.,1.);
   /* the sun comes through where it is behind the edge */
   float rim=(1.-smoothstep(.55,1.,row(n+3.,q+vec2(.004,-.020))))*exp(-dot(p-sun,p-sun)/.10);
   vec3 k=cloud(min(1.,tone+rim*.7),near);

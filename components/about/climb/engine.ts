@@ -421,9 +421,11 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     gl.bindTexture(gl.TEXTURE_2D, cloud.tex);
     put(sea, 0.5, from, 1, 1 - from);
   };
-  /* the clouds on top of the mist when it closes, and when it opens again */
-  const crest = (l: Light, shut: number) =>
-    bank(l, 1, shut * 0.85 - 0.42, 3.1, [0.3, 0.1], ease((shut - 0.02) / 0.25) * (1 - ease((shut - 0.78) / 0.3)));
+  /* the clouds that rise past the lens where it closes, and sink away under it
+     where it opens again: nobody is to look at a plain colour for long */
+  const crest = (l: Light, shut: number) => {
+    if (shut > 0.28) bank(l, 2, (shut - 0.3) * 2.35 - 0.95, 3.1, [0.3, 0.1]);
+  };
   const begin = () => {
     gl.viewport(0, 0, cv.width, cv.height);
     gl.disable(gl.BLEND);
@@ -554,12 +556,18 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
       mist.f("near", 1.5);
       mist.f("seed", 0.8);
       mist.f("full", 1);
-      mist.f("thick", Math.min(1, s.cloud * 3));
-      mist.f("flat_", ease((s.cloud - 0.88) / 0.12));
+      mist.f("thick", Math.min(0.8, s.cloud * 2.4));
+      mist.f("flat_", 0);
       /* the same sheet, hung upside down */
       const h = s.cloud * 1.2 + s.cloud ** 4 * 1.2;
       mist.f("rect", 0.5, h - 0.02, 1, -h);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      /* and the sea of cloud coming up to meet it, until there is nothing else:
+         the journey begins inside of it, and climbs out on top */
+      const all = ease((s.cloud - 0.6) / 0.2);
+      if (all > 0) fog(l, -0.4, all, 1.5, all);
+      const up = (s.cloud - 0.24) / 0.76;
+      if (up > 0) bank(l, 2, -0.95 + up * 2.3, CAMPS.length, [0.3, 0.1]);
     }
   };
 
@@ -643,8 +651,10 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     blend();
 
     if (s.name < 1 && !bare) {
-      const em = Math.min((0.76 * a) / word.wide, 0.56) * (a < 1.25 ? 1.12 : 1);
-      const line = (a < 1.25 ? 0.325 : 0.505) - s.name * 0.62;
+      /* on a telephone on its side the menu takes a fifth of the screen */
+      const low = a > 1.25 && cv.clientHeight < 521;
+      const em = Math.min((0.76 * a) / word.wide, low ? 0.41 : 0.56) * (a < 1.25 ? 1.12 : 1);
+      const line = (a < 1.25 ? 0.325 : low ? 0.555 : 0.505) - s.name * 0.62;
       const k = 1 + s.name * 0.16;
       dress(name, l);
       name.i("pic", 0);

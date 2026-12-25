@@ -96,7 +96,7 @@ export const KEYS = keysFor(MARKS);
 const ease = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 export const LEAD = 0.8;
 export const TAIL = 0.7;
-export const liftIn = (since: number) => 1.3 * (1 - ease((since + 0.2) / (LEAD + 0.08)));
+export const liftIn = (since: number) => 1.12 * (1 - ease((since + 0.2) / (LEAD + 0.08)));
 export const liftOut = (left: number) => -0.56 * ease((TAIL - left) / 1.75);
 
 const PARTS = ["x", "y", "z", "veil", "name", "sea", "sun", "sunx", "rise", "side", "cloud", "top", "night"] as const;

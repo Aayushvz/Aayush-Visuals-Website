@@ -68,6 +68,13 @@
     font-size: 28.19vw;
   }
 }
+/* a telephone on its side: clear of the menu */
+@media (min-aspect-ratio: 5/4) and (max-height: 520px) {
+  .climb__name {
+    --line: 55.5vh;
+    font-size: min(25.17vw, 41vh);
+  }
+}
 .climb__land {
   position: absolute;
   left: 50%;
