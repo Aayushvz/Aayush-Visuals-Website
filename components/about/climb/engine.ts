@@ -59,7 +59,19 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
   const gl = cv.getContext("webgl2", { alpha: bare, preserveDrawingBuffer: bare, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" });
   if (!gl) return null;
 
-  const program = (frag: string, vert = PLACE): Program | null => {
+  /* One thing a frame: a picture sent over or a program taken into use. The
+     driver puts programs together on the side, and nobody waits for it: a job
+     that is not ready lets the next one go first. */
+  const jobs: { rank: number; when: () => boolean; go: () => void }[] = [];
+  let rank = 0;
+  const soon = (order: number, go: () => void, when = () => true) => {
+    jobs.push({ rank: order, when, go });
+    jobs.sort((a, b) => a.rank - b.rank);
+    wake();
+  };
+  const aside = gl.getExtension("KHR_parallel_shader_compile");
+
+  const program = (frag: string, keep: (p: Program | null) => void, vert = PLACE) => {
     const p = gl.createProgram()!;
     for (const [type, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const) {
       const s = gl.createShader(type)!;
@@ -69,6 +81,9 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
       gl.deleteShader(s);
     }
     gl.linkProgram(p);
+    soon(rank++, () => keep(taken(p)), () => !aside || gl.getProgramParameter(p, aside.COMPLETION_STATUS_KHR));
+  };
+  const taken = (p: WebGLProgram): Program | null => {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
       if (process.env.NODE_ENV !== "production") console.error(gl.getProgramInfoLog(p) + (gl.getAttachedShaders(p) ?? []).map((s) => gl.getShaderInfoLog(s)).join(" "));
       return null;
@@ -85,12 +100,26 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
       i: (n, v) => gl.uniform1i(where(n), v),
     };
   };
-  const sky = program(SKY);
-  const name = program(NAME);
-  const land = program(LAND);
-  const mist = program(MIST);
-  const join = program(JOIN);
-  if (!sky || !name || !land || !mist || !join) return null;
+  /* what the opening needs; without any one of them there is no climb */
+  let missing = 5;
+  const first = (frag: string) => {
+    const it = {} as Program;
+    program(frag, (p) => {
+      if (!p) { gone = true; wake(); return onLost(); }
+      Object.assign(it, p);
+      missing--;
+    });
+    return it;
+  };
+  let gone = false;
+  let raf = 0;
+  let last = 0;
+  let seen = false;
+  const join = first(JOIN);
+  const sky = first(SKY);
+  const name = first(NAME);
+  const land = first(LAND);
+  const mist = first(MIST);
   /* what only the later sections need is put together when they are near */
   const later = { tent: null, flag: null, feet: null, sea: null, scarf: null, floor: null } as Record<"tent" | "flag" | "feet" | "sea" | "scarf" | "floor", Program | null>;
 
@@ -144,7 +173,6 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
 
   /* ---- the parts of the land ---- */
   const pics = new Map<string, { tex: WebGLTexture; since: number; wide: number; tall: number }>();
-  let gone = false;
   const frame = gl.createFramebuffer();
   const bring = async (urls: string[]) => {
     for (const url of urls) {
@@ -158,14 +186,6 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
       }
     }
     return null;
-  };
-  const jobs: { rank: number; go: () => void }[] = [];
-  let rank = 0;
-  /* one in a frame: sending a picture over takes a moment */
-  const soon = (order: number, go: () => void) => {
-    jobs.push({ rank: order, go });
-    jobs.sort((a, b) => a.rank - b.rank);
-    wake();
   };
   const unpack = (id: string, pic: ImageBitmap) => {
     const w = pic.width;
@@ -195,7 +215,7 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     return bring(["avif", "webp"].map((kind) => `${ART}${src}${small ? "-s" : ""}.${kind}`)).then((pic) => {
       if (gone) return pic?.close();
       /* one that never came is left out; the mist lies where it would be */
-      if (pic) soon(order, () => unpack(src, pic));
+      if (pic) soon(order, () => unpack(src, pic), () => !!join.use);
     });
   };
   /* a picture that is one grey picture, kept as it is */
@@ -243,9 +263,9 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     if (asked.has(what) || gone) return;
     asked.add(what);
     if (what === "trail") {
-      soon(rank++, () => { later.tent = program(TENT); });
-      soon(rank++, () => { later.flag = program(FLAG); });
-      soon(rank++, () => { later.feet = program(FEET, FEET_AT); tread(); });
+      program(TENT, (p) => { later.tent = p; });
+      program(FLAG, (p) => { later.flag = p; });
+      program(FEET, (p) => { later.feet = p; tread(); }, FEET_AT);
       TRAIL.forEach((src) => void fetchPart(src));
       const order = rank++;
       void bring([`${ART}logos.webp`]).then((pic) => {
@@ -272,8 +292,9 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
         });
       });
     } else {
-      soon(rank++, () => { later.sea = program(SEA); });
-      soon(rank++, () => { later.scarf = program(SCARF); later.floor = program(FLOOR); });
+      program(SEA, (p) => { later.sea = p; });
+      program(SCARF, (p) => { later.scarf = p; });
+      program(FLOOR, (p) => { later.floor = p; });
       SUMMIT.forEach((src) => void fetchPart(src));
       const order = rank++;
       void bring([CLOUD]).then((pic) => {
@@ -670,9 +691,6 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
   };
 
   /* ---- the loop ---- */
-  let raf = 0;
-  let last = 0;
-  let seen = false;
   let skip = false;
   let step_ = 0;
   let late = 0;
@@ -687,11 +705,12 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     const moving = Math.abs(goal - at) > 0.00004 || Math.abs(speed) > 0.0004 || Math.abs(swayTo - sway) > 0.002;
     time += dt;
     step_ = dt;
-    if (jobs.length) {
-      jobs.shift()!.go();
+    const next = jobs.findIndex((j) => j.when());
+    if (next >= 0) {
+      jobs.splice(next, 1)[0].go();
       dirty = true;
       if (!ready) {
-        if (!OPENING.every((src) => pics.has(src))) return;
+        if (missing || !OPENING.every((src) => pics.has(src))) return;
         for (const p of pics.values()) p.since = -9;
         time = 0;
         draw();

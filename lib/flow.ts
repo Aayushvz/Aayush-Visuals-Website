@@ -34,27 +34,62 @@ export type Uniforms = Record<string, number | readonly number[]>;
    shader can read as `pic`; nothing is shown until it has arrived. */
 /* `size` fixes the size of the canvas instead, for one that is only drawn to
    be copied from; `drawn` is called after every frame, while the picture can
-   still be copied. `alpha` leaves what is not painted clear. */
+   still be copied. `alpha` leaves what is not painted clear.
+
+   Nothing is made before the page is within three screens of it, and then it
+   is made on the side: the driver puts the program together and the picture is
+   unpacked while the page goes on scrolling. */
 type Options = { uniforms?: () => Uniforms; res?: number; image?: string; size?: [number, number]; alpha?: boolean; watch?: Element; drawn?: () => void };
 
 export function flow(cv: HTMLCanvasElement, frag: string, { uniforms, res = 720, image, size: fixed, alpha = false, watch, drawn }: Options = {}) {
-  const gl = cv.getContext("webgl", { alpha, antialias: false, depth: false, powerPreference: "low-power" });
-  const prog = gl?.createProgram();
-  if (!gl || !prog) return () => {};
-  for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, HEAD + frag]] as const) {
-    const s = gl.createShader(type)!;
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    gl.attachShader(prog, s);
-  }
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return () => {};
-  gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const p = gl.getAttribLocation(prog, "p");
-  gl.enableVertexAttribArray(p);
-  gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+  let gl: WebGLRenderingContext;
+  let prog: WebGLProgram;
+  let gone = false;
+  let poll = 0;
+  let made = false;
+
+  const make = () => {
+    const got = cv.getContext("webgl", { alpha, antialias: false, depth: false, powerPreference: "low-power" });
+    const p = got?.createProgram();
+    if (!got || !p) return;
+    gl = got;
+    prog = p;
+    for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, HEAD + frag]] as const) {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      gl.attachShader(prog, s);
+    }
+    gl.linkProgram(prog);
+    const aside = gl.getExtension("KHR_parallel_shader_compile");
+    const take = () => {
+      if (gone) return;
+      if (aside && !gl.getProgramParameter(prog, aside.COMPLETION_STATUS_KHR)) { poll = window.setTimeout(take, 50); return; }
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const corner = gl.getAttribLocation(prog, "p");
+      gl.enableVertexAttribArray(corner);
+      gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+      made = true;
+      size();
+      wake();
+    };
+    take();
+    if (image) void bring(image).then((pic) => {
+      if (!pic || gone) return;
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, pic);
+      if ("close" in pic) pic.close();
+      for (const [k, v] of [
+        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+        [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      ]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      ready = true;
+      paint();
+    });
+  };
 
   const at = new Map<string, WebGLUniformLocation | null>();
   const where = (name: string) => {
@@ -69,23 +104,9 @@ export function flow(cv: HTMLCanvasElement, frag: string, { uniforms, res = 720,
   let t = 8;
 
   let ready = !image;
-  if (image) {
-    const pic = new Image();
-    pic.onload = () => {
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, pic);
-      for (const [k, v] of [
-        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-        [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
-      ]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-      ready = true;
-      paint();
-    };
-    pic.src = image;
-  }
 
   const paint = () => {
-    if (!ready) return;
+    if (!made || !ready) return;
     gl.uniform2f(where("size"), cv.width, cv.height);
     gl.uniform1f(where("t"), t);
     for (const [name, v] of Object.entries(uniforms?.() ?? {})) {
@@ -103,11 +124,12 @@ export function flow(cv: HTMLCanvasElement, frag: string, { uniforms, res = 720,
     paint();
   };
   const wake = () => {
-    const run = seen && !still.matches && !document.hidden;
+    const run = made && seen && !still.matches && !document.hidden;
     if (run && !raf) { last = 0; raf = requestAnimationFrame(frame); }
     if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
   };
   const size = () => {
+    if (!made) return;
     if (fixed) [cv.width, cv.height] = fixed;
     const k = Math.min(res > 720 ? 1 : 0.5, res / Math.max(1, cv.clientWidth, cv.clientHeight));
     if (!fixed) {
@@ -119,7 +141,8 @@ export function flow(cv: HTMLCanvasElement, frag: string, { uniforms, res = 720,
   };
   const lost = (e: Event) => { e.preventDefault(); seen = false; wake(); cv.style.opacity = "0"; };
 
-  size();
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); make(); } }, { rootMargin: "300% 0px" });
+  near.observe(watch ?? cv);
   const ro = new ResizeObserver(size);
   if (!fixed) ro.observe(cv);
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); });
@@ -128,6 +151,9 @@ export function flow(cv: HTMLCanvasElement, frag: string, { uniforms, res = 720,
   document.addEventListener("visibilitychange", wake);
   cv.addEventListener("webglcontextlost", lost);
   return () => {
+    gone = true;
+    clearTimeout(poll);
+    near.disconnect();
     cancelAnimationFrame(raf);
     ro.disconnect();
     io.disconnect();
@@ -135,4 +161,17 @@ export function flow(cv: HTMLCanvasElement, frag: string, { uniforms, res = 720,
     document.removeEventListener("visibilitychange", wake);
     cv.removeEventListener("webglcontextlost", lost);
   };
+}
+
+/* unpacked away from the page where the browser can do that */
+async function bring(url: string): Promise<ImageBitmap | HTMLImageElement | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    return await createImageBitmap(await res.blob(), { colorSpaceConversion: "none" });
+  } catch {
+    const pic = new Image();
+    pic.src = url;
+    return pic.decode().then(() => pic, () => null);
+  }
 }
