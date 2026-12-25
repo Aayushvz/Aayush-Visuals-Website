@@ -4,11 +4,21 @@
   dots and the cut-out figures come from scripts/journey-art.
 */
 
-.abAct.abAct--journey {
-  padding: 0;
-  overflow: visible;
-  background: none;
+.abAct--journey {
+  position: relative;
+  color: var(--ab-ink);
+  /* the clouds round a pack may reach past the side, not the page */
+  overflow-x: clip;
+  overflow-y: visible;
 }
+.abActTitle {
+  font-size: clamp(52px, 9vw, 128px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.88;
+  color: var(--ab-ink);
+}
+.abActTitle__dot { color: var(--purple); }
 
 /* the wall: the colour of the pack being read, with a sky of the same drawn on it.
    It stays put behind everything for as long as the packs last. */

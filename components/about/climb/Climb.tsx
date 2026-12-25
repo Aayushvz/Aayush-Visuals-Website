@@ -39,7 +39,20 @@ export default function Climb({ children }: { children: ReactNode }) {
   useEffect(() => {
     const box = root.current;
     const cv = canvas.current;
-    if (!box || !cv || calm()) return;
+    if (!box || !cv) return;
+    /* the navbar is clear over the sunrise and the evening, and as on any pale
+       page over the mist and the day between them */
+    const over = (clear: boolean) => {
+      const tone = clear ? "glass" : "mist";
+      if (view.current && view.current.dataset.surface !== tone) view.current.dataset.surface = tone;
+    };
+    /* standing still, the picture is one screen high and ends in mist */
+    const plain = () => over(window.scrollY < viewH() * 0.6);
+    if (calm()) {
+      plain();
+      window.addEventListener("scroll", plain, { passive: true });
+      return () => window.removeEventListener("scroll", plain);
+    }
 
     let engine: Engine | null = null;
     let gone = false;
@@ -55,10 +68,11 @@ export default function Climb({ children }: { children: ReactNode }) {
       top = box.getBoundingClientRect().top + window.scrollY;
       stops = stopsIn(box, top, h);
       const of = (act: string) => stops.filter((s) => s.act === act).map((s) => s.span);
-      /* the title of the trail stands as long as there are camps */
+      /* the title of the trail stands as long as there are camps, or on an
+         upright screen, where they share one place, until the first of them */
       const title = stops.find((s) => s.act === "title");
       const camps = of("camps");
-      if (title && camps.length) title.span[1] = camps[camps.length - 1][1];
+      if (title && camps.length) title.span[1] = window.innerWidth < window.innerHeight ? camps[0][0] - 0.3 : camps[camps.length - 1][1];
       const packs = box.querySelector(".packs")?.getBoundingClientRect();
       const y = packs ? (packs.top + window.scrollY - top) / h : MARKS.cover[0];
       marks = {
@@ -76,7 +90,9 @@ export default function Climb({ children }: { children: ReactNode }) {
     const covered = (at: number) => at > marks.cover[0] + 0.34 && at < marks.cover[1] - 0.66;
     const look = () => engine?.see(here && !covered(place()));
     const words = (at: number) => { if (box.classList.contains("climb--live")) say(stops, at); };
+    let still = false;
     const scroll = () => {
+      if (still) return plain();
       const at = place();
       if (at < -1 || at > marks.cover[1] + EVENING + 1.5) return;
       const jump = Math.abs(at - was) > 1.5;
@@ -86,10 +102,7 @@ export default function Climb({ children }: { children: ReactNode }) {
       if (jump || covered(at)) words(at);
       if (at > marks.ledge[0][0]) engine?.load("trail");
       if (at > marks.camps[2][0]) engine?.load("summit");
-      /* the navbar is clear over the sunrise and the evening, and as on any
-         pale page over what is between them */
-      const tone = at < 0.95 || at > marks.cover[1] - 0.1 ? "glass" : "mist";
-      if (view.current && view.current.dataset.surface !== tone) view.current.dataset.surface = tone;
+      over(at < 0.95 || at > marks.cover[1] - 0.1);
     };
     const lean = (e: PointerEvent) => { if (e.pointerType === "mouse") engine?.lean((e.clientX / window.innerWidth) * 2 - 1); };
     const io = new IntersectionObserver(([e]) => { here = e.isIntersecting; look(); });
@@ -103,7 +116,7 @@ export default function Climb({ children }: { children: ReactNode }) {
     };
 
     let quiet = () => {};
-    const stay = () => { document.documentElement.classList.remove(ON); };
+    const stay = () => { still = true; document.documentElement.classList.remove(ON); plain(); };
     void Promise.all([import("./engine"), document.fonts.ready]).then(([{ climb }]) => {
       if (gone) return;
       engine = climb(cv, {

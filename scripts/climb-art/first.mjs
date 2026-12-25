@@ -15,7 +15,7 @@ import ts from "typescript";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const chrome = process.argv[2] ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const page = (small) => `<!doctype html><style>*{margin:0}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style><canvas></canvas><img src="/wait"><script type="module">
+const page = (small) => `<!doctype html><style>*{margin:0}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style><canvas></canvas><img src="/wait" style="visibility:hidden"><script type="module">
 globalThis.process={env:{}};
 const {climb}=await import("/components/about/climb/engine");
 const c=climb(document.querySelector("canvas"),{small:${small},bare:true,font:"sans-serif",onReady(){setTimeout(()=>fetch("/done"),200)},onLost(){}});

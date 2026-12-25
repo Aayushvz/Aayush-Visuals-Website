@@ -6,7 +6,6 @@ import MobileNav from "@/components/MobileNav";
 import Cursor from "@/components/Cursor";
 import Reveals from "@/components/Reveals";
 import LoadAhead from "@/components/LoadAhead";
-import "./about-story.css";
 import Climb from "./climb/Climb";
 import Opening from "./climb/Opening";
 import Ledge from "./climb/Ledge";
@@ -43,7 +42,7 @@ export default function AboutPageClient({ projects }: { projects: ProjectCardDat
           <Opening />
           <Ledge />
           <Trail />
-          <section className="abAct abAct--journey"><JourneyPacks /></section>
+          <section className="abAct--journey"><JourneyPacks /></section>
           <Summit />
         </Climb>
 

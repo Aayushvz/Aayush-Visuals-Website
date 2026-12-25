@@ -174,7 +174,7 @@
 .trail__head { padding: 100px var(--inset) 0; }
 .trail__title {
   margin: 0;
-  font-size: clamp(52px, 9.6vh, 104px);
+  font-size: clamp(44px, min(9.6vh, 14vw), 104px);
   font-weight: 600;
   line-height: 0.95;
   letter-spacing: -0.05em;
@@ -236,17 +236,27 @@
    an ordinary page: a picture, and then the words on their own colours */
 html:not(.climb-on) .climb__view { position: absolute; inset: 0 0 auto; }
 html:not(.climb-on) .climb { position: relative; }
+/* the picture ends in the mist the words stand on */
+html:not(.climb-on) .climb__first::after {
+  content: "";
+  position: absolute;
+  inset: 62% 0 0;
+  background: linear-gradient(transparent, var(--ab-bg));
+}
 html:not(.climb-on) .ledge { padding-bottom: 40px; }
 html:not(.climb-on) .trail { padding-bottom: 120px; background: linear-gradient(var(--ab-bg), #cfe3f5 12%, #dcecf8 78%, #f8c6ba); }
 html:not(.climb-on) .trail__stop { padding-top: 76px; }
 html:not(.climb-on) .summit {
   display: grid;
-  align-items: center;
+  align-items: start;
+  padding-top: max(15vh, 112px);
+  box-sizing: border-box;
   min-height: 100vh;
-  background: linear-gradient(transparent 62%, #1a1a1a), url("/about/climb/summit-still.webp") 62% 30% / cover #5a4bb4;
+  background: linear-gradient(transparent 62%, #1a1a1a), url("/about/climb/summit-still.webp") 68% 40% / cover #5a4bb4;
 }
 @media (min-width: 900px) {
-  html:not(.climb-on) .trail__camps { display: grid; grid-template-columns: 1fr 1fr; }
+  html:not(.climb-on) .trail__camps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html:not(.climb-on) .trail__in { width: auto; }
 }
 
 /* ================= on the way up ================= */
@@ -267,6 +277,24 @@ html:not(.climb-on) .summit {
 .climb-on .summit { height: 280vh; margin-top: -100vh; pointer-events: none; }
 .climb-on .summit__stop { padding-top: 75vh; }
 
+/* an upright screen: one camp at a time, its words below it in the mist */
+@media (max-aspect-ratio: 999/1000) {
+  .climb-on .trail { padding: 60vh 0 84vh; }
+  .climb-on .trail__head { position: sticky; top: 62vh; height: 0; }
+  .climb-on .trail__stop { height: 94vh; padding-top: 18vh; padding-bottom: 0; box-sizing: border-box; }
+  .climb-on .trail__stop:first-child { height: 146vh; padding-top: 70vh; }
+  .climb-on .trail__in { position: sticky; top: 55vh; }
+  .trail__in .trail__role { margin-top: 0.45em; }
+  .trail__in .trail__did { margin-top: 0.6em; line-height: 1.42; }
+  .trail__link { margin-top: 0.6em; }
+}
+
+@media (min-width: 700px) and (max-aspect-ratio: 999/1000) {
+  .trail__name { font-size: 48px; }
+  .trail__in .trail__role { font-size: 23px; }
+  .trail__in .trail__did { font-size: 20px; }
+}
+
 /* a wide screen: the words are on the left, in the sky */
 @media (min-aspect-ratio: 1/1) {
   .trail__in { width: min(41vw, 620px); }
@@ -274,6 +302,10 @@ html:not(.climb-on) .summit {
   .climb-on .trail__in { width: 41%; }
 }
 
+@media (max-width: 899px) {
+  .ledge__photo { margin-bottom: 34px; }
+  .ledge__dots { max-width: 440px; margin: 30px auto 0; }
+}
 @media (min-width: 900px) {
   .ledge__in--who,
   .ledge__in--began {
@@ -290,7 +322,7 @@ html:not(.climb-on) .summit {
 /* and where there is room for them, they stand still while they are read */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 1/1) {
   .climb-on .ledge__stop {
-    height: 136vh;
+    height: 148vh;
     padding: 12vh 0 0;
   }
   .climb-on .ledge__stop:first-child { padding-top: 12vh; }
@@ -306,7 +338,7 @@ html:not(.climb-on) .summit {
   .climb-on .ledge__dots { width: 100%; max-width: 78vh; justify-self: end; }
   .climb-on .ledge__photo { max-width: 100vh; }
 
-  .climb-on .trail { padding: 70vh 0 108vh; }
+  .climb-on .trail { padding: 70vh 0 92vh; }
   .climb-on .trail__head {
     position: sticky;
     z-index: 1;
@@ -314,13 +346,16 @@ html:not(.climb-on) .summit {
     height: 0;
     width: auto;
   }
+  .climb-on .trail__title { font-size: clamp(44px, min(9.6vh, 5.8vw), 104px); }
   .climb-on .trail__stop {
-    height: 78vh;
+    height: 100vh;
     padding: 18vh var(--inset) 0;
   }
   .climb-on .trail__stop:first-child { padding-top: 18vh; }
   .climb-on .trail__in {
     position: sticky;
+    /* as far as the rock, which keeps to the right by the height of the screen */
+    width: clamp(260px, 45vw - 20vh - var(--inset), 560px);
     top: calc(94px + clamp(52px, 9.6vh, 104px) + 7vh);
   }
   .climb-on .summit__in {

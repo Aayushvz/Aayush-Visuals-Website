@@ -75,7 +75,7 @@ export function keysFor(m: Marks): Key[] {
     go(to, "midday", { rise: up + 0.03, cloud: last ? 0.24 : 0 });
   });
   /* up into the cloud */
-  go(m.cover[0] - 0.06, "cloud", { rise: RIDGE.tall + 0.3, cloud: 1 });
+  go(m.cover[0] + 0.08, "cloud", { rise: RIDGE.tall + 0.3, cloud: 1 });
   /* behind the journey's sky: it stays put, then the evening is laid out */
   go(m.cover[1] - 1.1, "cloud", { sun: 0.5, sunx: 0.3 });
   go(m.cover[1] - 0.7, "today", { cloud: 0, sun: 0.316, sunx: 0.38 });
@@ -94,7 +94,7 @@ export const KEYS = keysFor(MARKS);
 const ease = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 export const LEAD = 0.8;
 export const TAIL = 0.7;
-export const liftIn = (since: number) => 1.3 * (1 - ease((since + 0.02) / LEAD));
+export const liftIn = (since: number) => 1.3 * (1 - ease((since + 0.2) / (LEAD + 0.08)));
 export const liftOut = (left: number) => -0.56 * ease((TAIL - left) / 1.75);
 
 const PARTS = ["x", "y", "z", "veil", "name", "sun", "sunx", "rise", "side", "cloud", "top", "night"] as const;

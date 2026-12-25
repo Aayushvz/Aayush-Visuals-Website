@@ -35,8 +35,7 @@ export default function Capabilities() {
       id="capabilities"
       ref={sectionRef}
     >
-      {/* The tear always carries the colour of whatever sits above, which on
-          this page follows the theme, so it uses the token */}
+      {/* The tear carries the colour of the projects above it */}
       <TornEdge fill="var(--hero-bg)" />
 
       <div className="capabilities__pin" ref={stageRef}>

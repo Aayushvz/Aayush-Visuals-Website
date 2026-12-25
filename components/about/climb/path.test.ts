@@ -1,10 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEYS, follow, hours, path } from "./path.ts";
+import { EVENING, KEYS, LEAD, TAIL, follow, hours, keysFor, leaves, liftIn, liftOut, path, type Marks } from "./path.ts";
 import { HOURS, light } from "./hours.ts";
+import { CAMPS } from "./camps.ts";
+import { RIDGE } from "./ridge.ts";
 
 const at = path(KEYS);
-const parts = ["x", "y", "z", "veil", "name", "sun"] as const;
+const parts = ["x", "y", "z", "veil", "name", "sun", "sunx", "rise", "side", "cloud", "top", "night"] as const;
 
 test("the keys are in order", () => {
   KEYS.slice(1).forEach((k, i) => assert.ok(k.at > KEYS[i].at));
@@ -72,4 +74,56 @@ test("the light starts and ends as the hours say, and stays a colour on the way"
     assert.equal(hex(light("sunrise", "morning", 1)[p]), HOURS.morning[p]);
     for (let f = 0; f <= 1; f += 0.1) for (const v of light("sunrise", "morning", f)[p]) assert.ok(v >= 0 && v <= 1);
   }
+});
+
+/* as measured on the page: a laptop, a phone, and a phone on its side */
+const PAGES: Record<string, Marks> = {
+  laptop: { ledge: [[2.04, 2.7], [3.52, 4.18], [5, 5.66]], camps: Array.from({ length: 7 }, (_, i) => [6.9 + i, 7.42 + i] as [number, number]), cover: [15.06, 21.6], say: [22, 22.6] },
+  phone: { ledge: [[1.54, 2.4], [2.55, 3.5], [3.6, 5.1]], camps: Array.from({ length: 7 }, (_, i) => [6.17 + i * 0.94, 6.6 + i * 0.94] as [number, number]), cover: [13.9, 24.4], say: [24.9, 25.6] },
+  side: { ledge: [[1.6, 3.2], [3.4, 5.2], [5.4, 7.7]], camps: Array.from({ length: 7 }, (_, i) => [8.8 + i * 1.3, 9.3 + i * 1.3] as [number, number]), cover: [18.4, 32.1], say: [32.6, 33.3] },
+};
+
+for (const [name, m] of Object.entries(PAGES)) {
+  test(`${name}: the camera is at each camp while its words are up`, () => {
+    const keys = keysFor(m);
+    const go = path(keys);
+    keys.slice(1).forEach((k, i) => assert.ok(k.at > keys[i].at, `key ${i}`));
+    m.camps.forEach(([from, to], i) => {
+      for (const t of [from, (from + to) / 2, to]) {
+        const s = go(t);
+        assert.ok(Math.abs(s.rise - RIDGE.camps[i][1]) < 0.035, `camp ${i} at ${t}: ${s.rise}`);
+        assert.ok(s.veil < 0.01, `mist over camp ${i}`);
+      }
+    });
+  });
+
+  test(`${name}: one scene is only changed for another where neither is seen`, () => {
+    const go = path(keysFor(m));
+    assert.ok(go(leaves(m)).veil >= 1.15);
+    assert.ok(go(m.cover[0] + 0.2).cloud >= 0.99);
+    assert.ok(go(m.cover[1] - 1.05).cloud >= 0.9);
+    assert.equal(go(m.cover[1] - 0.66).cloud < 0.05, true);
+  });
+
+  test(`${name}: it ends in the night the projects begin in`, () => {
+    assert.ok(go99(m).night === 1);
+    assert.ok(m.say[1] < m.cover[1] + EVENING);
+  });
+}
+const go99 = (m: Marks) => path(keysFor(m))(m.cover[1] + EVENING);
+
+test("the sea of cloud comes down to the journey and sinks away after it", () => {
+  assert.ok(liftIn(-0.3) >= 1.25);
+  assert.equal(liftIn(LEAD), 0);
+  assert.ok(liftOut(TAIL) === 0 || Object.is(liftOut(TAIL), -0));
+  let was = 2;
+  for (let t = -0.3; t <= LEAD; t += 0.05) { assert.ok(liftIn(t) <= was); was = liftIn(t); }
+  was = 0;
+  for (let t = TAIL; t > -1.5; t -= 0.05) { assert.ok(liftOut(t) <= was + 1e-9); was = liftOut(t); }
+});
+
+test("there is a place on the mountain for every camp, each above the last", () => {
+  assert.equal(RIDGE.camps.length, CAMPS.length);
+  RIDGE.camps.slice(1).forEach((c, i) => assert.ok(c[1] > RIDGE.camps[i][1] + 0.3));
+  for (const c of CAMPS) assert.ok(c.name && c.role && c.when && c.did);
 });

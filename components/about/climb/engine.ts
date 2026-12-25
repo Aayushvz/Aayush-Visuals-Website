@@ -397,8 +397,8 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     const a = screen.wide / screen.tall;
     const tall = a < 1;
     /* a height on the ridge is at rest here on the screen */
-    const rest = tall ? 0.43 : 0.67;
-    const k = tall ? Math.min(1, 0.62 + a * 0.5) : 1;
+    const rest = tall ? 0.40 : 0.67;
+    const k = tall ? Math.min(1, 0.52 + a * 0.48) : 1;
     /* on a wide screen the ridge keeps to the right and leaves the sky to the
        words; on an upright one the camp is in the middle */
     const left = tall
@@ -497,7 +497,8 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     /* on an upright screen the words come up over a bank of bright mist */
     if (tall) {
       const pale = { ...l, air: l.air.map((v) => v * 0.35 + 0.65), lit: [1, 1, 1] };
-      fog(pale, 0.46, 0.97 * (1 - s.cloud), 1.5, 0, 0.2);
+      fog(pale, 0.24, 0.97 * (1 - ease((s.cloud - 0.24) / 0.4)), 1.5, 0, 0.2);
+      fog(pale, 0.56, 1 - ease((s.cloud - 0.24) / 0.4), 1.5, 0, 0.6);
     }
     /* the mist we climb out of, or that waits for the pictures */
     const shut = Math.max(s.veil, (1 - clear) * 1.2);
@@ -513,7 +514,7 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
       mist.f("seed", 0.8);
       mist.f("full", 1);
       mist.f("thick", Math.min(1, s.cloud * 3));
-      mist.f("flat_", ease((s.cloud - 0.82) / 0.16));
+      mist.f("flat_", ease((s.cloud - 0.88) / 0.12));
       /* the same sheet, hung upside down */
       const h = s.cloud * 1.2 + s.cloud ** 4 * 1.2;
       mist.f("rect", 0.5, h - 0.02, 1, -h);

@@ -895,94 +895,9 @@ html.has-cursor .cursorRing {
   transition: opacity 0.6s var(--ease-quint);
 }
 
-/* ---------- floating project artwork ---------- */
-
-/* ---------- logo strip ---------- */
-
-.logoStrip {
-  background: #f0ede6;
-  padding: 38px var(--page-rail-inset) 42px;
-  overflow: hidden;
-  position: relative;
-}
-
-.logoStrip__label {
-  text-align: center;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  /* was #8a857a, 3.67:1 on the cream */
-  color: #6d685e;
-  margin: 0 0 32px;
-  font-style: italic;
-}
-
-.logoStrip__track {
-  position: relative;
-  width: 100%;
-  mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
-}
-
-.logoStrip__scroll {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  width: max-content;
-  animation: logoMarquee 30s linear infinite;
-}
-
-.logoStrip__item {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  flex-shrink: 0;
-}
-
-.logoStrip__img {
-  height: 36px;
-  width: auto;
-  object-fit: contain;
-  filter: grayscale(1) brightness(0.15);
-  opacity: 0.75;
-  transition: opacity 0.3s ease;
-  margin: 0 28px;
-}
-
-.logoStrip__img:hover {
-  opacity: 1;
-}
-
-.logoStrip__dot {
-  color: #b5b0a6;
-  font-size: 7px;
-  flex-shrink: 0;
-  user-select: none;
-}
-
 @keyframes logoMarquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
-}
-
-@media (max-width: 640px) {
-  .logoStrip {
-    padding: 28px 0 32px;
-  }
-  .logoStrip__label {
-    /* was 9px here, two under the 11 it takes everywhere else. The line is a
-       sentence, not a tick mark, and shrinking it on the smallest screen is
-       the wrong direction. */
-    margin-bottom: 22px;
-  }
-  .logoStrip__img {
-    height: 26px;
-    margin: 0 18px;
-  }
-  .logoStrip__scroll {
-    animation-duration: 22s;
-  }
 }
 
 /* ---------- about / impact ---------- */
@@ -1879,6 +1794,16 @@ html.has-cursor .cursorRing {
    drawn, one under the other. */
 .tornEdge .tornEdge__svg--mobile {
   display: none;
+}
+
+/* Skills: the tear reaches a little past both sides, so that its ragged ends
+   are never on the screen, and phones get the one drawn for them */
+.capabilities { overflow-x: clip; }
+.capabilities .tornEdge { left: -1.5%; width: 103%; }
+@media (max-width: 640px) {
+  .capabilities .tornEdge { height: 68px; }
+  .capabilities .tornEdge .tornEdge__svg--desktop { display: none; }
+  .capabilities .tornEdge .tornEdge__svg--mobile { display: block; }
 }
 
 .tornEdge__dots {
@@ -3273,183 +3198,6 @@ html.has-cursor .cursorRing {
   background: #1A1A1A;
 }
 
-.aboutPage__hero {
-  position: relative;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  background: #1a1a1a;
-  color: #f4f1ea;
-  overflow: hidden;
-}
-
-.aboutPage__canvasBg {
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-}
-
-/* Background masks to fade out pixels and grid lines at corners/edges like hero */
-.aboutPage__bgMask {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%);
-}
-
-.aboutPage__bgMask--v {
-  position: absolute;
-  inset: 0;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 97%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 97%, transparent 100%);
-}
-
-/* mobile smoke: darkens the bottom of the hero so name/facts text reads clearly */
-.aboutPage__heroSmoke {
-  display: none;
-  position: absolute;
-  inset: 0;
-  z-index: 44;
-  pointer-events: none;
-}
-
-/* -------- main two-column composition -------- */
-
-.aboutPage__main {
-  position: relative;
-  z-index: 45;
-  flex: 1;
-  display: grid;
-  grid-template-columns: 55% 45%; /* text left, portrait zone right (Figma) */
-  align-items: center;
-  padding: 0 var(--page-content-inset); /* Safe margin inside vertical rulers */
-  padding-top: 60px; /* Visually balances text between top navbar and status bar */
-  min-height: 0;
-}
-
-.aboutPage__left {
-  display: flex;
-  flex-direction: column;
-  padding: 4vh 0 6vh;
-  padding-right: clamp(40px, 8vw, 120px); /* Keeps text column safely away from right rail */
-}
-
-.aboutPage__role {
-  margin: 0;
-  font-size: clamp(12px, 1.1vw, 15px);
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  line-height: 1.5;
-  color: var(--purple-soft); /* single line in purple shade */
-}
-
-.aboutPage__meta {
-  margin: 8px 0 0;
-  /* the floor is what a phone gets, so it has to be a readable size and
-     not the vw value at some middling width */
-  font-size: clamp(11px, 0.78vw, 11px);
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(244, 241, 234, 0.55);
-}
-
-.aboutPage__metaDot {
-  font-style: normal;
-  color: var(--purple-soft);
-  padding: 0 6px;
-}
-
-.aboutPage__iam {
-  display: none;
-}
-
-.aboutPage__name {
-  margin: clamp(24px, 4.5vh, 48px) 0 0;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  line-height: 0.92;
-  font-size: clamp(62px, 9.6vw, 150px); /* increased by 1.2x */
-  color: #f4f1ea;
-}
-
-.aboutPage__nameLine1 {
-  font-stretch: 125%;
-  font-weight: 500; /* Medium weight, elegant */
-  display: block;
-  color: rgba(244, 241, 234, 0.9);
-}
-
-.aboutPage__nameLine2 {
-  font-stretch: 125%;
-  font-weight: 800; /* Ultra bold blocky weight */
-  display: block;
-  color: #8b5cf6; /* the Figma's vivid purple, period included */
-}
-
-.aboutPage__namePeriod {
-  color: inherit;
-}
-
-/* mobile-only: reserves space between the meta line and the name for the
-   portrait to sit in (see the max-width: 900px override below) */
-
-.aboutPage__facts {
-  list-style: none;
-  margin: clamp(28px, 6vh, 60px) 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: row;
-  /* one editorial line that runs past the column, under the portrait,
-     exactly like the Figma */
-  flex-wrap: nowrap;
-  width: max-content;
-  justify-content: flex-start;
-  gap: clamp(24px, 3vw, 56px);
-}
-
-.aboutPage__facts li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  /*
-    Sized to the Figma, but the floor was read off the wrong end of it.
-
-    0.78vw is about 12px on the desktop comp and 2.9px on a phone, so the
-    clamp floor is what every phone actually gets - and it was set to 9.5,
-    which is the vw value at some middling width rather than a size anybody
-    can read. These are real facts about the work, not decoration.
-  */
-  font-size: clamp(11px, 0.78vw, 12px);
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(244, 241, 234, 0.78);
-  white-space: nowrap;
-}
-
-.aboutPage__factMark {
-  width: 7px;
-  height: 7px;
-  flex-shrink: 0;
-  background: #8b5cf6;
-}
-
-/* -------- portrait column -------- */
-
-.aboutPage__right {
-  position: relative;
-  align-self: stretch;
-  display: flex;
-  align-items: flex-end; /* Rest exactly on bottom status bar */
-  justify-content: center;
-  min-height: 0;
-}
-
 /* -------- entrance choreography -------- */
 
 [data-enter] {
@@ -3465,104 +3213,6 @@ html.has-cursor .cursorRing {
   }
 }
 
-/* -------- status bar -------- */
-
-/* one row of bordered cells spanning the full width, per the Figma:
-   vertical hairline dividers, grey keys, purple values */
-/*
-  Shown only while the hero is on screen.
-
-  It is the hero's instrument panel — scroll percentage, cursor coordinates,
-  a live clock — and once the story starts it is just a black strip sitting
-  over the editorial layout. AboutPageClient watches the hero with an
-  IntersectionObserver and drops the class below when it leaves.
-*/
-.aboutPage__bar--hidden {
-  transform: translateY(100%);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.aboutPage__bar {
-  transition: transform 420ms var(--ease-quint), opacity 260ms var(--ease-quint);
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  z-index: 50;
-  display: flex;
-  align-items: stretch;
-  height: 58px;
-  border-top: 1px solid rgba(244, 241, 234, 0.09);
-  background: #1A1A1A;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.aboutPage__barCell {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  padding: 0 clamp(18px, 2.4vw, 40px);
-  border-left: 1px solid rgba(244, 241, 234, 0.08);
-  white-space: nowrap;
-}
-
-.aboutPage__barCell:first-child {
-  border-left: 0;
-  padding-left: clamp(22px, 3.4vw, 56px);
-}
-
-@media (max-width: 900px) {
-  /*
-    The status bar was wider than the tablet it was on.
-
-    Six cells come to 873px and a 768 iPad has 753 of them, so the clock on
-    the end sat past the edge - and `body` carries overflow-x: hidden, so it
-    was not scrolled to, it was cut off and gone. The two that go are the
-    scroll readout and the cursor coordinates, which together are the 227px
-    that made it fit, and which are the two a touch device cannot produce a
-    value for anyway. The phone rule below drops more.
-
-    Placed here rather than up with the other 900px work on purpose: the
-    base .aboutPage__barCell rule is defined below that point at the same
-    one-class specificity, so a hide written earlier loses on source order.
-    It did, silently, and the clock stayed clipped.
-  */
-  .aboutPage__barCell--scrl,
-  .aboutPage__barCell--crsr {
-    display: none;
-  }
-}
-
-.aboutPage__barCell--section {
-  flex: 1;
-  justify-content: center;
-}
-
-.aboutPage__barCell--time {
-  padding-right: clamp(22px, 3.4vw, 56px);
-}
-
-.aboutPage__barKey {
-  color: rgba(244, 241, 234, 0.4);
-}
-
-.aboutPage__barVal {
-  color: var(--purple-soft);
-  font-variant-numeric: tabular-nums;
-}
-
-.aboutPage__barVal--cream {
-  color: rgba(244, 241, 234, 0.92);
-}
-
-.aboutPage__barVal--status {
-  animation: aboutStatusIn 0.35s var(--ease-quint);
-}
-
 @keyframes aboutStatusIn {
   from {
     opacity: 0;
@@ -3572,11 +3222,6 @@ html.has-cursor .cursorRing {
     opacity: 1;
     translate: 0 0;
   }
-}
-
-.aboutPage__barSection {
-  color: rgba(244, 241, 234, 0.5);
-  animation: aboutStatusIn 0.35s var(--ease-quint);
 }
 
 /* -------- about page: content sections below hero -------- */
@@ -3590,6 +3235,10 @@ html.has-cursor .cursorRing {
   position: relative;
   z-index: 2;
   margin-top: -100vh;
+}
+/* with less motion nothing is pinned, so there is nothing to slide over */
+@media (prefers-reduced-motion: reduce) {
+  .aboutParallax--over { margin-top: 0; }
 }
 
 /* ============================================================
@@ -3813,127 +3462,12 @@ html.has-cursor .cursorRing {
   .aboutPage .rails {
     display: none;
   }
-
-  .aboutPage__main {
-    display: flex;
-    flex-direction: column;
-    height: calc(100svh - 60px);
-    padding: clamp(32px, 5svh, 52px) var(--page-content-inset) 68px;
-    align-items: flex-start;
-  }
-
-  .aboutPage__left {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    width: 100%;
-    flex: 1;
-    padding: 0;
-  }
-
-  .aboutPage__right {
-    display: none;
-  }
-
-  /* portrait now covers the full hero canvas — no spacer needed */
-
-  .aboutPage__name {
-    font-size: clamp(48px, 12vw, 84px);
-    margin-top: 0;
-    margin-bottom: 12px;
-  }
-
-  .aboutPage__bottom {
-    /* pushed to the bottom by space-between on parent */
-  }
-
-  .aboutPage__facts {
-    flex-direction: column;
-    gap: 12px;
-    margin: 0;
-  }
 }
 
 @media (max-width: 640px) {
 
-  .aboutPage__facts {
-    gap: 11px;
-  }
-
-  .aboutPage__barCell--scrl,
-.aboutPage__barCell--crsr,
-.aboutPage__barCell--status,
-.aboutPage__barCell--theme {
-    display: none;
-  }
-
-  /* see the tablet rule further down for why these two go first */
-
-  .aboutPage__barCell--section {
-    flex: 1;
-    justify-content: flex-start;
-    max-width: none;
-    overflow: visible;
-  }
-
-  .aboutPage__barSection {
-    display: block;
-    overflow: visible;
-    text-overflow: clip;
-    white-space: nowrap;
-  }
-
-  .aboutPage__bar {
-    position: fixed;
-    top: auto;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 46px;
-    border-top: 1px solid rgba(244, 241, 234, 0.09);
-    border-bottom: 0;
-    background: #1A1A1A;
-    font-size: 10.5px;
-    justify-content: space-between;
-    z-index: 95;
-    transform: translate3d(0, 0, 0);
-    -webkit-transform: translate3d(0, 0, 0);
-  }
-
-  .aboutPage__barCell {
-    border-left: 0;
-  }
-
   .aboutPage {
     background: #1A1A1A;
-  }
-
-  .aboutPage__main {
-    height: calc(100svh - 46px);
-    padding-top: 116px; /* 74px navbar bottom + 42px breathing room so top navbar doesn't overlap text */
-  }
-
-  .aboutPage__iam {
-    display: block;
-    font-size: 15.6px;
-    font-weight: 400;
-    text-transform: lowercase;
-    color: rgba(244, 241, 234, 0.76);
-    margin-bottom: 6px;
-    margin-left: 5px;
-    letter-spacing: 0.1em;
-  }
-
-  /* smoke gradient at hero bottom so text over portrait is legible */
-  .aboutPage__heroSmoke {
-    display: block;
-    background: linear-gradient(
-      to top,
-      rgba(0, 0, 0, 0.88) 0%,
-      rgba(0, 0, 0, 0.55) 22%,
-      rgba(0, 0, 0, 0.15) 42%,
-      transparent 60%
-    );
   }
 }
 
@@ -3943,11 +3477,6 @@ html.has-cursor .cursorRing {
     animation: none;
     opacity: 1;
     translate: 0 0;
-  }
-
-  .aboutPage__barVal--status,
-.aboutPage__barSection {
-    animation: none;
   }
 }
 
@@ -4637,42 +4166,6 @@ html.contact-page-active body {
   object-fit: cover;
   display: block;
   user-select: none;
-}
-
-/* --- scroll prompt --- */
-.workHero__scrollPrompt {
-  position: absolute;
-  bottom: clamp(32px, 5vh, 64px);
-  right: clamp(24px, 4vw, 48px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  z-index: 200;
-  color: var(--ink);
-  transition: opacity 0.3s ease;
-  mix-blend-mode: difference;
-}
-
-.workHero__scrollPrompt:hover {
-  opacity: 1 !important;
-  cursor: pointer;
-}
-
-.workHero__scrollText {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.25em;
-  writing-mode: vertical-rl;
-  color: #fff;
-}
-
-.workHero__scrollArrow {
-  width: 20px;
-  height: 20px;
-  color: #fff;
-  animation: heroScrollBob 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 @keyframes heroScrollBob {
@@ -5929,13 +5422,11 @@ html.ldr-again .ldr__name {
      pulse — it reports state, and it's opacity-only) and the cursor CTA
      arrow (already handled at the top of this file). Reduced motion means
      less movement, not no feedback. */
-  .logoStrip__scroll,
-.seaFooter__emblem,
+  .seaFooter__emblem,
 .seaFooter__flameGroup,
 .seaFooter__shootingStar,
 .seaFooter__star,
-.toolTile__obj,
-.workHero__scrollArrow {
+.toolTile__obj {
     animation: none !important;
   }
 }
