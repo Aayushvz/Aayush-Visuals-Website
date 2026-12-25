@@ -5,7 +5,9 @@ import LogoMark from "@/components/LogoMark";
 import { MILESTONES } from "../story";
 import { along, flight, restAt, swing, type Swing } from "./flight";
 import { flow } from "@/lib/flow";
+import { viewH } from "@/lib/viewport";
 import { skyColours } from "./colours";
+import { LEAD, TAIL, liftIn, liftOut } from "../climb/path";
 import { NIMBUS, NIMBUS_SIZE, SKY } from "./sky";
 import "./journey.css";
 
@@ -23,16 +25,22 @@ const WIDE = "(min-width: 1080px) and (min-height: 620px) and (prefers-reduced-m
 
 const css = (c: number[]) => `rgb(${c.map(Math.round).join(" ")})`;
 const COLOURS = skyColours(MILESTONES);
+const last = MILESTONES.length - 1;
+const ease = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 
 export default function JourneyPacks() {
   const wallRef = useRef<HTMLDivElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const fogRef = useRef<HTMLSpanElement>(null);
   const holdRef = useRef<HTMLDivElement>(null);
   /* which pack is being read, for the sky */
   const reading = useRef(0);
   /* and how fast they are going past */
   const wind = useRef(0);
+  /* how high the clouds lie: over the screen on the way in, sinking on the way out */
+  const lift = useRef(0);
   const packs = useRef<(HTMLLIElement | null)[]>([]);
 
   /* the sky, and the cloud under each pack: one is drawn, off the page, and
@@ -43,13 +51,16 @@ export default function JourneyPacks() {
     if (!skyRef.current || !hold) return;
     const share = (c: number[]) => c.map((v) => v / 255);
     const uniforms = () => ({
+      /* the summit is drawn over these same clouds, so both keep one clock */
+      t: performance.now() / 1000,
+      lift: lift.current,
       wall: share(COLOURS(reading.current, 0)),
       paint: share(COLOURS(reading.current, 1)),
       at: reading.current,
-      end: MILESTONES.length - 1,
+      end: last,
       wind: wind.current,
     });
-    const stopSky = flow(skyRef.current, SKY, { res: 1600, image: "/about/journey/sky.webp", uniforms });
+    const stopSky = flow(skyRef.current, SKY, { res: 1600, image: "/about/journey/sky-peaks.webp", uniforms });
 
     const [w, h] = NIMBUS_SIZE;
     const master = document.createElement("canvas");
@@ -100,10 +111,40 @@ export default function JourneyPacks() {
     let lastY = window.scrollY;
     let lastV = 0;
 
+    /* before the first pack there is a way in, and after the last a way out;
+       both in screens. In between, the packs. */
+    const run = (r: DOMRect) => r.height - viewH() * (1 + LEAD + TAIL);
     const read = () => {
       const r = hold.getBoundingClientRect();
-      const run = r.height - window.innerHeight;
-      goal = along(run > 0 ? -r.top / run : 0, n);
+      const h = viewH();
+      const came = -r.top / h;
+      const left = r.bottom / h - 1;
+      const way = run(r);
+      goal = along(way > 0 ? (-r.top - LEAD * h) / way : 0, n);
+      if (came < LEAD) goal = -1.9 * (1 - ease((came - LEAD * 0.42) / (LEAD * 0.58)));
+      else if (left < TAIL) goal = last + 1.5 * ease((TAIL - left) / 0.42);
+    };
+    /* the sky comes in out of the flat colour of the cloud, and gives way to
+       the evening the climb has got ready behind it */
+    const climb = hold.closest(".climb");
+    let shownAt = "";
+    const seam = () => {
+      const r = hold.getBoundingClientRect();
+      const h = viewH();
+      const came = -r.top / h;
+      const left = r.bottom / h - 1;
+      lift.current = left < TAIL ? liftOut(left) : liftIn(came);
+      const live = !!climb?.classList.contains("climb--live");
+      const sky = live ? ease((came + 0.02) / 0.24) * ease((left - 0.08) / 0.4) : 1;
+      const word = live ? ease((came - LEAD * 0.45) / 0.26) * ease((left - TAIL + 0.3) / 0.26) : 1;
+      const now = `${sky.toFixed(3)} ${word.toFixed(3)}`;
+      if (now === shownAt) return;
+      shownAt = now;
+      const wall = wallRef.current;
+      if (wall) { wall.style.opacity = sky.toFixed(3); wall.style.visibility = sky > 0 ? "" : "hidden"; }
+      const title = titleRef.current;
+      if (title) { title.style.opacity = word.toFixed(3); title.style.transform = word < 1 && came < LEAD ? `translate3d(0, ${((1 - word) * 48).toFixed(1)}px, 0)` : ""; }
+      if (fogRef.current) fogRef.current.style.opacity = word.toFixed(3);
     };
     const near = () => {
       const r = hold.getBoundingClientRect();
@@ -123,6 +164,7 @@ export default function JourneyPacks() {
         const e = Math.max(0, Math.min(1, (f - 0.3) / 0.4));
         at = k + e * e * (3 - 2 * e);
       }
+      at = Math.max(0, Math.min(last, at));
       reading.current = at;
       const c = css(COLOURS(at, 0));
       if (c === shown) return;
@@ -133,6 +175,7 @@ export default function JourneyPacks() {
 
     const draw = () => {
       wind.current = wide.matches ? v : 0;
+      seam();
       paintBehind();
       els.forEach((el, i) => {
         const off = i - x;
@@ -209,7 +252,7 @@ export default function JourneyPacks() {
       if (i < 0) return;
       if (wide.matches && Math.abs(i - x) > 0.4) {
         const r = hold.getBoundingClientRect();
-        window.scrollTo({ top: window.scrollY + r.top + restAt(i, n) * (r.height - window.innerHeight), behavior: "smooth" });
+        window.scrollTo({ top: window.scrollY + r.top + LEAD * viewH() + restAt(i, n) * run(r), behavior: "smooth" });
         return;
       }
       if (window.getSelection()?.toString()) return;
@@ -234,12 +277,12 @@ export default function JourneyPacks() {
   }, []);
 
   return (
-    <div className="packs" ref={holdRef} style={{ "--count": MILESTONES.length } as React.CSSProperties}>
+    <div className="packs" ref={holdRef} style={{ "--count": MILESTONES.length, "--lead": LEAD, "--tail": TAIL } as React.CSSProperties}>
       <div className="packs__wall" ref={wallRef} aria-hidden>
         <canvas className="packs__sky" ref={skyRef} />
       </div>
       <div className="packs__stage">
-        <h2 className="abActTitle packs__title">
+        <h2 className="abActTitle packs__title" ref={titleRef}>
           Journey<span className="abActTitle__dot" ref={dotRef}>.</span>
         </h2>
         <ol className="packs__list">
@@ -275,7 +318,7 @@ export default function JourneyPacks() {
             </li>
           ))}
         </ol>
-        <span className="packs__fog" aria-hidden />
+        <span className="packs__fog" ref={fogRef} aria-hidden />
       </div>
     </div>
   );

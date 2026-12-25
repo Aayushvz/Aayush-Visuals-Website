@@ -201,27 +201,6 @@ export default function WorkHero({ projects }: { projects: ProjectCardData[] }) 
           </div>
         </div>
 
-        <motion.div
-          className="workHero__scrollPrompt"
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: entered ? 0.6 : 0, y: entered ? 0 : 15 }}
-          transition={{ duration: 0.8, delay: 0.4, ease: EASE }}
-          aria-hidden
-        >
-          <span className="workHero__scrollText">Scroll</span>
-          <svg
-            className="workHero__scrollArrow"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M12 4v16m-6-6l6 6 6-6" />
-          </svg>
-        </motion.div>
-
         <h2 className="workHero__srHeading">Creative Projects</h2>
 
         <div className="workHero__heading" aria-hidden>

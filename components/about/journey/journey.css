@@ -6,6 +6,8 @@
 
 .abAct.abAct--journey {
   padding: 0;
+  overflow: visible;
+  background: none;
 }
 
 /* the wall: the colour of the pack being read, with a sky of the same drawn on it.
@@ -31,6 +33,11 @@
 }
 .packs__stage {
   position: relative;
+}
+/* one under the other, there is a little open sky before the first and after
+   the last */
+@media (prefers-reduced-motion: no-preference) {
+  .packs__stage { padding: 62vh 0 82vh; }
 }
 .packs .packs__title {
   position: relative;
@@ -253,12 +260,13 @@
     --room: calc(100vh - var(--under));
     --ph: min(calc((var(--room) - 14px) / 1.17), 700px, 45vw);
     --pw: calc(var(--ph) * 1.78);
-    height: calc(100vh + (var(--count) - 1) * 72vh);
+    height: calc(100vh + (var(--count) - 1) * 72vh + (var(--lead) + var(--tail)) * 100vh);
   }
   .packs__stage {
     position: sticky;
     top: 0;
     height: 100vh;
+    padding: 0;
     overflow: hidden;
   }
   .packs .packs__title {

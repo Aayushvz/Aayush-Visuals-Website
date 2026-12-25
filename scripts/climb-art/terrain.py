@@ -260,3 +260,45 @@ def forest(h, size, seed, line, per=30, tall=0.036):
     ok = np.clip((line + 0.10 * fbm(x * 1.6, y * 1.6, seed + 7) - h) / 0.10, 0, 1) * np.clip((1.35 - np.hypot(gx, gy)) / 0.35, 0, 1)
     ok = ok * np.clip((fbm(x * 0.9, y * 0.9, seed + 8) + 0.30) / 0.14, 0, 1)
     return _wood(n, size / n, per, seed, ok.astype(np.float32), tall)
+
+
+@njit(parallel=True, cache=True)
+def _face(h, solid, c, w, t, px, cp, sp):
+    """a mountainside seen from straight ahead and a little above, without
+    perspective, so the picture can be as tall as the climb. w, t: its size;
+    px: how many of its points go in a kilometre."""
+    n, m = h.shape
+    where = np.zeros((t, w, 3), np.float32)
+    for i in prange(w):
+        x = (i + 0.5) / px / c; row = t - 1; j = min(max(int(x), 0), m - 2); u = x - j
+        old = -1e9; oldy = 0.0
+        y = 0.0
+        while y < n - 1 and row >= 0:
+            q = int(y); v = y - q
+            g = (h[q, j] * (1 - u) + h[q, j + 1] * u) * (1 - v) + (h[q + 1, j] * (1 - u) + h[q + 1, j + 1] * u) * v
+            s = (g * cp + y * c * sp) * px
+            while row >= 0 and t - row - 0.5 <= s:
+                k = 1.0 if old < -1e8 or s <= old else (t - row - 0.5 - old) / (s - old)
+                yy = oldy + (y - oldy) * min(1.0, max(0.0, k))
+                if solid[int(yy), j] > 0.5:
+                    where[row, i, 0] = 1; where[row, i, 1] = x; where[row, i, 2] = yy
+                row -= 1
+            old = max(old, s); oldy = y; y += 0.4
+    return where
+
+
+def face(h, solid, c, w, t, px, pitch):
+    return _face(h.astype(np.float32), solid.astype(np.float32), c, w, t, px, np.cos(np.radians(pitch)), np.sin(np.radians(pitch)))
+
+
+@njit(parallel=True, cache=True)
+def pick2(m, where):
+    """pick(), for a map that is not square"""
+    t, w = where.shape[:2]; a, b = m.shape; out = np.zeros((t, w), np.float32)
+    for i in prange(t):
+        for j in range(w):
+            if where[i, j, 0] > 0:
+                x, y = min(max(where[i, j, 1], 0), b - 1.001), min(max(where[i, j, 2], 0), a - 1.001)
+                p, q = int(y), int(x); v, u = y - p, x - q
+                out[i, j] = m[p, q] * (1 - u) * (1 - v) + m[p, q + 1] * u * (1 - v) + m[p + 1, q] * (1 - u) * v + m[p + 1, q + 1] * u * v
+    return out

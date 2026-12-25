@@ -17,11 +17,7 @@
   overflow: hidden;
   background: var(--ab-bg);
 }
-/* the picture stays until the last of the climb has gone by */
-.climb__acts {
-  position: relative;
-  padding-bottom: 100vh;
-}
+.climb__acts { position: relative; }
 
 /* ---- the first frame, as the engine will draw it ---- */
 .climb__first {
@@ -71,37 +67,15 @@
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
+  /* a pixel over, where the screen is not a whole number of them high */
+  height: calc(100% + 1px);
   opacity: 0;
   transition: opacity 0.4s linear;
 }
 .climb--live .climb__canvas { opacity: 1; }
 
 /* ---- the opening ---- */
-.opening {
-  height: 200vh;
-}
-/* where the picture stands still there is nothing to scroll through */
-.climb--still .opening { height: 0; }
-@media (prefers-reduced-motion: reduce) {
-  .opening { height: 0; }
-}
-/* the next section comes up through the mist, which is its own colour by then */
-.climb + * { position: relative; margin-top: -36vh; }
-.climb + *::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 calc(100% - 1px);
-  height: 34vh;
-  background: linear-gradient(transparent, color-mix(in srgb, var(--ab-bg) 60%, transparent) 50%, var(--ab-bg));
-  pointer-events: none;
-}
-.climb--still + * { margin-top: 0; }
-.climb--still + *::before { display: none; }
-@media (prefers-reduced-motion: reduce) {
-  .climb + * { margin-top: 0; }
-  .climb + *::before { display: none; }
-}
+.opening { height: 100vh; }
 .opening h1 {
   position: absolute;
   width: 1px;
@@ -109,4 +83,254 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* ---- the ledge: words in the morning mist, dark on its cream ---- */
+.ledge,
+.trail,
+.summit {
+  --inset: clamp(20px, 6.4vw, 124px);
+  position: relative;
+  color: var(--ab-ink);
+}
+.ledge__stop { padding: clamp(88px, 15vh, 150px) 0 0; }
+.ledge__stop:last-child { padding-bottom: clamp(88px, 15vh, 150px); }
+.ledge__in {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 var(--inset);
+}
+.ledge__name {
+  margin: 0;
+  font-size: clamp(44px, 6.6vw, 112px);
+  font-weight: 500;
+  line-height: 0.94;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.ledge__role {
+  margin: 1.1em 0 0;
+  font-size: clamp(19px, 1.6vw, 26px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.ledge__text {
+  max-width: 34em;
+  margin: 1.3em 0 0;
+  font-size: clamp(17px, 1.25vw, 20px);
+  line-height: 1.55;
+  color: #45423d;
+  text-wrap: pretty;
+}
+.ledge__dots { aspect-ratio: 900 / 741; }
+.ledge__dots canvas { display: block; width: 100%; height: 100%; }
+.ledge__photo { margin: 0; }
+.ledge__photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  /* the sun is on the left */
+  box-shadow: 22px 26px 50px -18px rgba(70, 60, 96, 0.42);
+}
+.ledge__quote {
+  margin: 0;
+  font-size: clamp(30px, 3.3vw, 56px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.ledge__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 34px 24px;
+  margin: 0;
+}
+.ledge__facts dt { font-size: 17px; line-height: 1.3; color: #57534c; }
+.ledge__facts dd {
+  margin: 6px 0 0;
+  font-size: clamp(34px, 4.3vw, 72px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.ledge__studies {
+  display: grid;
+  gap: 26px;
+  margin: clamp(44px, 7.4vh, 76px) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+  line-height: 1.45;
+  color: #45423d;
+}
+.ledge__studies li { display: grid; gap: 4px; align-content: start; }
+.ledge__studies strong { font-size: 19px; font-weight: 500; letter-spacing: -0.02em; color: var(--ab-ink); }
+
+/* ---- the trail ---- */
+.trail__head { padding: 100px var(--inset) 0; }
+.trail__title {
+  margin: 0;
+  font-size: clamp(52px, 9.6vh, 104px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+.trail__camps { margin: 0; padding: 0; list-style: none; }
+.trail__stop { padding: 56px var(--inset) 0; }
+.trail__in p { margin: 0; }
+.trail__name {
+  margin: 0;
+  font-size: clamp(34px, 3.7vw, 62px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.trail__in .trail__role {
+  margin-top: 0.7em;
+  font-size: clamp(19px, 1.5vw, 24px);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+}
+.trail__role span { display: block; font-weight: 400; color: #37393f; }
+.trail__in .trail__did {
+  max-width: 27em;
+  margin-top: 1em;
+  font-size: clamp(17px, 1.2vw, 19px);
+  line-height: 1.52;
+  text-wrap: pretty;
+}
+.trail__link {
+  display: inline-block;
+  margin-top: 1.1em;
+  padding: 4px 0;
+  font-size: 17px;
+  font-weight: 500;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+  transition: text-underline-offset 0.2s ease;
+}
+.trail__link:hover { text-underline-offset: 0.42em; }
+.trail__link:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; border-radius: 2px; }
+
+/* ---- the summit ---- */
+.summit__in { padding: 0 var(--inset); }
+.summit__line {
+  max-width: 5em;
+  margin: 0;
+  font-size: clamp(60px, 7.6vw, 150px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  color: #fff4e6;
+}
+
+/* ================= standing still =================
+   an ordinary page: a picture, and then the words on their own colours */
+html:not(.climb-on) .climb__view { position: absolute; inset: 0 0 auto; }
+html:not(.climb-on) .climb { position: relative; }
+html:not(.climb-on) .ledge { padding-bottom: 40px; }
+html:not(.climb-on) .trail { padding-bottom: 120px; background: linear-gradient(var(--ab-bg), #cfe3f5 12%, #dcecf8 78%, #f8c6ba); }
+html:not(.climb-on) .trail__stop { padding-top: 76px; }
+html:not(.climb-on) .summit {
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(transparent 62%, #1a1a1a), url("/about/climb/summit-still.webp") 62% 30% / cover #5a4bb4;
+}
+@media (min-width: 900px) {
+  html:not(.climb-on) .trail__camps { display: grid; grid-template-columns: 1fr 1fr; }
+}
+
+/* ================= on the way up ================= */
+.climb-on .opening { height: 200vh; }
+/* the words come out of the picture, and only the engine knows when */
+.climb-on .climb--live [data-word] { will-change: transform, opacity; }
+
+/* one after another down the page, wherever the screen is small: the picture
+   goes by behind them, and nothing can be cut off */
+.climb-on .ledge__stop { padding-top: 34vh; }
+.climb-on .ledge__stop:first-child { padding-top: 14vh; }
+.climb-on .ledge__stop:last-child { padding-bottom: 40vh; }
+.climb-on .trail { padding: 60vh 0 118vh; }
+.climb-on .trail__head { padding-top: 0; }
+.climb-on .trail__stop { padding-top: 52vh; padding-bottom: 14vh; }
+.climb-on .trail__stop:first-child { padding-top: 40vh; }
+/* it begins while the last of the journey's sky is still going */
+.climb-on .summit { height: 280vh; margin-top: -100vh; pointer-events: none; }
+.climb-on .summit__stop { padding-top: 75vh; }
+
+/* a wide screen: the words are on the left, in the sky */
+@media (min-aspect-ratio: 1/1) {
+  .trail__in { width: min(41vw, 620px); }
+  .climb-on .trail__head,
+  .climb-on .trail__in { width: 41%; }
+}
+
+@media (min-width: 900px) {
+  .ledge__in--who,
+  .ledge__in--began {
+    display: grid;
+    align-items: center;
+    column-gap: clamp(40px, 6vw, 110px);
+  }
+  .ledge__in--who { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+  .ledge__in--began { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+  .ledge__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(30px, 6.4vh, 64px) 40px; }
+  .ledge__studies { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+}
+
+/* and where there is room for them, they stand still while they are read */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 1/1) {
+  .climb-on .ledge__stop {
+    height: 136vh;
+    padding: 12vh 0 0;
+  }
+  .climb-on .ledge__stop:first-child { padding-top: 12vh; }
+  .climb-on .ledge__stop:last-child { padding-bottom: 0; }
+  .climb-on .ledge__in {
+    position: sticky;
+    top: 12vh;
+    display: grid;
+    align-content: center;
+    box-sizing: border-box;
+    height: 82vh;
+  }
+  .climb-on .ledge__dots { width: 100%; max-width: 78vh; justify-self: end; }
+  .climb-on .ledge__photo { max-width: 100vh; }
+
+  .climb-on .trail { padding: 70vh 0 108vh; }
+  .climb-on .trail__head {
+    position: sticky;
+    z-index: 1;
+    top: 94px;
+    height: 0;
+    width: auto;
+  }
+  .climb-on .trail__stop {
+    height: 78vh;
+    padding: 18vh var(--inset) 0;
+  }
+  .climb-on .trail__stop:first-child { padding-top: 18vh; }
+  .climb-on .trail__in {
+    position: sticky;
+    top: calc(94px + clamp(52px, 9.6vh, 104px) + 7vh);
+  }
+  .climb-on .summit__in {
+    position: sticky;
+    top: 25vh;
+  }
+  .summit__line { max-width: none; white-space: nowrap; }
+  .climb-on .summit__stop { height: 155vh; padding-top: 85vh; box-sizing: border-box; }
+}
+@media (max-width: 899px), (max-height: 599px), (max-aspect-ratio: 1/1) {
+  .climb-on .summit__in { position: sticky; top: 17vh; }
+  .climb-on .summit__stop { height: 150vh; box-sizing: border-box; }
 }

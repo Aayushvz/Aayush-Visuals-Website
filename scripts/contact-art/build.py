@@ -13,7 +13,7 @@ from scipy.ndimage import gaussian_filter
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "public/contact"; OUT.mkdir(exist_ok=True)
 W, H = 1320, 880
-pic = np.asarray(Image.open(ROOT / "public/about/journey/sky.webp").convert("L"), np.float32) / 255
+pic = np.asarray(Image.open(ROOT / "scripts/journey-art/sky.webp").convert("L"), np.float32) / 255
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); u, v = xx / W, yy / H
 
 def mix(a, b, k): return np.asarray(a, np.float32) * (1 - k) + np.asarray(b, np.float32) * k

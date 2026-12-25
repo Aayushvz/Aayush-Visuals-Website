@@ -3582,20 +3582,11 @@ html.has-cursor .cursorRing {
 /* -------- about page: content sections below hero -------- */
 
 /*
-  The journey and everything after it slide UP over the Skills scene, which is
-  the parallax the sticky banner used to give.
-
-  The banner got it for free: it was sticky, so it held while this block (a
-  higher z-index) scrolled over it. Skills is a 3.5-viewport section with its
-  own internal pin, so the overlap has to be asked for. Pulling this block up
-  by one viewport starts it exactly where the Skills pin would otherwise begin
-  scrolling away - so instead of the scene sliding out, the journey slides over
-  it while it is still pinned.
-
-  It works because the first thing in here (.abAct--journey) paints an opaque
-  --ab-bg; a transparent block would just let the scene show through.
+  The contact section and the footer after it slide UP over the skills, while
+  those are still pinned: pulled up by one screen, they start exactly where
+  the skills would otherwise begin to scroll away.
 */
-.aboutPostBanner {
+.aboutParallax--over {
   position: relative;
   z-index: 2;
   margin-top: -100vh;
@@ -3680,7 +3671,7 @@ html.has-cursor .cursorRing {
    to the About page's own wrapper rather than applied to .hc globally. It
    also keeps its purple ground here - this wrapper used to repaint it in the
    page background. */
-.aboutPostBanner .hc {
+.aboutParallax--over .hc {
   min-height: 100svh;
   display: flex;
   flex-direction: column;

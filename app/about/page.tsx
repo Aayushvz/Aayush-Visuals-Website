@@ -90,6 +90,8 @@ const jsonLd = {
   ],
 };
 
+const MOVES = `(function(){var c=navigator.connection;if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!(c&&(c.saveData||/2g/.test(c.effectiveType||""))))document.documentElement.classList.add("climb-on")})()`;
+
 export default function AboutPage() {
   return (
     <>
@@ -99,6 +101,9 @@ export default function AboutPage() {
            sanitize; JSON.stringify already escapes the values */
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      {/* the page is taller when it moves, so that is settled before the first
+          paint (see components/about/climb/Climb.tsx) */}
+      <script dangerouslySetInnerHTML={{ __html: MOVES }} />
       <AboutPageClient projects={PROJECTS.map(toCard)} />
     </>
   );

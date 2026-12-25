@@ -13,6 +13,14 @@ export const HOURS = {
   sunrise: { top: "#5a54c4", low: "#ffb296", air: "#e89eb2", lit: "#ffcfb0", shade: "#8482d6" },
   early: { top: "#8ea2e8", low: "#ffdcb8", air: "#fbd3c4", lit: "#ffe9d0", shade: "#9aa4e2" },
   morning: { top: "#dfe3ee", low: "#f5f2ec", air: "#f5f2ec", lit: "#fff6ea", shade: "#b9bfd6" },
+  /* the mist thinning: nearly white, on its way from cream to blue */
+  clear: { top: "#a9c6ec", low: "#eef3f7", air: "#f0f3f6", lit: "#fff9ef", shade: "#9fb0d6" },
+  midday: { top: "#5f9ae8", low: "#d6eaf8", air: "#c3dbf0", lit: "#f6ecdb", shade: "#7594d4" },
+  cloud: { top: "#f8c6ba", low: "#f8c6ba", air: "#f8c6ba", lit: "#fff1ea", shade: "#d79aa0" },
+  /* the sky of the last card of the journey, as sky.ts mixes it */
+  today: { top: "#a78bf6", low: "#efe8fe", air: "#dac9fc", lit: "#fcfbff", shade: "#6d28d9" },
+  sunset: { top: "#5a4bb4", low: "#ffa271", air: "#d69ac4", lit: "#ffd9ae", shade: "#6a4fb0" },
+  dusk: { top: "#14122b", low: "#4a3168", air: "#2b2340", lit: "#8d6f9e", shade: "#1d1838" },
 } satisfies Record<string, Hour>;
 
 export type HourName = keyof typeof HOURS;

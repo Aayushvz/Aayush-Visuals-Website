@@ -18,7 +18,7 @@ const onCalm = (tell: () => void) => {
 
   The section is 550vh tall and its stage is pinned inside it. The cards come
   out over the first 170, the full set stays out until 350, and over
-  the last 100 the next section (.aboutPostBanner) slides up over the scene.
+  the last 100 the next section (.aboutParallax--over) slides up over the scene.
   How the cards move is in skills/SkillDeck.tsx.
 */
 export default function Capabilities() {
@@ -37,7 +37,7 @@ export default function Capabilities() {
     >
       {/* The tear always carries the colour of whatever sits above, which on
           this page follows the theme, so it uses the token */}
-      <TornEdge fill="var(--ab-bg)" />
+      <TornEdge fill="var(--hero-bg)" />
 
       <div className="capabilities__pin" ref={stageRef}>
         <FlowingLight />

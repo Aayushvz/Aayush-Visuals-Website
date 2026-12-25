@@ -6,28 +6,98 @@
   swings past one, and never changes speed with a jerk.
 */
 import type { HourName } from "./hours.ts";
+import { RIDGE } from "./ridge.ts";
 
 export type Shot = {
-  /* the camera, in kilometres: to the right, up, and forward */
+  /* the camera in the valley, in kilometres: to the right, up, and forward */
   x: number; y: number; z: number;
   /* how far the mist has filled the screen, from the bottom: 0 to 1 */
   veil: number;
   /* how far the name has risen out of the picture: 0 in place, 1 gone */
   name: number;
-  /* the height of the sun over the horizon, in screens */
-  sun: number;
+  /* the height of the sun over the horizon, in screens, and where across */
+  sun: number; sunx: number;
+  /* on the trail: how high, and how far across, in screens (see ridge.ts) */
+  rise: number; side: number;
+  /* how far the cloud has come down over everything: 0 to 1 */
+  cloud: number;
+  /* the summit: 0 under the picture, 1 in place */
+  top: number;
+  night: number;
 };
 export type Key = Shot & { at: number; is: HourName };
 
-export const KEYS: Key[] = [
-  { at: 0, is: "sunrise", x: 0, y: 0, z: 0, veil: 0, name: 0, sun: 0.02 },
-  { at: 0.35, is: "sunrise", x: 0, y: 0.006, z: 0.05, veil: 0.02, name: 0.07, sun: 0.055 },
-  { at: 1.2, is: "early", x: 0.05, y: 0.0, z: 0.62, veil: 0.24, name: 0.78, sun: 0.16 },
-  { at: 1.75, is: "morning", x: 0.12, y: -0.05, z: 0.96, veil: 0.72, name: 1, sun: 0.22 },
-  { at: 2, is: "morning", x: 0.14, y: -0.06, z: 1.02, veil: 1, name: 1, sun: 0.24 },
-];
+/* Where things are on the page, in screens from the top of the climb: from
+   and to where each group of words stands still, and where the journey, which
+   has a sky of its own, begins and ends. */
+export type Span = [number, number];
+export type Marks = { ledge: Span[]; camps: Span[]; cover: Span; say: Span };
 
-const PARTS = ["x", "y", "z", "veil", "name", "sun"] as const;
+/* where they are before the page has been measured, and for the tests */
+export const MARKS: Marks = {
+  ledge: [[2.1, 2.75], [3.2, 3.85], [4.3, 4.95]],
+  camps: Array.from({ length: 7 }, (_, i): Span => [6.3 + i * 0.96, 6.75 + i * 0.96]),
+  cover: [13.6, 20.2],
+  say: [20.8, 21.3],
+};
+
+/* the camera leaves the valley inside the mist, where nobody sees it go */
+export const leaves = (m: Marks) => m.ledge[m.ledge.length - 1][1] + 0.4;
+/* how long the summit lasts, after the journey has let go of the screen */
+export const EVENING = 1.8;
+
+const CAMPS = RIDGE.camps;
+const START: Key = { at: 0, is: "sunrise", x: 0, y: 0, z: 0, veil: 0, name: 0, sun: 0.02, sunx: 0.1, rise: 0.42, side: CAMPS[0][0], cloud: 0, top: 0, night: 0 };
+
+export function keysFor(m: Marks): Key[] {
+  const keys: Key[] = [START];
+  /* whatever a key does not say stays as it was */
+  const go = (at: number, is: HourName, to: Partial<Shot> = {}) => {
+    const was = keys[keys.length - 1];
+    keys.push({ ...was, ...to, is, at: Math.max(at, was.at + 0.02) });
+  };
+  /* the valley at sunrise, down into its mist */
+  go(0.35, "sunrise", { y: 0.006, z: 0.05, veil: 0.02, name: 0.07, sun: 0.055 });
+  go(1.2, "early", { x: 0.05, y: 0, z: 0.62, veil: 0.24, name: 0.78, sun: 0.16 });
+  go(1.75, "morning", { x: 0.12, y: -0.14, z: 0.96, veil: 0.7, name: 1, sun: 0.22 });
+  /* the ledge: slowly on, while there is something to read */
+  go(2.1, "morning", { x: 0.14, y: -0.34, z: 1.02, veil: 0.84, sun: 0.24 });
+  go(leaves(m) - 0.4, "morning", { x: 0.2, y: -0.42, z: 1.36, veil: 0.88, sun: 0.4 });
+  /* the mist closes, sinks, and it is midday on the mountain */
+  go(leaves(m), "morning", { y: -0.42, z: 1.42, veil: 1.2, sun: 0.7 });
+  const out = Math.max(leaves(m) + 0.5, m.camps[0][0] - 0.12);
+  go(leaves(m) + (out - leaves(m)) * 0.42, "clear", { veil: 0.62, sun: 0.8, rise: 0.52 });
+  go(out, "midday", { veil: 0, sun: 0.9, rise: CAMPS[0][1] - 0.06 });
+  m.camps.forEach(([from, to], i) => {
+    const [across, up] = CAMPS[i];
+    const last = i === m.camps.length - 1;
+    go(from, "midday", { rise: up - 0.02, side: across, cloud: last ? 0.2 : 0 });
+    go(to, "midday", { rise: up + 0.03, cloud: last ? 0.24 : 0 });
+  });
+  /* up into the cloud */
+  go(m.cover[0] - 0.06, "cloud", { rise: RIDGE.tall + 0.3, cloud: 1 });
+  /* behind the journey's sky: it stays put, then the evening is laid out */
+  go(m.cover[1] - 1.1, "cloud", { sun: 0.5, sunx: 0.3 });
+  go(m.cover[1] - 0.7, "today", { cloud: 0, sun: 0.316, sunx: 0.38 });
+  /* the sun does not move until the journey, which has it there too, has gone */
+  go(m.cover[1] - 0.08, "today");
+  go(m.say[0], "sunset", { sun: 0.075, sunx: 0.28, top: 1 });
+  go(m.say[1], "sunset", { sun: 0.02, sunx: 0.27, top: 1.02 });
+  go(m.cover[1] + EVENING - 0.12, "dusk", { sun: -0.2, sunx: 0.26, top: 1.03, night: 1 });
+  return keys;
+}
+export const KEYS = keysFor(MARKS);
+
+/* how high the sea of cloud lies: 0 as in the journey, over 1 all round the
+   camera, under 0 below it. Both the journey and the summit ask this, so the
+   clouds of one are the clouds of the other. */
+const ease = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+export const LEAD = 0.8;
+export const TAIL = 0.7;
+export const liftIn = (since: number) => 1.3 * (1 - ease((since + 0.02) / LEAD));
+export const liftOut = (left: number) => -0.56 * ease((TAIL - left) / 1.75);
+
+const PARTS = ["x", "y", "z", "veil", "name", "sun", "sunx", "rise", "side", "cloud", "top", "night"] as const;
 
 /* the slope to take at every key (Fritsch and Carlson): flat at a turning
    point, and never so steep that the curve would swing past the next key */

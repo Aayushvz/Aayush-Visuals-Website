@@ -6,13 +6,17 @@ import MobileNav from "@/components/MobileNav";
 import Cursor from "@/components/Cursor";
 import Reveals from "@/components/Reveals";
 import LoadAhead from "@/components/LoadAhead";
+import "./about-story.css";
 import Climb from "./climb/Climb";
 import Opening from "./climb/Opening";
+import Ledge from "./climb/Ledge";
+import Trail from "./climb/Trail";
+import Summit from "./climb/Summit";
+import JourneyPacks from "./journey/JourneyPacks";
+import WorkHero from "@/components/work/WorkHero";
 import Footer from "@/components/Footer";
 import HomeContact from "@/components/HomeContact";
-import AboutStory, { AboutStoryLower } from "./AboutStory";
 import type { ProjectCardData } from "@/components/projects/card";
-import IntroScene from "./IntroScene";
 import Capabilities from "@/components/Capabilities";
 
 export default function AboutPageClient({ projects }: { projects: ProjectCardData[] }) {
@@ -32,39 +36,26 @@ export default function AboutPageClient({ projects }: { projects: ProjectCardDat
       <LoadAhead />
 
       <div className="aboutPage__content">
-        {/* the climb: the valley at sunrise, and down into its mist, which
-            is the cream of the page the story goes on in */}
+        {/* one climb up one mountain, over one day: the valley at sunrise, the
+            morning mist, the trail at midday, above the clouds, and the top
+            at sunset */}
         <Climb>
           <Opening />
+          <Ledge />
+          <Trail />
+          <section className="abAct abAct--journey"><JourneyPacks /></section>
+          <Summit />
         </Climb>
 
-      {/*
-        Then the story opens. One pinned scene holding two compositions: the
-        lead block rises in and lifts away while the info panels are already
-        arriving underneath it, so the two overlap rather than following one
-        another as separate sections.
-      */}
-      <IntroScene />
-
-      {/*
-        The story. Acts 01-02 sit above the sticky banner; the banner is a
-        full-viewport interlude, and everything after it slides up over the
-        banner as one block, which is what makes the transition into the
-        journey read as a scene change rather than another section boundary.
-      */}
-      <AboutStory />
-
-      {/* Skills sits where the banner interlude used to. The banner was a
-          sticky full-viewport image the rest of the story slid over; this is
-          a 3.5-viewport section that pins and deals internally, so it simply
-          occupies the slot in flow instead. */}
-      <Capabilities />
-
-      <div className="aboutPostBanner">
-        <AboutStoryLower projects={projects} />
+        {/* and then the page goes on: the deck of projects, whose colour the
+            evening ends in, and the skills in their holder */}
+        <section className="abAct--work">
+          <WorkHero projects={projects} />
+        </section>
+        <Capabilities />
 
         {/* contact slides over the sticky footer */}
-        <div className="aboutParallax">
+        <div className="aboutParallax aboutParallax--over">
           <div className="aboutParallax__stage">
             <div id="get-in-touch">
               <HomeContact />
@@ -83,7 +74,5 @@ export default function AboutPageClient({ projects }: { projects: ProjectCardDat
         </div>
       </div>
     </div>
-
-  </div>
   );
 }

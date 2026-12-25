@@ -91,7 +91,7 @@ def bank(floor, heaps, r, bend):
     k = np.clip((yy - floor + r * 0.8) / (r * 2.2), 0, 1); k = k * k * (3 - 2 * k)
     return t * (1 - k) + 0.72 * k, np.maximum(on, np.clip((yy - floor - r * 0.2) / 6, 0, 1))
 
-def grey(rows, name, q):
+def grey(rows, name, q, OUT=OUT):
     im = Image.fromarray((np.vstack(rows) * 255 + 0.5).clip(0, 255).astype(np.uint8)).convert("RGB"); im.save(OUT / name, quality=q, method=6)
     print(name, im.size, (OUT / name).stat().st_size // 1024, "KB"); return im
 
@@ -101,7 +101,7 @@ banks = [
     bank(390, [(360, 760, 270, 122), (1120, 520, 165, 88), (1730, 680, 295, 116)], 70, 1.35),
 ]
 mist = np.clip(noise(W, H, 46, 4, True) * 0.36 + 0.5, 0, 1)
-sky = grey([b[0] for b in banks] + [b[1] for b in banks] + [mist], "sky.webp", 82)
+sky = grey([b[0] for b in banks] + [b[1] for b in banks] + [mist], "sky.webp", 82, pathlib.Path(__file__).parent)  # climb-art/build.py peaks puts the far mountains under it
 
 # fog to drift across the front: white, thin, and gone at the top
 fw, fh = 1600, 200
