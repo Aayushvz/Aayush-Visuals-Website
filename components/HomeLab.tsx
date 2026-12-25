@@ -1,23 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import PageLink from "@/components/PageLink";
-import { EXPERIMENTS, type Experiment } from "@/components/playground/experiments";
-import { Logo } from "@/components/playground/logos";
+import { EXPERIMENTS } from "@/components/playground/experiments";
 import { viewH } from "@/lib/viewport";
 
 /*
-  The homepage's experiments row: every live entry from the playground, as
-  a sideways-scrolling row of program-style cards (after a tennis-academy
-  reference). Each card is a coloured panel - two tag pills, a logo badge,
-  a big two-line name, one line of context - over the experiment's cover,
-  shown without its title lettering, with a frosted call to action on the
-  art.
-
-  The first card carries the highlight colour, the rest sit on a quiet
-  stone ground and pick up their own theme tint on hover. Everything reads
-  off EXPERIMENTS, so a new experiment appears here the moment it lands on
-  the playground.
+  The homepage's side projects: a sideways row of pockets, one per live
+  entry on EXPERIMENTS, each in its own colour with the real thing peeking
+  out over the top edge. The last one is the way into the city they all
+  live in. A new experiment needs an entry in LOOKS below for its colour and
+  its picture.
 */
 
 const isExternal = (href: string) => /^https?:\/\//.test(href);
@@ -64,160 +58,54 @@ function Arrow({ dir = 1 }: { dir?: 1 | -1 }) {
   );
 }
 
-function LabCard({ e, featured }: { e: Experiment; featured: boolean }) {
-  const Cover = e.cover;
+/*
+  What stands in each card, and the card's own colour. The thing is always
+  the real one: the batter from the cricket game, the machine from the cab
+  dashboard, the frog off the pond, the papers the two generators print and
+  a corner of the pixel city.
+
+  `name` is where the title breaks. Every card shows its name on exactly two
+  lines, so all the pockets are the same height and the line under the name
+  always has its room.
+*/
+type Look = { name: [string, string]; paint: string; ink: string; src: string; w: number; h: number; paper?: boolean };
+
+const LOOKS: Record<string, Look> = {
+  dpl: { name: ["Design", "Premier League"], paint: "#7c3aed", ink: "#fff", src: "/lab/batter.webp", w: 142, h: 399 },
+  cat: { name: ["CAT Operator", "Assistant"], paint: "#ffcd11", ink: "#1a1400", src: "/lab/digger.webp", w: 894, h: 1000 },
+  pond: { name: ["Lotus", "Pond"], paint: "#12655c", ink: "#fff", src: "/lab/frog.webp", w: 750, h: 420 },
+  invoice: { name: ["Invoice", "Generator"], paint: "#2563eb", ink: "#fff", src: "/lab/invoice.webp", w: 840, h: 722, paper: true },
+  contract: { name: ["Contract", "Generator Tool"], paint: "#cdbcfb", ink: "#1d1530", src: "/lab/contract.webp", w: 840, h: 722, paper: true },
+  city: { name: ["The whole", "city"], paint: "#211c46", ink: "#fff", src: "/lab/city.webp", w: 1184, h: 1016 },
+};
+
+/* a pocket in the project's colour with the thing itself standing in it */
+function LabCard({ id, href, title, text, cta }: { id: string; href: string; title: string; text: string; cta: string }) {
+  const look = LOOKS[id];
   return (
     <li
-      className={`labCard${featured ? " labCard--featured" : ""}`}
-      style={
-        {
-          "--t-accent": e.theme.accent,
-          "--t-on-accent": e.theme.onAccent,
-          "--t-glow": e.theme.glow,
-          "--t-light": e.theme.light,
-          "--t-wall": e.theme.wall,
-        } as React.CSSProperties
-      }
+      className={`labCard labCard--${id}`}
+      style={{ "--paint": look.paint, "--on": look.ink, "--ratio": look.w / look.h } as React.CSSProperties}
     >
-      <CardLink
-        href={e.href}
-        className="labCard__link"
-        label={`${e.title}. ${e.tagline} ${e.cta}.`}
-      >
-        <div className="labCard__panel">
-          <div className="labCard__top">
-            <div className="labCard__tags">
-              <span className="labCard__indexBadge">{e.index}</span>
-              {e.badge && (
-                <span className={`labCard__highlightTag labCard__highlightTag--${e.badge.tone}`}>
-                  {e.badge.label}
-                </span>
-              )}
-              {e.tags.slice(0, e.badge ? 1 : 2).map((t) => (
-                <span key={t.label} className="labCard__tag">
-                  {t.label}
-                </span>
-              ))}
-            </div>
-            <span className="labCard__iconTile" aria-hidden>
-              <Logo id={e.id} />
-            </span>
-          </div>
-          <h3 className="labCard__title">{e.title}</h3>
-          <p className="labCard__text">{e.tagline}</p>
-        </div>
-
-        <div className="labCard__art">
-          <div className="labCard__cover">
-            <Cover />
-          </div>
-          <span className="labCard__cta" aria-hidden>
-            <span className="labCard__ctaLabel">{e.cta}</span>
-            <span className="labCard__ctaKey">
-              <Arrow />
-            </span>
+      <CardLink href={href} className="labCard__link" label={`${title}. ${text} ${cta}.`}>
+        <span className="labCard__back" />
+        <span className="labCard__well">
+          <span className={`labCard__thing${look.paper ? " labCard__thing--paper" : ""}`}>
+            <Image src={look.src} alt="" width={look.w} height={look.h} unoptimized draggable={false} />
           </span>
-        </div>
-      </CardLink>
-    </li>
-  );
-}
-
-/*
-  The last card: the way through to the rest of the playground, after a
-  dot-matrix "downloads" card reference. A light frame holds a dark LED
-  screen with the live count set large and a bar of lit dots rising from
-  its floor; under it, a purple tile with an arrow and the label.
-
-  The dots are one SVG in grid units - every cell drawn dim, then the lit
-  ones over them - so they stay square at any card size. The bars are
-  seeded, so the server and the client draw the same ones.
-*/
-const DOT_COLS = 34;
-const DOT_ROWS = 30;
-
-function dotBars() {
-  let t = 7;
-  const rand = () => {
-    t = (t * 9301 + 49297) % 233280;
-    return t / 233280;
-  };
-  const lit: [number, number][] = [];
-  for (let c = 0; c < DOT_COLS; c++) {
-    const h = 3 + Math.floor(rand() * 8);
-    for (let k = 0; k < h; k++) {
-      if (rand() < 0.92 - k * 0.08) lit.push([c, DOT_ROWS - 1 - k]);
-    }
-    if (rand() < 0.4) lit.push([c, DOT_ROWS - 2 - h - Math.floor(rand() * 2)]);
-  }
-  return lit;
-}
-
-const LIT = dotBars();
-
-function MoreCard({ count }: { count: number }) {
-  return (
-    <li className="labCard labCard--more">
-      <PageLink
-        href="/playground"
-        className="labCard__link labMore"
-        aria-label={`View more tools. All ${count} experiments on the playground.`}
-      >
-        <div className="labMore__screen">
-          <svg
-            className="labMore__dots"
-            viewBox={`0 0 ${DOT_COLS} ${DOT_ROWS}`}
-            preserveAspectRatio="xMidYMax slice"
-            aria-hidden
-          >
-            {Array.from({ length: DOT_COLS * DOT_ROWS }, (_, i) => (
-              <rect
-                key={i}
-                x={(i % DOT_COLS) + 0.22}
-                y={Math.floor(i / DOT_COLS) + 0.22}
-                width=".56"
-                height=".56"
-                className="labMore__dim"
-              />
+        </span>
+        <span className="labCard__pocket">
+          <span className="labCard__title">
+            {look.name.map((l) => (
+              <span key={l}>{l}</span>
             ))}
-            <g className="labMore__lit">
-              {LIT.map(([x, y]) => (
-                <rect key={`${x}-${y}`} x={x + 0.22} y={y + 0.22} width=".56" height=".56" />
-              ))}
-            </g>
-          </svg>
-          <span className="labMore__label">Experiments</span>
-          <span className="labMore__count">
-            {String(count).padStart(2, "0")}.
           </span>
-        </div>
-
-        <div className="labMore__foot">
-          {/* the tile: corner ticks framing a ringed disc, the arrow at its
-              centre. The arrow is drawn twice so hover can send one out
-              along its own diagonal and bring the other in behind it */}
-          <span className="labMore__tile" aria-hidden>
-            <span className="labMore__ticks" />
-            <span className="labMore__disc">
-              <span className="labMore__arrow">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M7 17 17 7M9 7h8v8" />
-                </svg>
-              </span>
-              <span className="labMore__arrow labMore__arrow--next">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M7 17 17 7M9 7h8v8" />
-                </svg>
-              </span>
-            </span>
+          <span className="labCard__text">{text}</span>
+          <span className="labCard__go" aria-hidden>
+            <Arrow />
           </span>
-          <span className="labMore__text">
-            <span className="labMore__src">Playground</span>
-            <span className="labMore__title">View more tools</span>
-            <span className="labMore__meta">.GAMES .TOOLS .TOYS</span>
-          </span>
-        </div>
-      </PageLink>
+        </span>
+      </CardLink>
     </li>
   );
 }
@@ -231,6 +119,23 @@ export default function HomeLab() {
   const [dist, setDist] = useState(0);
   const [hold, setHold] = useState({ lead: 0, tail: 0 });
   const [edge, setEdge] = useState({ start: true, end: false });
+
+  /* the things rise out of their pockets the first time the row is seen */
+  const [up, setUp] = useState(false);
+  useEffect(() => {
+    const t = trackRef.current;
+    if (!t) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setUp(true);
+        io.disconnect();
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(t);
+    return () => io.disconnect();
+  }, []);
 
   /* the server renders the plain swipeable strip (it has no viewport to
      size a pin against); the pin takes over once the page is live, on
@@ -391,7 +296,7 @@ export default function HomeLab() {
 
   return (
     <section
-      className={`lab${pinned ? " lab--pinned" : ""}`}
+      className={`lab${pinned ? " lab--pinned" : ""}${up ? " is-up" : ""}`}
       id="experiments"
       aria-labelledby="lab-heading"
       ref={sectionRef}
@@ -404,9 +309,6 @@ export default function HomeLab() {
       <div className="lab__stage">
         <div className="lab__head">
           <div>
-            <span className="lab__kicker" data-reveal>
-              Side projects
-            </span>
             <h2 className="display lab__title" id="lab-heading" data-reveal>
               Experimental tools
               <br />
@@ -436,10 +338,16 @@ export default function HomeLab() {
         </div>
 
         <ul className="lab__track" ref={trackRef}>
-          {EXPERIMENTS.map((e, i) => (
-            <LabCard key={e.id} e={e} featured={i === 0} />
+          {EXPERIMENTS.filter((e) => LOOKS[e.id]).map((e) => (
+            <LabCard key={e.id} id={e.id} href={e.href} title={e.title} text={e.tagline} cta={e.cta} />
           ))}
-          <MoreCard count={EXPERIMENTS.length} />
+          <LabCard
+            id="city"
+            href="/playground"
+            title="The whole city"
+            text="Walk around a pixel city where all of these live."
+            cta="Enter the city"
+          />
         </ul>
       </div>
     </section>

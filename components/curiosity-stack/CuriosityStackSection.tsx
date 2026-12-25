@@ -240,6 +240,15 @@ export default function CuriosityStackSection() {
       <div className="cstackStudioEnv" aria-hidden="true">
         <div className="cstackStudioGlow" />
         <div className="cstackStudioGrid" />
+        {/* what he listens to, watches, plays and reads, pressed into the
+            plaster (scripts/wall-art) */}
+        <div className="cstackWall">
+          <picture>
+            <source media="(max-width: 900px)" srcSet="/stack/wall-top.webp" />
+            <img src="/stack/wall-left.webp" alt="" loading="lazy" decoding="async" draggable={false} />
+          </picture>
+          <img src="/stack/wall-right.webp" alt="" loading="lazy" decoding="async" draggable={false} />
+        </div>
         {/* 3D studio floor the stack stands on */}
         <div className="cstackFloor">
           <div className="cstackFloor__plane" />

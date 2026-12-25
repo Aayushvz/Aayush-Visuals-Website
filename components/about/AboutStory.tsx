@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import Reveal, { RevealImage } from "./Reveal";
-import { FORMATION, MILESTONES } from "./story";
+import { FORMATION } from "./story";
+import JourneyPacks from "./journey/JourneyPacks";
 import type { ProjectCardData } from "@/components/projects/card";
 import WorkHero from "@/components/work/WorkHero";
 import "./about-story.css";
@@ -126,57 +127,10 @@ export function AboutStoryLower({ sectionRef, projects }: Props & { projects: Pr
   return (
     <>
       {/* ================= 03 · JOURNEY =================
-          Milestones. The year is the loudest thing on the row and the image
-          side alternates down the list, so the eye zig-zags rather than
-          running down a single column of cards. */}
+          Every year is a collectible hanging in a shop, because the whole
+          thing began with wanting new characters for a game. */}
       <section id="ch-03" className="abAct abAct--journey" ref={sectionRef(3)}>
-        <div className="abAct__inner">
-          <ActLabel n="03">The journey</ActLabel>
-
-          {/* The act's loud heading, set at the same scale as the index-page
-              titles on /work and /playground so the three read as one family.
-              It stands alone: the display line that used to sit under it said
-              the same thing the years below say better. */}
-          <Reveal as="h2" direction="up" distance={34} className="abActTitle">
-            Journey<span className="abActTitle__dot">.</span>
-          </Reveal>
-
-          <ol className="abJourney">
-            {MILESTONES.map((m, i) => {
-              /* the side the picture sits on, flipped every other row */
-              const imageRight = i % 2 === 0;
-              return (
-                <li
-                  className={`abMile ${imageRight ? "abMile--imgRight" : "abMile--imgLeft"}`}
-                  key={`${m.year}-${m.title}`}
-                >
-                  <Reveal
-                    direction={imageRight ? "left" : "right"}
-                    className="abMile__text"
-                    distance={38}
-                  >
-                    <span className="abMile__year">{m.year}</span>
-                    <h3 className="abMile__org">{m.title}</h3>
-                    <p className="abMile__copy">{m.copy}</p>
-                  </Reveal>
-
-                  {m.image ? (
-                    <RevealImage
-                      direction={imageRight ? "right" : "left"}
-                      delay={0.1}
-                      distance={48}
-                      ratio="5 / 4"
-                      className="abMile__img"
-                      src={m.image.src}
-                      alt={m.image.alt}
-                      sizes="(max-width: 900px) 92vw, 42vw"
-                    />
-                  ) : null}
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+        <JourneyPacks />
       </section>
 
       {/* ================= 04 · SELECTED WORK =================

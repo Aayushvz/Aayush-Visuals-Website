@@ -1,63 +1,49 @@
 /*
-  Best scores for the arcade cabinets, per browser.
+  Best scores, kept in this browser and nowhere else.
 
-  Every access is guarded. Private mode throws on write, blocked site
-  data throws on read, and a storage error must never reach a game that
-  is mid-frame — losing a high score is a disappointment, losing the
-  running game is a bug.
-
-  The in-memory mirror is what makes that graceful rather than merely
-  safe: where nothing can be persisted, the best still rises for the
-  length of the session, so the cabinet's attract screen stays honest.
-
-  Nothing here leaves the browser it was set in. There is no server and
-  no shared table, by choice.
+  Private windows throw on write and blocked storage throws on read, and
+  neither may ever reach a game in the middle of a frame. Where nothing can
+  be stored the best still holds for as long as the page is open.
 */
-
-export type StorageLike = {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-};
-
+export type StorageLike = { getItem(key: string): string | null; setItem(key: string, value: string): void };
 export type ScoreStore = {
+  /** 0 until there is one */
   get(id: string): number;
-  /** records the score and returns the resulting best */
-  set(id: string, score: number): number;
+  /** takes the score if it is better, and says what the best is now */
+  set(id: string, score: number, low?: boolean): number;
 };
-
-const key = (id: string) => `pg:arcade:${id}`;
 
 export function createScoreStore(backend?: StorageLike): ScoreStore {
-  const store: StorageLike | null =
-    backend ?? (typeof localStorage === "undefined" ? null : localStorage);
-
-  const mirror = new Map<string, number>();
-
-  const get = (id: string): number => {
-    const held = mirror.get(id);
-    if (held !== undefined) return held;
-    if (!store) return 0;
+  const store = (): StorageLike | null => {
+    if (backend) return backend;
     try {
-      const raw = store.getItem(key(id));
-      if (raw === null) return 0;
-      const n = Number(raw);
+      return typeof localStorage === "undefined" ? null : localStorage;
+    } catch {
+      return null;
+    }
+  };
+  const held = new Map<string, number>();
+  const get = (id: string): number => {
+    const h = held.get(id);
+    if (h !== undefined) return h;
+    try {
+      const n = Number(store()?.getItem(`pg:arcade:${id}`) ?? 0);
       return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
     } catch {
       return 0;
     }
   };
-
-  const set = (id: string, score: number): number => {
-    const scored = Number.isFinite(score) ? Math.floor(score) : 0;
-    const best = Math.max(get(id), Math.max(0, scored));
-    mirror.set(id, best);
+  const set = (id: string, score: number, low = false): number => {
+    const s = Number.isFinite(score) ? Math.max(0, Math.floor(score)) : 0;
+    const was = get(id);
+    const best = low ? (was && s ? Math.min(was, s) : was || s) : Math.max(was, s);
+    held.set(id, best);
     try {
-      store?.setItem(key(id), String(best));
+      store()?.setItem(`pg:arcade:${id}`, String(best));
     } catch {
-      /* session-only from here; the mirror already holds it */
+      /* for this visit only, then */
     }
     return best;
   };
-
   return { get, set };
 }

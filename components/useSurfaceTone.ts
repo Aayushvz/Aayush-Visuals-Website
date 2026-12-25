@@ -64,11 +64,13 @@ export default function useSurfaceTone(
 
       for (const under of document.elementsFromPoint(x, y)) {
         if (el.contains(under)) continue;
-        if (isOverlay(under)) continue;
+        /* asked first, as a page may itself be fixed and fill the screen
+           (the title of the experiments page) */
         if (under.closest('[data-surface="glass"]')) {
           setTone("glass");
           return;
         }
+        if (isOverlay(under)) continue;
         const style = getComputedStyle(under);
         /* SVG shapes (e.g. the brush-stroke section edges) paint via fill,
            not background-color */

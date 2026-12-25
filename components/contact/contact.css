@@ -1,0 +1,395 @@
+/*
+  The contact page: a few words, and a postcard to write on.
+  The picture side and the paper come from scripts/contact-art.
+*/
+
+.contactPage__light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.contactPage__content {
+  position: relative;
+  display: grid;
+  gap: 48px;
+  align-items: center;
+  max-width: 1520px;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 118px var(--page-rail-inset) 72px;
+}
+
+.contactPage__title {
+  margin: 0;
+  font-size: clamp(52px, 13.5vw, 104px);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.contactPage__text {
+  max-width: 25em;
+  margin: 1.5em 0 0;
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.contactPage__email {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 30px 0 0;
+  padding: 14px 18px;
+  border: 1px solid rgba(244, 241, 234, 0.32);
+  border-radius: 12px;
+  background: rgba(20, 4, 62, 0.28);
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.25s, transform var(--dur-state) var(--ease-quint);
+}
+.contactPage__email svg { width: 19px; height: 19px; }
+.contactPage__email:active { transform: scale(0.98); }
+
+.contactPage__socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.contactPage__socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 0;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: underline transparent;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.25s;
+}
+.contactPage__socials svg { width: 20px; height: 20px; }
+
+@media (hover: hover) {
+  .contactPage__email:hover { background: rgba(20, 4, 62, 0.5); }
+  .contactPage__socials a:hover { text-decoration-color: currentColor; }
+}
+.contactPage__email:focus-visible,
+.contactPage__socials a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ---- the postcard ---- */
+
+.postcard {
+  --ink: #2b1a52;
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  perspective: 1800px;
+}
+.postcard__lean {
+  transform: rotateX(calc(var(--ly, 0) * -5deg)) rotateY(calc(var(--lx, 0) * 7deg));
+  transform-style: preserve-3d;
+  transition: transform 0.5s var(--ease-quint);
+}
+.postcard:focus-within .postcard__lean { transform: none; }
+
+.postcard__card {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: card-in 1.35s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+.postcard__back,
+.postcard__front {
+  border-radius: 10px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.postcard__back {
+  position: relative;
+  display: grid;
+  gap: 0 18px;
+  grid-template: "hi post" auto "msg msg" 1fr "from from" auto / 1fr auto;
+  padding: 22px;
+  background: #f6efe2 url("/contact/paper.webp") center / 512px;
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 1px 2px rgba(18, 2, 60, 0.4),
+    0 34px 60px -14px rgba(18, 2, 60, 0.55);
+}
+
+/* the picture side: only seen on the way in and on the way out */
+.postcard__front {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 8%;
+  border: 14px solid #f6efe2;
+  background: url("/contact/front.webp") center / cover;
+  color: #fff;
+  font-size: clamp(96px, 24vw, 210px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  transform: rotateY(180deg);
+}
+
+.postcard__dear {
+  grid-area: hi;
+  align-self: end;
+  padding-bottom: 6px;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ruled, and the lines go with the words when it scrolls */
+.postcard__message {
+  --rule: 34px;
+  grid-area: msg;
+  display: block;
+  width: 100%;
+  height: calc(var(--rule) * 5);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: repeating-linear-gradient(transparent 0 calc(var(--rule) - 1.5px), rgba(43, 26, 82, 0.24) calc(var(--rule) - 1.5px) var(--rule)) local;
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  line-height: var(--rule);
+  resize: none;
+  outline: none;
+}
+
+.postcard__post {
+  grid-area: post;
+  position: relative;
+  width: 168px;
+  height: 118px;
+  pointer-events: none;
+}
+.postcard__stamp {
+  --bite: 9px;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 90px;
+  height: 108px;
+  padding: 8px;
+  background: #fff;
+  filter: drop-shadow(0 1px 1.5px rgba(43, 26, 82, 0.4));
+  /* the perforated edge: a row of bites out of every side */
+  -webkit-mask:
+    linear-gradient(#000 0 0) center / calc(100% - var(--bite)) calc(100% - var(--bite)) no-repeat,
+    radial-gradient(circle, transparent 2.9px, #000 3.2px) calc(var(--bite) / -2) calc(var(--bite) / -2) / var(--bite) var(--bite);
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - var(--bite)) calc(100% - var(--bite)) no-repeat,
+    radial-gradient(circle, transparent 2.9px, #000 3.2px) calc(var(--bite) / -2) calc(var(--bite) / -2) / var(--bite) var(--bite);
+}
+.postcard__stamp img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.postcard__mark {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 22px;
+  width: 158px;
+  rotate: -9deg;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.72;
+  mix-blend-mode: multiply;
+}
+.postcard__mark text {
+  fill: var(--ink);
+  stroke: none;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-anchor: middle;
+}
+.postcard__mark .postcard__markPlace { font-size: 12.5px; letter-spacing: 0.04em; }
+
+.postcard__from {
+  grid-area: from;
+  display: flex;
+  flex-direction: column;
+  padding-top: 14px;
+}
+.postcard__line {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 1.5px solid rgba(43, 26, 82, 0.24);
+  transition: border-color 0.2s;
+}
+.postcard__line:focus-within { border-color: #6d28d9; }
+.postcard__line label {
+  flex: none;
+  width: 66px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.postcard__line input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  outline: none;
+}
+.postcard ::placeholder { color: #75688f; opacity: 1; }
+.postcard input:-webkit-autofill { -webkit-text-fill-color: var(--ink); transition: background-color 99999s; }
+
+.postcard__send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 10px;
+  background: #6d28d9;
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.25s, transform var(--dur-state) var(--ease-quint);
+}
+.postcard__send svg { width: 19px; height: 19px; transition: transform 0.35s var(--ease-quint); }
+.postcard__send:active { transform: scale(0.98); }
+.postcard__send:focus-visible { outline: 2px solid #6d28d9; outline-offset: 3px; }
+@media (hover: hover) {
+  .postcard__send:hover { background: #5b1fc0; }
+  .postcard__send:hover svg { transform: translateX(4px); }
+}
+
+/* ---- how it comes, and how it goes ----
+   No opacity in either: it would flatten the card, and both its sides would
+   show at once. */
+
+@keyframes card-in {
+  0% { transform: translate3d(12%, 26%, 0) rotateZ(9deg) rotateY(-180deg) scale(0.86); }
+  100% { transform: none; }
+}
+@keyframes card-out {
+  0% { transform: none; }
+  52% { transform: translateY(-2%) rotateY(180deg) scale(0.92); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  100% { transform: translate3d(95%, -150%, 0) rotateZ(-16deg) rotateY(200deg) scale(0.5); }
+}
+.postcard[data-step="leaving"] .postcard__card { animation: card-out 1.3s cubic-bezier(0.5, 0, 0.3, 1) both; }
+.postcard[data-step="gone"] .postcard__card { animation: none; visibility: hidden; }
+
+.postcard__note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  animation: note-in 0.6s var(--ease-quint) both;
+}
+@keyframes note-in { from { opacity: 0; transform: translateY(14px); } }
+.postcard__note p {
+  margin: 0;
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  outline: none;
+}
+.postcard__noteRow { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 22px; }
+.postcard__noteRow button {
+  padding: 14px 20px;
+  border: 1px solid rgba(244, 241, 234, 0.4);
+  border-radius: 10px;
+  background: rgba(20, 4, 62, 0.28);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.postcard__noteRow button:first-child { border-color: #fff; background: #fff; color: #4c1d95; }
+.postcard__note .postcard__noteSmall { font-size: 16px; font-weight: 400; letter-spacing: 0; line-height: 1.5; }
+.postcard__noteSmall a { color: inherit; text-underline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .postcard__card, .postcard__note { animation: none; }
+  .postcard__lean { transform: none; }
+}
+
+/* ---- side by side ---- */
+
+@media (min-width: 720px) {
+  .postcard { max-width: 800px; }
+  .postcard__back {
+    aspect-ratio: 1.5;
+    gap: 0 clamp(26px, 4%, 40px);
+    grid-template: "hi post" auto "msg post" auto "msg from" 1fr / minmax(0, 1.12fr) minmax(0, 1fr);
+    padding: 4.6%;
+  }
+  .postcard__back::before {
+    content: "";
+    position: absolute;
+    left: 53%;
+    top: 7%;
+    bottom: 7%;
+    width: 1.5px;
+    background: rgba(43, 26, 82, 0.2);
+  }
+  .postcard__message { height: auto; min-height: 0; align-self: stretch; }
+  .postcard__post { justify-self: end; }
+  .postcard__from { justify-content: flex-end; padding-top: 0; }
+  .postcard__front { font-size: clamp(130px, 17vw, 230px); }
+  .postcard__send { align-self: flex-end; }
+}
+
+@media (min-width: 1080px) {
+  .contactPage__content {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+    gap: clamp(36px, 4.5vw, 84px);
+  }
+  .contactPage__title { font-size: clamp(60px, 6.5vw, 116px); }
+  .postcard {
+    max-width: min(860px, calc((100svh - 170px) * 1.5));
+    margin-right: 0;
+  }
+}
+
+/* a narrow card: a smaller stamp, so the greeting keeps to one line */
+@media (max-width: 460px) {
+  .postcard__dear { white-space: nowrap; font-size: 22px; }
+  .postcard__post { zoom: 0.8; }
+}

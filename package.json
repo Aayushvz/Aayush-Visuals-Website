@@ -6,7 +6,7 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"components/contract/**/*.test.ts\" \"components/test/zhu/**/*.test.ts\" \"components/playground/descent/**/*.test.ts\" \"components/playground/city/**/*.test.ts\" \"lib/**/*.test.ts\""
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"components/contract/**/*.test.ts\" \"components/test/zhu/**/*.test.ts\" \"components/skills/**/*.test.ts\" \"components/about/**/*.test.ts\" \"components/contact/**/*.test.ts\" \"components/playground/descent/**/*.test.ts\" \"components/playground/city/**/*.test.ts\" \"lib/**/*.test.ts\""
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

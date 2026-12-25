@@ -10,13 +10,20 @@
 /* ---- 03 · Journey ---------------------------------------------------- */
 
 export type Milestone = {
-  /* the big number. Deliberately the loudest thing in the row. */
+  /* the big number. Deliberately the loudest thing on the card. */
   year: string;
   title: string;
   copy: string;
-  /* Art per year. The last entry closes the timeline on a real photograph
-     rather than an illustration, so the run ends in the present tense. */
-  image?: { src: string; alt: string };
+  /* the pack it comes in: its art in public/about/journey (made by
+     scripts/journey-art), whether the figure is cut out of its background,
+     and the colours the card is printed in */
+  art: string;
+  figure?: boolean;
+  alt: string;
+  paint: string;
+  /* the wall behind it, as a hex colour, since one runs into the next */
+  wall: string;
+  ink: string;
 };
 
 export const MILESTONES: Milestone[] = [
@@ -24,49 +31,85 @@ export const MILESTONES: Milestone[] = [
     year: "2020",
     title: "Visual Design",
     copy: "Lockdown was in full swing and, like every responsible teenager, I was spending most of my time playing games and watching YouTube. I started making gaming videos and reviews, which led to one very important problem: I wanted new skins and characters, and my parents did not believe in investing in my gaming career. So I learned Photoshop and made thumbnails, posters and banners for YouTubers to earn pocket money. The plan was to buy game skins. The unexpected side effect was that I started enjoying design.",
-    image: { src: "/about/journey/luffy.webp", alt: "Illustration: a figure with arms raised" },
+    art: "2020",
+    figure: true,
+    alt: "Illustration: a character in a straw hat",
+    paint: "#cf2f33",
+    wall: "#f8c6ba",
+    ink: "#fff6ea",
   },
   {
     year: "2021",
     title: "Wait, I actually like this?",
     copy: "What started as a way to fund my gaming habit slowly became a real thing. I started experimenting with motion graphics, branding and visual design, taking on freelance projects and working with real clients and a few well-known YouTubers. I was learning design the hard way: make something, realise it looks terrible, fix it, repeat. Somewhere in between all the terrible first drafts, I realised I might actually want to do this seriously.",
-    image: { src: "/about/journey/naruto.webp", alt: "Illustration: a figure in an orange cloak" },
+    art: "2021",
+    figure: true,
+    alt: "Illustration: a figure in an orange cloak",
+    paint: "#f59a23",
+    wall: "#fddcab",
+    ink: "#2b1402",
   },
   {
     year: "2022",
     title: "Getting curious",
     copy: "I was becoming less obsessed with making things look good and more curious about why they worked. I started exploring different areas of design and got increasingly interested in UI/UX. I began asking questions like “why is this button here?” and “why does this website make me angry?” — which, surprisingly, turned out to be useful questions for a designer.",
-    image: { src: "/about/journey/sasuke.webp", alt: "Illustration: a figure with two swords" },
+    art: "2022",
+    figure: true,
+    alt: "Illustration: a figure with two swords",
+    paint: "#2d3266",
+    wall: "#c4caee",
+    ink: "#fbf3e6",
   },
   {
     year: "2023",
     title: "VIT happened",
     copy: "Then I joined VIT, and design got a lot more serious. I was introduced to UI/UX and product design and finally understood that design was not just about making pretty screens. Through Entrepreneurship Cell, Gravitas and Riviera I got to work with large teams, different stakeholders and very questionable deadlines. I also started leading design teams, which taught me that managing designers is sometimes harder than designing itself.",
-    image: { src: "/about/journey/poster.webp", alt: "Poster illustration: painting over a wall" },
+    art: "2023",
+    alt: "Poster illustration: painting over a wall",
+    paint: "#f7c81e",
+    wall: "#fdeba9",
+    ink: "#1d1704",
   },
   {
     year: "2024",
     title: "Designing more than screens",
     copy: "I started taking my design outside college and into actual products. At Canvas & Co. I worked as a product designer and creative strategist, while also exploring projects like the Mike Tyson Invitational website. I started thinking more about products, users and business problems instead of just individual screens. Basically, Figma stopped being a drawing app and became a place where I overthink everything.",
-    image: { src: "/about/journey/suitcase.webp", alt: "Illustration: a sticker-covered case" },
+    art: "2024",
+    alt: "Illustration: a sticker-covered case",
+    paint: "#0f6fbd",
+    wall: "#bfe0f8",
+    ink: "#ffffff",
   },
   {
     year: "2025",
     title: "Starting from zero",
     copy: "I became a founding product designer at a college startup, which meant there was no existing product, no established design system and definitely no magical “make it good” button. I helped take the product from zero to one and learned how to make design decisions when there is not always a perfect answer. I also worked on projects like the Elevation Capital AI Adoption Report, which taught me that making complicated information understandable is its own kind of design challenge.",
-    image: { src: "/about/journey/signs.webp", alt: "Illustration: a cluster of road signs" },
+    art: "2025",
+    alt: "Illustration: a cluster of road signs",
+    paint: "#cfee1f",
+    wall: "#e5f6a4",
+    ink: "#161b04",
   },
   {
     year: "2026",
     title: "Wait, people are actually using this?",
     copy: "More recently I joined KPMG as a summer intern and worked on CPGRAMS, designing a chatbot experience for filing grievances. The challenge was to simplify a fairly complex process for a very diverse group of users. And then something pretty cool happened: the first version went live. After years of making things inside Figma, I finally got to see something I designed actually being used by real people. Slightly terrifying. Mostly exciting.",
-    image: { src: "/about/journey/zoro.webp", alt: "Illustration: a bound figure" },
+    art: "2026",
+    figure: true,
+    alt: "Illustration: a bound figure",
+    paint: "#19734a",
+    wall: "#c1e6cf",
+    ink: "#fbf6e6",
   },
   {
     year: "Today",
     title: "Still figuring it out",
     copy: "Six years ago I started designing because I wanted to buy gaming skins. Today I am still designing, just with slightly better reasons. I have gone from thumbnails and posters to UI/UX, product design, startups and real-world products. I still love visuals and making things look good, but now I am equally obsessed with how things work, why they work and whether they can work better. I do not really have a perfect five-year plan. I just want to keep making interesting things, breaking them a little, fixing them, and seeing where that takes me.",
-    image: { src: "/about/portrait-suit.webp", alt: "Aayush Raj today" },
+    art: "today",
+    alt: "Aayush Raj today",
+    paint: "#6d28d9",
+    wall: "#dac9fc",
+    ink: "#fdf7ff",
   },
 ];
 

@@ -5,7 +5,6 @@ import Cursor from "@/components/Cursor";
 import ZhuHero from "@/components/test/zhu/ZhuHero";
 import About from "@/components/About";
 import Statement from "@/components/Statement";
-import Process from "@/components/Process";
 import ProjectsSection from "@/components/ProjectsSection";
 import CuriosityStackSection from "@/components/curiosity-stack/CuriosityStackSection";
 import HomeContact from "@/components/HomeContact";
@@ -57,9 +56,6 @@ export default function Home() {
           <Statement />
           <DeferredServices />
           <ProjectsSection />
-          <div className="processStage">
-            <Process />
-          </div>
           <CuriosityStackSection />
           {/* the side projects: every live playground experiment, as a
               sideways row of cards */}

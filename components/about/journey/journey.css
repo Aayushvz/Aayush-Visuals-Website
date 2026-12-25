@@ -1,0 +1,304 @@
+/*
+  The journey: printed packs riding clouds through a sky.
+  How they fly is in JourneyPacks.tsx; the clouds, the plastic, the printed
+  dots and the cut-out figures come from scripts/journey-art.
+*/
+
+.abAct.abAct--journey {
+  padding: 0;
+}
+
+/* the wall: the colour of the pack being read, with a sky of the same drawn on it.
+   It stays put behind everything for as long as the packs last. */
+.packs {
+  position: relative;
+}
+.packs__wall {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  margin-bottom: -100vh;
+  overflow: hidden;
+  background: #f8c6ba;
+}
+.packs__sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.packs__stage {
+  position: relative;
+}
+.packs .packs__title {
+  position: relative;
+  margin: 0;
+  padding: clamp(112px, 17vh, 180px) var(--page-rail-inset) 84px;
+}
+
+.packs__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- one pack ---- */
+
+.pack {
+  position: relative;
+  perspective: 1500px;
+}
+
+/* it rocks about its foot, where it stands on the cloud */
+.pack__hung {
+  position: relative;
+  transform-origin: 50% 100%;
+}
+
+/* the cloud, in two halves with the foot of the pack between them. The canvas
+   is 1.4 packs wide. */
+.pack__cloud {
+  position: absolute;
+  left: -20%;
+  bottom: 0;
+  width: 140%;
+  aspect-ratio: 1400 / 330;
+  pointer-events: none;
+}
+.pack__cloud--back { translate: 0 46%; }
+.pack__cloud--front { z-index: 3; translate: 0 67%; }
+
+/* fog drifting by, nearer than anything else; only where the packs fly, as
+   anywhere else it would drift over the words */
+.packs__fog {
+  display: none;
+  position: absolute;
+  z-index: 40;
+  inset: auto 0 0;
+  height: 15vh;
+  overflow: hidden;
+  pointer-events: none;
+}
+.packs__fog::before,
+.packs__fog::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(100% + 1600px);
+  height: 100%;
+  background: url("/about/journey/fog.webp") 0 100% / 1600px 100% repeat-x;
+  animation: fog 46s linear infinite;
+}
+.packs__fog::after {
+  background-position-x: 700px;
+  opacity: 0.75;
+  animation: fog 78s linear infinite reverse;
+}
+@keyframes fog { to { transform: translate3d(-1600px, 0, 0); } }
+
+/* and the whole of it never quite keeps still */
+.packs__list .pack__hung {
+  animation: pack-float 5.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -1.7s);
+}
+@keyframes pack-float {
+  from { translate: 0 -5px; rotate: -0.35deg; }
+  to { translate: 0 6px; rotate: 0.35deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .packs__list .pack__hung,
+  .packs__fog::before,
+  .packs__fog::after { animation: none; }
+}
+
+.pack__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5em;
+  padding: 1.5em 1.4em 2.2em;
+  border-radius: 1.3em;
+  color: var(--ink);
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.1)), var(--paint);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.16),
+    0 2px 3px rgba(52, 26, 40, 0.28),
+    14px 30px 44px -12px rgba(52, 26, 40, 0.42);
+}
+
+.pack__dots {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url("/about/journey/dots.webp") center / cover no-repeat;
+  opacity: 0.15;
+  -webkit-mask: linear-gradient(90deg, transparent 46%, #000 74%);
+  mask: linear-gradient(90deg, transparent 46%, #000 74%);
+  pointer-events: none;
+}
+
+.pack__text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.pack__mark {
+  width: 5.4em;
+  height: auto;
+  margin-left: -0.05em;
+  color: inherit;
+}
+/* one ink on a printed card */
+.pack__mark path { fill: currentColor; }
+
+.pack__year {
+  margin-top: 0.12em;
+  font-size: 5em;
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pack__title {
+  margin: 0.45em 0 0;
+  font-size: 1.62em;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.pack__copy {
+  margin: 0.8em 0 0;
+  font-size: 1em;
+  line-height: 1.52;
+  text-wrap: pretty;
+}
+
+/* the art sits in a formed tray; the plastic is a picture of its own light */
+.pack__bubble {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  aspect-ratio: 620 / 720;
+}
+.pack__bubble img {
+  position: absolute;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.pack__back,
+.pack__figure {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pack__back { border-radius: 8.7% / 7.5%; }
+.pack__figure { filter: drop-shadow(0.35em 0.7em 0.5em rgba(20, 8, 24, 0.32)); }
+.pack__plastic {
+  left: -4.84%;
+  top: -4.17%;
+  width: 109.68%;
+  max-width: none;
+  height: 108.34%;
+  pointer-events: none;
+}
+
+/* ---- one under the other ---- */
+
+.packs__list {
+  display: grid;
+  gap: 132px;
+  padding: 0 var(--page-rail-inset) clamp(96px, 14vh, 150px);
+}
+.pack {
+  font-size: 16px;
+  width: min(100%, 430px);
+  margin-inline: auto;
+}
+@media (min-width: 700px) {
+  .pack { width: min(100%, 820px); }
+  .pack__card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+    gap: 2em;
+    padding: 1.8em 1.8em 2.4em;
+  }
+}
+
+/* on a phone the figure comes first, then its story */
+@media (max-width: 699px) {
+  .pack__bubble { order: -1; }
+  .pack__dots {
+    -webkit-mask: linear-gradient(#000 38%, transparent 62%);
+    mask: linear-gradient(#000 38%, transparent 62%);
+    background-size: auto 100%;
+  }
+}
+
+/* ---- flying past, one at a time ---- */
+
+@media (min-width: 1080px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  .packs {
+    --title: clamp(56px, 9.6vh, 104px);
+    /* under the menu comes the title, and the packs have what is left, less
+       the cloud below them */
+    --under: calc(94px + var(--title) + 14px);
+    --room: calc(100vh - var(--under));
+    --ph: min(calc((var(--room) - 14px) / 1.17), 700px, 45vw);
+    --pw: calc(var(--ph) * 1.78);
+    height: calc(100vh + (var(--count) - 1) * 72vh);
+  }
+  .packs__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .packs .packs__title {
+    position: absolute;
+    z-index: 0;
+    left: 0;
+    top: 94px;
+    padding: 0 var(--page-rail-inset);
+    font-size: var(--title);
+    line-height: 0.95;
+  }
+  .packs__list {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: calc(var(--under) + (var(--room) - var(--ph) * 1.17) * 0.42);
+    display: block;
+    padding: 0;
+  }
+  .pack {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--pw);
+    height: var(--ph);
+    margin: 0 0 0 calc(var(--pw) / -2);
+    font-size: calc(var(--ph) / 31.6);
+    transform: translateX(calc(var(--i) * var(--pw)));
+    will-change: transform;
+  }
+  .packs__fog { display: block; }
+  .pack__hung { will-change: transform; }
+  .pack__card {
+    height: var(--ph);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2.2em;
+    padding: 1.7em 1.7em 2.3em 1.9em;
+  }
+  .pack__bubble { width: auto; height: calc(var(--ph) - 4.1em); }
+  .pack__year { font-size: 5.6em; }
+  /* the year at the top of the card, the story at the foot of it */
+  .pack__title { margin-top: auto; }
+}

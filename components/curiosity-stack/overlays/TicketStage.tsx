@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { MOVIES_ARCHIVE } from "@/data/curiosity-stack";
 
@@ -85,11 +85,38 @@ const GROUND = Array.from({ length: 22 }, (_, n) => {
   return d;
 }).join("");
 
+/*
+  The paper's picture is also the ticket's outline, so without it there is
+  only ink, and every film in the pile shows through the one on top. The
+  tickets wait for it; if it never comes they are cut from plain card.
+*/
+function usePaper() {
+  const [paper, setPaper] = useState<"wait" | "ready" | "plain">("wait");
+  useLayoutEffect(() => {
+    const img = new Image();
+    img.src = "/stack/ticket.webp";
+    if (img.complete && img.naturalWidth) return setPaper("ready");
+    const slow = window.setTimeout(() => setPaper("plain"), 4000);
+    const done = (to: "ready" | "plain") => () => {
+      window.clearTimeout(slow);
+      setPaper(to);
+    };
+    img.onload = done("ready");
+    img.onerror = done("plain");
+    return () => {
+      window.clearTimeout(slow);
+      img.onload = img.onerror = null;
+    };
+  }, []);
+  return paper;
+}
+
 /** @param upright on a phone the ticket stands on its end, and can be flicked away */
 export default function TicketStage({ upright = false }: { upright?: boolean }) {
   const movies = MOVIES_ARCHIVE.movies;
   const n = movies.length;
   const reduce = useReducedMotion();
+  const paper = usePaper();
   const [i, setI] = useState(0);
   const was = useRef(0);
   const m = movies[i];
@@ -107,7 +134,7 @@ export default function TicketStage({ upright = false }: { upright?: boolean }) 
         if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
       }}
     >
-      <div className="tkPile">
+      <div className="tkPile" data-paper={paper}>
         {movies.map((f, k) => {
           const slot = (k - i + n) % n;
           const last = (k - was.current + n) % n;

@@ -1,231 +1,101 @@
 /*
-  The arcade cabinet. Every selector sits under .pg-scope so none of
-  this can reach the rest of the portfolio, and the look follows the
-  same rules as gameboy.css: hard bevels, no blur, no radius worth
-  mentioning.
+  The cabinet. On a wide screen the numbers stand beside the picture; on a
+  phone they run along the top and the buttons sit under the thumbs. The
+  picture always gets whatever room is left, and is never cropped.
 */
+.pg-scope .cty-over--arc { padding: 0; background: rgba(6, 7, 18, 0.93); }
+.pg-scope .cty-modal--arc { width: 100%; height: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.pg-scope .arc { position: relative; box-sizing: border-box; display: grid; grid-template: "bar bar" auto "side screen" minmax(0, 1fr) / 190px minmax(0, 1fr); gap: 18px 26px; width: min(1180px, 100%); height: min(860px, 100%); margin: auto; padding: calc(var(--st) + 6px) calc(var(--sr) + 6px) calc(var(--sb) + 10px) calc(var(--sl) + 6px); }
+.pg-scope .arc__bar { grid-area: bar; display: flex; align-items: center; gap: 16px; min-width: 0; }
+.pg-scope .arc__bar h2 { font: clamp(15px, 2.1vw, 26px) / 1.3 var(--px); color: var(--amber); text-shadow: 0 3px 0 #8a4a12; min-width: 0; }
+.pg-scope .arc__tools { margin-left: auto; display: flex; gap: 14px; }
+.pg-scope .arc__tools .cty-btn { box-shadow: var(--frame); }
+.pg-scope .arc__tools .cty-btn:disabled { opacity: 0.4; cursor: default; }
+.pg-scope .arc__tools .arc__x { background: #d6273c; color: #fff; }
 
-.pg-scope .arc {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgba(6, 8, 20, 0.9);
+.pg-scope .arc__side { grid-area: side; margin: 0; display: flex; flex-direction: column; gap: 24px; padding-top: 6px; }
+.pg-scope .arc__side dt { color: var(--soft); font-size: 15px; line-height: 1.3; }
+.pg-scope .arc__side dd { margin: 5px 0 0; font: 16px/1.3 var(--px); font-variant-numeric: tabular-nums; }
+.pg-scope .arc__score dd { font-size: 26px; color: var(--amber); }
+.pg-scope .arc__best { margin-top: auto; }
+
+.pg-scope .arc__screen { grid-area: screen; position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; outline: none; touch-action: none; cursor: crosshair; }
+.pg-scope .arc__screen canvas { display: block; background: #07060f; box-shadow: 0 0 0 4px var(--ink), 0 0 0 9px var(--panel-hi), 0 0 0 13px var(--ink), 0 0 70px rgba(110, 120, 255, 0.24); }
+.pg-scope .arc:not([data-phase="play"]) canvas { filter: brightness(0.42) blur(2px); }
+.pg-scope .arc__card { position: absolute; inset: auto; width: min(430px, calc(100% - 24px)); max-height: calc(100% - 16px); overflow: auto; display: grid; gap: 14px; justify-items: stretch; padding: 24px; background: var(--panel); box-shadow: var(--frame); text-align: center; cursor: default; animation: cty-open 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) both; touch-action: auto; }
+.pg-scope .arc__card h3 { font: 20px/1.4 var(--px); color: var(--amber); }
+.pg-scope .arc__goal { font-size: 18px; line-height: 1.45; font-weight: 600; text-wrap: balance; }
+.pg-scope .arc__how { display: grid; gap: 10px; text-align: left; color: var(--soft); font-size: 15.5px; line-height: 1.4; padding: 4px 0 6px !important; }
+.pg-scope .arc__how li { padding-left: 14px; position: relative; }
+.pg-scope .arc__how li::before { content: ""; position: absolute; left: 0; top: 8px; width: 5px; height: 5px; background: var(--amber); }
+.pg-scope .arc__how span { display: inline-flex; gap: 4px; margin-right: 9px; vertical-align: middle; }
+.pg-scope .arc__final { font: 34px/1.2 var(--px); color: var(--cream); }
+.pg-scope .arc__final span { display: block; font: 500 15px/1.6 var(--font-primary); color: var(--soft); }
+.pg-scope .arc__was { color: var(--soft); }
+.pg-scope .arc .arc__go, .pg-scope .arc .arc__alt { min-height: 48px; padding: 14px 18px; font: 12px/1.4 var(--px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.28), inset 0 -4px 0 rgba(0, 0, 0, 0.26); transition: translate 0.08s, background-color 0.12s; }
+.pg-scope .arc .arc__go { background: var(--amber); color: var(--ink); }
+.pg-scope .arc .arc__alt { background: var(--panel-hi); color: var(--cream); }
+.pg-scope .arc .arc__go:active, .pg-scope .arc .arc__alt:active { translate: 0 3px; }
+@media (hover: hover) {
+  .pg-scope .arc .arc__go:hover { background: #ffd978; }
+  .pg-scope .arc .arc__alt:hover { background: #3c4a92; }
 }
 
-.pg-scope .arc__cabinet {
-  width: min(560px, 100%);
-  max-height: calc(100dvh - 32px);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  background: #141a32;
-  box-shadow:
-    inset 2px 2px 0 rgba(255, 255, 255, 0.16),
-    inset -2px -2px 0 rgba(0, 0, 0, 0.6),
-    0 0 0 2px #0a0c1e,
-    0 14px 36px rgba(0, 0, 0, 0.6);
+/* ── thumbs ── */
+.pg-scope .arc__pad { grid-area: pad; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 0 6px; }
+.pg-scope .arc__dirs { display: grid; grid-template: repeat(3, 52px) / repeat(3, 52px); }
+.pg-scope .arc__dirs--sides { grid-template: 64px / 78px 78px; gap: 12px; }
+.pg-scope .arc .arc__dirs button { position: relative; background: #2a3160; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.16), inset 0 -4px 0 rgba(0, 0, 0, 0.3); touch-action: none; }
+.pg-scope .arc__dirs--four [data-k="up"] { grid-area: 1/2; }
+.pg-scope .arc__dirs--four [data-k="left"] { grid-area: 2/1; }
+.pg-scope .arc__dirs--four [data-k="right"] { grid-area: 2/3; }
+.pg-scope .arc__dirs--four [data-k="down"] { grid-area: 3/2; }
+.pg-scope .arc__dirs--four::after { content: ""; grid-area: 2/2; background: #2a3160; }
+.pg-scope .arc__dirs button::after { content: ""; position: absolute; left: 50%; top: 50%; border: 8px solid transparent; border-bottom: 11px solid var(--cream); translate: -50% -72%; }
+.pg-scope .arc__dirs [data-k="down"]::after { rotate: 180deg; translate: -50% -28%; }
+.pg-scope .arc__dirs [data-k="left"]::after { rotate: -90deg; translate: -68% -50%; }
+.pg-scope .arc__dirs [data-k="right"]::after { rotate: 90deg; translate: -32% -50%; }
+.pg-scope .arc .arc__dirs button:active { background: var(--amber); }
+.pg-scope .arc__btns { display: grid; grid-auto-flow: column; gap: 12px; margin-left: auto; }
+/* three buttons make a triangle, so they fit beside the arrows */
+.pg-scope .arc__btns:has(:nth-child(3)) { grid-auto-flow: row; grid-template-columns: auto auto; gap: 8px 12px; }
+.pg-scope .arc__btns:has(:nth-child(3)) :first-child { grid-column: 2; }
+.pg-scope .arc .arc__btns button { width: 66px; height: 66px; border-radius: 50%; font: 8.5px/1 var(--px); background: #d6273c; color: #fff; box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.24), inset 0 -5px 0 rgba(0, 0, 0, 0.3); touch-action: none; }
+.pg-scope .arc .arc__btns [data-k="b"] { background: #e0812a; }
+.pg-scope .arc .arc__btns [data-k="c"] { background: #2f9e6e; }
+.pg-scope .arc .arc__btns button:active { translate: 0 3px; filter: brightness(1.2); }
+
+/* a phone held upright, or any narrow window */
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  .pg-scope .arc { grid-template: "bar" auto "side" auto "screen" minmax(0, 1fr) "pad" auto / minmax(0, 1fr); gap: 14px; padding: calc(var(--st)) 16px var(--sb); height: 100%; }
+  .pg-scope .arc__bar h2 { font-size: 15px; }
+  .pg-scope .arc__tools { gap: 12px; }
+  .pg-scope .arc__side { flex-direction: row; justify-content: space-between; gap: 12px; padding: 0 2px; }
+  .pg-scope .arc__side dt { font-size: 13px; }
+  .pg-scope .arc__side dd, .pg-scope .arc__score dd { margin-top: 3px; font-size: 11px; line-height: 1.4; white-space: nowrap; }
+  .pg-scope .arc__best { margin: 0; }
+  .pg-scope .arc__card { padding: 20px 18px; }
+  .pg-scope .arc__goal { font-size: 17px; }
 }
-
-.pg-scope .arc__top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+/* a phone on its side: thumbs either side of the picture */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .pg-scope .arc { grid-template: "bar" auto "screen" minmax(0, 1fr) / minmax(0, 1fr); gap: 16px; padding-top: 10px; padding-bottom: 16px; }
+  .pg-scope .arc__bar h2 { font-size: 13px; }
+  .pg-scope .arc__tools .cty-btn { width: 36px; height: 36px; }
+  .pg-scope .arc__side { grid-area: auto; position: absolute; top: 52px; left: calc(var(--sl) + 6px); display: grid; grid-template-columns: auto auto; gap: 7px 16px; padding: 0; }
+  .pg-scope .arc__dirs { grid-template: repeat(3, 44px) / repeat(3, 44px); }
+  .pg-scope .arc__dirs--sides { grid-template: 58px / 66px 66px; }
+  .pg-scope .arc__side dt { font-size: 11px; }
+  .pg-scope .arc__side dd, .pg-scope .arc__score dd { margin: 0; font-size: 10px; white-space: nowrap; }
+  .pg-scope .arc__best { display: none; }
+  .pg-scope .arc__pad { grid-area: auto; position: absolute; inset: auto calc(var(--sl) + 4px) calc(var(--sb) + 4px); pointer-events: none; }
+  .pg-scope .arc__pad > * { pointer-events: auto; }
+  .pg-scope .arc__btns { flex-direction: column-reverse; }
+  .pg-scope .arc .arc__btns button { width: 58px; height: 58px; }
+  .pg-scope .arc__card { padding: 14px 18px; gap: 10px; }
+  .pg-scope .arc__goal { font-size: 15px; }
+  .pg-scope .arc__how { gap: 4px; font-size: 14px; }
 }
-
-.pg-scope .arc__ident {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.pg-scope .arc__title {
-  font-family: var(--pg-arcade), ui-monospace, monospace;
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  color: #ffd79a;
-  text-shadow: 2px 2px 0 #0a0c1e;
-}
-
-.pg-scope .arc__sub {
-  font-family: ui-monospace, monospace;
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  color: rgba(202, 213, 236, 0.6);
-}
-
-.pg-scope .arc__scores {
-  display: flex;
-  gap: 14px;
-  margin: 0 0 0 auto;
-}
-
-.pg-scope .arc__scoreCell {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-}
-
-.pg-scope .arc__scoreCell dt {
-  font-family: ui-monospace, monospace;
-  font-size: 8px;
-  letter-spacing: 0.14em;
-  color: rgba(202, 213, 236, 0.55);
-}
-
-.pg-scope .arc__scoreCell dd {
-  margin: 0;
-  font-family: var(--pg-arcade), ui-monospace, monospace;
-  font-size: 12px;
-  color: #59e8ff;
-}
-
-.pg-scope .arc__exit {
-  flex: none;
-  padding: 7px 12px;
-  border: 0;
-  background: #b5202c;
-  color: #fff;
-  font-family: var(--pg-arcade), ui-monospace, monospace;
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  box-shadow:
-    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.3),
-    inset -1.5px -1.5px 0 rgba(0, 0, 0, 0.5);
-}
-
-.pg-scope .arc__exit:hover {
-  background: #e62838;
-}
-
-.pg-scope .arc__screen {
-  position: relative;
-  background: #0b1020;
-  box-shadow:
-    inset 2px 2px 0 rgba(0, 0, 0, 0.7),
-    inset -1px -1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.pg-scope .arc__game {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-}
-
-.pg-scope .arc__canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  /* the whole point: no smoothing, so the pixel grid stays a pixel grid */
-  image-rendering: pixelated;
-}
-
-.pg-scope .arc__gameOver {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 14px;
-  background: rgba(6, 8, 20, 0.82);
-}
-
-.pg-scope .arc__gameOver p {
-  margin: 0;
-  font-family: var(--pg-arcade), ui-monospace, monospace;
-  font-size: 14px;
-  color: #ffd79a;
-  text-shadow: 2px 2px 0 #0a0c1e;
-}
-
-.pg-scope .arc__gameOver button {
-  padding: 9px 16px;
-  border: 0;
-  background: #1f274a;
-  color: #fdf6e3;
-  font-family: var(--pg-arcade), ui-monospace, monospace;
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  box-shadow:
-    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.22),
-    inset -1.5px -1.5px 0 rgba(0, 0, 0, 0.55);
-}
-
-.pg-scope .arc__gameOver button:hover {
-  background: #2c3766;
-  color: #59e8ff;
-}
-
-.pg-scope .arc__hint {
-  margin: 0;
-  text-align: center;
-  font-family: ui-monospace, monospace;
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  color: rgba(202, 213, 236, 0.5);
-}
-
-.pg-scope .arc__hint kbd {
-  font: inherit;
-  padding: 1px 4px;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-/* ── the on-screen pad ────────────────────────────────────────────
-   Keyed on width as well as pointer type: a desktop browser at phone
-   width is how most people check a responsive layout, and gating on
-   `pointer: coarse` alone means the pad never appears there. */
-
-.pg-scope .arc__pad {
-  display: none;
-}
-
-@media (pointer: coarse), (max-width: 760px) {
-  .pg-scope .arc__pad {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    padding-top: 10px;
-  }
-
-  .pg-scope .arc__padBtn {
-    width: 56px;
-    height: 44px;
-    border: 0;
-    background: #1f274a;
-    color: #cad5ec;
-    font-family: ui-monospace, monospace;
-    font-size: 14px;
-    cursor: pointer;
-    touch-action: none;
-    -webkit-tap-highlight-color: transparent;
-    box-shadow:
-      inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.22),
-      inset -1.5px -1.5px 0 rgba(0, 0, 0, 0.55);
-  }
-
-  .pg-scope .arc__padBtn--wide {
-    width: 92px;
-    font-size: 9px;
-    letter-spacing: 0.1em;
-  }
-
-  .pg-scope .arc__padBtn:active {
-    background: #2c3766;
-    color: #59e8ff;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .pg-scope .arc__exit,
-  .pg-scope .arc__gameOver button {
-    transition: none;
-  }
+  .pg-scope .arc__card { animation: none; }
 }

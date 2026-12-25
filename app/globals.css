@@ -1022,10 +1022,16 @@ html.has-cursor .cursorRing {
   margin-top: 0;
 }
 
+/* one screen for the Statement to rise through, plus a still stretch of one
+   scroll first, in which About simply stays where it is */
 .zh--embedded + .aboutStage::after {
   content: "";
   display: block;
-  height: 100vh;
+  height: calc(100vh + var(--about-hold));
+}
+.zh--embedded + .aboutStage { --about-hold: 100vh; }
+@media (max-width: 760px) {
+  .zh--embedded + .aboutStage { --about-hold: 60vh; }
 }
 
 .zh--embedded + .aboutStage .about {
@@ -1814,703 +1820,6 @@ html.has-cursor .cursorRing {
   }
 }
 
-/* ---------- process ---------- */
-
-/*
-  130vh, down from 230.
-
-  The section's height IS its scroll cost, and 230 was counting the pane's
-  own 100vh twice. The sticky child sits at the top of the flow, so it pins
-  the moment the section reaches the top of the viewport and stays pinned
-  until the section's bottom reaches the bottom — height minus 100vh, which
-  at 230 was 130vh of motionless dial before the panel even began to move.
-  The entrance runs off an IntersectionObserver and is finished before the
-  pin starts, so all of that read as one dead screen of scrolling.
-
-  What the section actually needs: 100vh for Capabilities' pull-up, which is
-  the distance this panel slides away over the wallet scene and is fixed,
-  plus 30vh of dwell on the pinned dial. 130.
-*/
-.process {
-  position: relative;
-  /* the same light ground the rest of the page uses, rather than its own
-     near-white; it sat one step lighter than everything around it */
-  background: var(--cream);
-  /* overflow: visible — sticky child needs this; clipping is on .process__sticky */
-  min-height: 130vh;
-  z-index: 2;
-}
-
-/* Sticky viewport — pins while user scrolls through the 250vh driver above */
-.process__sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow: hidden;
-  /* the pane covers the section, so THIS is the colour you actually see -
-     setting it on .process alone left the old near-white painting over it */
-  background: var(--cream);
-  display: flex;
-  flex-direction: column;
-}
-
-.process__inner {
-  /* the pane is a 100vh sticky; the composition is radial, so it centres in
-     whatever height is left under the torn edge rather than sitting on a
-     fixed top padding */
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: min(1320px, calc(100vw - 240px));
-  margin-inline: auto;
-  /* the floor is the torn edge's own height plus clearance — a satellite must
-     never surface into the dark band carried down from Statement */
-  padding-top: clamp(84px, 10vh, 116px);
-  padding-bottom: clamp(14px, 3vh, 40px);
-}
-
-/* ---------- the dial ----------
-   One polar field. Every satellite is placed as a fraction of --hx / --hy
-   rather than in pixels, so the whole arrangement scales as one object and
-   the phases can be reordered by editing two numbers in Process.tsx. */
-.procHalo {
-  /*
-    Three sizes, and only one of them is free.
-
-    --ring is the input; both radii are derived from it, which is what stops a
-    satellite from wandering over the ticks at some in-between viewport. The
-    vertical radius is a fixed multiple, so the whole composition is
-    1.06 × --ring + 112px tall and can be checked against the pane in one
-    line. The horizontal one takes whichever is larger of that derivation and
-    a viewport-width clamp, so a wide window spreads out rather than leaving
-    the satellites huddled round a small dial.
-
-    --ring is capped on width as well as height for the same reason: a
-    satellite sits at 0.68 of --hx plus its own label, so an unconstrained
-    dial on a tall narrow window pushes the right-hand pills off the rail.
-  */
-  --ring: clamp(260px, min(56vh, 34vw), 520px);
-  --hx: max(calc(var(--ring) * 0.82 + 24px), clamp(240px, 27vw, 430px));
-  --hy: calc(var(--ring) * 0.53 + 34px);
-
-  position: relative;
-  width: 100%;
-  max-width: calc(var(--hx) * 2 + 400px);
-  height: calc(var(--hy) * 2 + 72px);
-  display: grid;
-  place-items: center;
-}
-
-/* Dial and claim, locked together. On the desktop field the hub is the one
-   in-flow child of a centred grid, so hub centre and field centre are the
-   same point and this changes nothing; on a phone it is what keeps the ring
-   on the headline once the satellites unroll into a list underneath. */
-.procHalo__hub {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-
-/*
-  The dial dissolves leftward.
-
-  It is masked rather than drawn as a partial arc: the ticks, the ambient arc
-  and the lead all live inside this box, so one gradient takes care of all
-  three and the geometry underneath stays a complete circle — the satellites
-  are still placed against a full 360, they simply stand on a part of it that
-  has faded out. The angle is a couple of degrees off horizontal so the top
-  and bottom of the arc do not end on the same vertical line.
-*/
-.procHalo__ring {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--ring);
-  height: var(--ring);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(
-    96deg,
-    transparent 2%,
-    rgba(0, 0, 0, 0.09) 20%,
-    rgba(0, 0, 0, 0.5) 44%,
-    rgba(0, 0, 0, 0.9) 66%,
-    #000 80%
-  );
-  mask-image: linear-gradient(
-    96deg,
-    transparent 2%,
-    rgba(0, 0, 0, 0.09) 20%,
-    rgba(0, 0, 0, 0.5) 44%,
-    rgba(0, 0, 0, 0.9) 66%,
-    #000 80%
-  );
-}
-
-.procHalo__ringSvg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Ticks arrive one after another clockwise from the top, which is the same
-   direction the sequence reads in. 15ms apart: 72 of them, so the sweep is
-   just over a second — long enough to be a sweep, short enough that the
-   satellites can start dealing behind it. */
-.procHalo__tick {
-  stroke: rgba(31, 31, 31, 0.34);
-  stroke-width: 1;
-  stroke-linecap: round;
-  opacity: 0;
-  transition: opacity 0.4s ease calc(var(--t) * 15ms + 0.22s);
-}
-
-/* where a phase begins — accent, because these three are the only ticks on
-   the dial that mean anything */
-.procHalo__tick--major {
-  stroke: var(--purple);
-  stroke-width: 1.6;
-}
-
-.process--shown .procHalo__tick {
-  opacity: 1;
-}
-
-/*
-  The ambient arc: a conic gradient masked down to the width of the tick ring
-  so it reads as light travelling along the dial rather than a rotating disc.
-  26s per revolution — slow enough that you notice it only if you stop and
-  look, which is the point. AnimationBudget pauses it off-screen.
-*/
-.procHalo__sweep {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    rgba(124, 58, 237, 0) 0deg,
-    rgba(124, 58, 237, 0) 244deg,
-    rgba(124, 58, 237, 0.3) 342deg,
-    rgba(124, 58, 237, 0) 360deg
-  );
-  -webkit-mask-image: radial-gradient(closest-side, transparent 0 84%, #000 88%, #000 92%, transparent 96%);
-  mask-image: radial-gradient(closest-side, transparent 0 84%, #000 88%, #000 92%, transparent 96%);
-  opacity: 0;
-  transition: opacity 0.8s ease 1.5s;
-}
-
-.process--shown .procHalo__sweep {
-  opacity: 1;
-  animation: procSweep 26s linear infinite;
-}
-
-@keyframes procSweep {
-  to { transform: rotate(360deg); }
-}
-
-/* The lead. One revolution on entry, then gone — it exists to say which way
-   round the sequence runs, and a permanent orbiting dot would say it forever. */
-.procHalo__pen {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
-
-.process--shown .procHalo__pen {
-  animation: procPenOrbit 1.5s var(--ease-expo) 0.25s both;
-}
-
-.procHalo__penDot {
-  position: absolute;
-  top: 12%;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px 0 0 -3.5px;
-  border-radius: 50%;
-  background: var(--purple);
-  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.13);
-}
-
-@keyframes procPenOrbit {
-  0% { transform: rotate(0deg); opacity: 0; }
-  9% { opacity: 1; }
-  84% { opacity: 1; }
-  100% { transform: rotate(360deg); opacity: 0; }
-}
-
-/* ---------- the fading sheet ----------
-   Every chip in this section is a label sitting on a white sheet that
-   dissolves out from under it to the right. The sheet is its own element
-   rather than a background on the chip, because the chip's text has to stay
-   at full strength while the surface under it goes.
-
-   The padding is not decoration either: a mask clips to the border box, so a
-   sheet at inset 0 would have its own drop shadow sliced off square on three
-   sides. The wrapper is inflated, the shadow is drawn on the inner rectangle,
-   and the gradient is measured across the inflated box — which is why the
-   stops read 53%/83% rather than the 55%/95% they represent on the chip
-   itself. Those two numbers hold to within half a percent across every label
-   length in the section. */
-.procSheet {
-  position: absolute;
-  inset: -26px -36px;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, #000 0 53%, transparent 83%);
-  mask-image: linear-gradient(90deg, #000 0 53%, transparent 83%);
-}
-
-.procSheet::before {
-  content: "";
-  position: absolute;
-  inset: 26px 36px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(31, 31, 31, 0.05), 0 10px 26px rgba(31, 31, 31, 0.09);
-  transition: box-shadow var(--dur-hover) ease;
-}
-
-/* ---------- the claim in the middle ---------- */
-.procHalo__core {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  /* Measured off the dial rather than the viewport, because the dial is what
-     it has to stay inside: at 0.83 the headline's widest line still clears
-     the tick ring at the height it sits, at every size the polar layout
-     runs. A viewport-based cap drifts out of step with --ring and starts
-     pushing words under the ticks somewhere in the middle of the range. */
-  max-width: calc(var(--ring) * 0.83);
-}
-
-.procHalo__eyebrow {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  /* even now that the accent dot has gone — the left inset only existed to
-     sit the dot in from the cap */
-  padding: 5px 15px;
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 0.005em;
-  /* 7.4:1 on the sheet */
-  color: #4f4f4f;
-  opacity: 0;
-  translate: 0 8px;
-  transition: opacity 0.5s var(--ease-quint), translate 0.6s var(--ease-expo);
-}
-
-.procHalo__eyebrow .procSheet {
-  inset: -20px -28px;
-}
-
-.procHalo__eyebrow .procSheet::before {
-  inset: 20px 28px;
-  box-shadow: 0 1px 2px rgba(31, 31, 31, 0.04), 0 6px 16px rgba(31, 31, 31, 0.07);
-}
-
-/* above the sheet, which is a sibling rather than a background */
-.procHalo__eyebrowLabel {
-  position: relative;
-  z-index: 1;
-}
-
-.process--shown .procHalo__eyebrow {
-  opacity: 1;
-  translate: 0 0;
-}
-
-.process__heading {
-  margin: clamp(14px, 2vh, 22px) 0 0;
-  font-size: clamp(30px, 3.4vw, 52px);
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 0.98;
-  color: var(--ink);
-  text-wrap: balance;
-  opacity: 0;
-  translate: 0 0.32em;
-  transition: opacity 0.6s var(--ease-quint) 0.06s, translate 0.7s var(--ease-expo) 0.06s;
-}
-
-.process--shown .process__heading {
-  opacity: 1;
-  translate: 0 0;
-}
-
-/*
-  The primary button, at three quarters.
-
-  It is the same control as the one closing Selected Projects, but that one
-  ends a full-width ledger and this one sits inside a dial with seven chips
-  around it — at full size it was the heaviest object in a composition where
-  the headline is supposed to be. Every dimension comes off --ext-h except
-  the handful the source hard-codes (both radii, the glyph, the conveyor
-  pitch), which is why those four are restated here rather than left to
-  scale on their own.
-*/
-.procHalo__cta .extCta {
-  --ext-h: 39px;
-  --ext-pad: 5px;
-  --ext-stroke-w: 2.25px;
-  gap: 10px;
-  padding: var(--ext-pad) 17px var(--ext-pad) var(--ext-pad);
-  border-radius: 9px;
-  font-size: 0.74rem;
-}
-
-.procHalo__cta .extCta::after {
-  border-radius: 9px;
-}
-
-/*
-  This one stays at 39px, and it is the only target on the site that does.
-
-  It is deliberately three quarters the size of the button closing Selected
-  Projects - it sits inside a dial of seven chips and at full height it
-  outweighed the headline it is under. Extending the hit area with a
-  pseudo-element is the usual answer and does not work here: .extCta carries
-  overflow: hidden for the fill's clip animation, so anything drawn outside
-  its box is clipped away. It was tried and measured doing nothing.
-
-  Growing the button would undo a composition decision to buy five pixels,
-  so it is left as it is: past the 24px WCAG minimum, under the 44px
-  enhanced target, and noted here rather than quietly forgotten.
-*/
-
-.procHalo__cta .extCta__fill {
-  clip-path: inset(
-    var(--ext-pad) calc(100% - var(--ext-h) + var(--ext-pad)) var(--ext-pad)
-      var(--ext-pad) round 6px
-  );
-}
-
-.procHalo__cta .extCta__glyph {
-  width: 13px;
-  height: 13px;
-}
-
-.procHalo__cta .extCta__marchTrack {
-  --ext-pitch: 23px;
-}
-
-.procHalo__cta .extCta__marchTrack .extCta__glyph {
-  margin-right: calc(var(--ext-pitch) - 13px);
-}
-
-@media (hover: hover) {
-  .procHalo__cta .extCta:hover .extCta__fill {
-    clip-path: inset(0 0 0 0 round 9px);
-  }
-}
-
-/* the two labels the button carries; CSS shows exactly one, so whichever is
-   displayed is the one the button is named by */
-.procHalo__ctaShort {
-  display: none;
-}
-
-.procHalo__cta {
-  /* further off the headline than the reference sets it: the button is
-     smaller now, and a small object needs more air around it to keep
-     reading as the one thing to press */
-  margin-top: clamp(28px, 4.2vh, 46px);
-  opacity: 0;
-  translate: 0 10px;
-  transition: opacity 0.5s var(--ease-quint) 0.18s, translate 0.6s var(--ease-expo) 0.18s;
-}
-
-.process--shown .procHalo__cta {
-  opacity: 1;
-  translate: 0 0;
-}
-
-/* ---------- the satellites ---------- */
-.procHalo__orbit {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.procStep {
-  position: absolute;
-  left: calc(50% + var(--px) * var(--hx));
-  top: calc(50% + var(--py) * var(--hy));
-}
-
-/* which edge of the pill is pinned to the point — pills never grow back
-   across the headline */
-.procStep--l { transform: translateY(-50%); }
-.procStep--r { transform: translate(-100%, -50%); }
-
-/*
-  Tile gradients.
-
-  Seven distinct tiles, but only three families: the two Discover satellites
-  are warm, the three Design ones are violet, the two Deliver ones are green.
-  They run clockwise in that order, so the arc reads as three coloured
-  stretches without needing a legend underneath to say so — the grouping is
-  in the sequence, which is where it was always true.
-*/
-.procStep[data-tone="amber"] { --g1: #ffb45f; --g2: #f0812c; --gs: 240, 129, 44; }
-.procStep[data-tone="orange"] { --g1: #ff9a5c; --g2: #e8632a; --gs: 232, 99, 42; }
-.procStep[data-tone="violet"] { --g1: #a78bfa; --g2: #7c3aed; --gs: 124, 58, 237; }
-.procStep[data-tone="indigo"] { --g1: #8f97ff; --g2: #5b4fe0; --gs: 91, 79, 224; }
-.procStep[data-tone="plum"] { --g1: #c689fb; --g2: #9333ea; --gs: 147, 51, 234; }
-.procStep[data-tone="emerald"] { --g1: #52e0a4; --g2: #10a06b; --gs: 16, 160, 107; }
-.procStep[data-tone="teal"] { --g1: #54d6cb; --g2: #0e9384; --gs: 14, 147, 132; }
-
-/*
-  Drift lives on its own element.
-
-  The pill's entrance animates `translate` and `scale`, hover animates
-  `transform`, and the ambient float needs `transform` too — three things on
-  one box would fight. Splitting the float onto a wrapper means each layer
-  owns one property and none of them cancel.
-*/
-.procStep__drift {
-  display: block;
-}
-
-.process--shown .procStep__drift {
-  animation: procDrift calc(6.4s + var(--i) * 0.8s) var(--ease-inout)
-    calc(1.3s + var(--i) * 0.22s) infinite alternate;
-}
-
-@keyframes procDrift {
-  from { transform: translateY(0); }
-  to { transform: translateY(5px); }
-}
-
-.procStep__pill {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  padding: 7px 18px 7px 7px;
-  white-space: nowrap;
-  font-size: clamp(13.5px, 1.05vw, 16px);
-  font-weight: 500;
-  letter-spacing: -0.008em;
-  line-height: 1.2;
-  /* 14.6:1 on the sheet */
-  color: #262626;
-  opacity: 0;
-  translate: 0 10px;
-  scale: 0.94;
-  transition:
-    opacity 0.5s var(--ease-quint) calc(0.3s + var(--i) * 0.085s),
-    translate 0.6s var(--ease-expo) calc(0.3s + var(--i) * 0.085s),
-    scale 0.6s var(--ease-expo) calc(0.3s + var(--i) * 0.085s),
-    transform var(--dur-hover) var(--ease-quint);
-}
-
-.process--shown .procStep__pill {
-  opacity: 1;
-  translate: 0 0;
-  scale: 1;
-}
-
-.procStep__label {
-  position: relative;
-  z-index: 1;
-}
-
-/* the phone's abbreviation of the same label; the phone block swaps which of
-   the two is displayed, and only ever one is, so the chip is never read out
-   twice */
-.procStep__label--short {
-  display: none;
-}
-
-/*
-  The tile is the one saturated object in the section, so it is built like
-  one: a vertical gradient, a hairline of light along the top edge where a
-  real convex surface would catch it, and a shadow tinted with the tile's own
-  hue rather than grey. White glyph on top — an outline in the tile colour
-  would disappear into the gradient.
-*/
-.procStep__tile {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 31px;
-  height: 31px;
-  /*
-    Round, because the chip around it is.
-
-    The chip is a pill: its cap radius is exactly half its height. At 9.5px on
-    a 31px square the tile was at 0.31 of its own height, so the two curves
-    disagreed at every corner and the tile read as a squircle dropped into a
-    pill. 50% is the same ratio the chip uses, which is the only value that
-    makes them one object — and it holds at every size the tile takes,
-    without a matching radius having to be restated beside each width.
-  */
-  border-radius: 50%;
-  background: linear-gradient(160deg, var(--g1) 0%, var(--g2) 100%);
-  color: #fff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    inset 0 0 0 0.5px rgba(0, 0, 0, 0.06),
-    0 2px 6px rgba(var(--gs), 0.34);
-  transition: transform var(--dur-hover) var(--ease-quint), box-shadow var(--dur-hover) ease;
-}
-
-.procStep__tile svg {
-  display: block;
-  width: 17px;
-  height: 17px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Hover lifts the chip and pushes the tile's own coloured shadow a little
-   further, so the thing that reacts is the object that carries the colour.
-   Nothing slides, nothing recolours. */
-@media (hover: hover) {
-  .procStep__pill:hover {
-    transform: translateY(-3px);
-  }
-
-  .procStep__pill:hover .procSheet::before {
-    box-shadow: 0 2px 4px rgba(31, 31, 31, 0.06), 0 16px 34px rgba(31, 31, 31, 0.12);
-  }
-
-  .procStep__pill:hover .procStep__tile {
-    transform: scale(1.06);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.5),
-      inset 0 0 0 0.5px rgba(0, 0, 0, 0.06),
-      0 4px 12px rgba(var(--gs), 0.46);
-  }
-}
-
-/* parallax: the Process panel rides above the Capabilities section (which
-   is pulled up 100vh beneath it) and slides away to reveal the pinned
-   wallet scene */
-.processStage {
-  position: relative;
-  z-index: 2;
-}
-
-/* ---------- tablet and narrow laptop ----------
-   Below roughly 1180px the polar field stops working: --hx shrinks with the
-   viewport but the pills do not, so satellites on opposite sides start
-   meeting in the middle over the headline. Rather than shrink the type to
-   rescue the diagram, the dial is dropped and the same seven satellites
-   become a centred cluster under the claim. Same content, same tiles, no
-   diagram pretending to be one at a size where it cannot be. */
-@media (max-width: 1180px) {
-  .process__inner {
-    width: 100%;
-    padding-inline: clamp(20px, 5vw, 56px);
-  }
-
-  .procHalo {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    max-width: 680px;
-    height: auto;
-  }
-
-  .procHalo__ring {
-    display: none;
-  }
-
-  /* Stacked, the measure belongs to the headline alone rather than to the
-     whole centre column. */
-  .procHalo__core {
-    max-width: none;
-  }
-
-  .process__heading {
-    max-width: 22ch;
-  }
-
-  .procHalo__orbit {
-    position: static;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin-top: clamp(22px, 3.4vh, 38px);
-  }
-
-  /* left/top have to be cleared, not just neutralised by `position: static`.
-     The phone layout below puts the station back to `position: relative` so
-     its run-out tick has something to hang off, and a relative box still
-     honours the polar offsets — which shoved every row 200px right. */
-  .procStep,
-.procStep--l,
-.procStep--r {
-    position: static;
-    left: auto;
-    top: auto;
-    transform: none;
-  }
-
-  /* the drift is a property of the orbit; in a stacked list it just makes
-     the rows shiver */
-  .process--shown .procStep__drift {
-    animation: none;
-  }
-
-  /*
-    Sheets stop fading once the chips are in a grid.
-
-    Out on the dial the fade is what stops seven white rectangles from
-    reading as a table of contents floating over the drawing. In a tidy
-    centred cluster there is nothing to dissolve into — a half-faded row of
-    chips just looks like a rendering fault, and the labels lose the surface
-    they need to stay legible against the sheet.
-  */
-  .procSheet,
-.procHalo__eyebrow .procSheet {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-}
-
-/* ---------- phone ----------
-   The dial stays; it moves off centre and the satellites fan.
-
-   Two failed attempts are worth recording, because the constraint that
-   killed them is the one this layout is built around. Floating the ring
-   behind a centred claim put it over the button and the first two steps and
-   gave it nothing to hold. Unrolling it into a rule down the left fixed the
-   collisions but left seven gradient tiles stacked in an even column, which
-   is the shape of a phone's Settings screen no matter what is drawn beside
-   it.
-
-   What actually does not fit is a ring: a satellite plus its label is around
-   130px, so a circle needs 260px of width either side of its centre and a
-   phone has 331. A C does fit. The dial sits at 29% of the width with the
-   claim inside it, and the seven satellites run clockwise from above it,
-   down its right flank, to below — same order, same anchoring, same drift.
-   The left of the dial is where the tick mask fades out anyway, so the side
-   that loses its satellites is the side that was already dissolving.
-
-   Labels shorten here. That is the other half of the same arithmetic: the
-   fan leaves roughly 125px per chip, and the full labels need 180.
-
-   The pane is a 100vh sticky with overflow: hidden, so anything taller than
-   the viewport is cut off rather than scrollable — the field's height is
-   derived from --hy so it can be checked against the pane in one line. */
 @media (max-width: 640px) {
   /* the Skills panel's tear follows the same phone treatment */
   .tornEdge {
@@ -2519,424 +1828,23 @@ html.has-cursor .cursorRing {
 
   .tornEdge .tornEdge__svg--desktop { display: none; }
   .tornEdge .tornEdge__svg--mobile { display: block; }
-
-  .process__inner {
-    padding: 74px 20px 14px;
-  }
-
-  /*
-    The phone's own polar field. --ring drives both radii here as it does on
-    the desktop dial, but at ratios tuned for a fan rather than a ring: the
-    horizontal one is deliberately short, because the satellites need the
-    width for their labels, not for their distance out.
-  */
-  /*
-    Half a gauge, and much bigger for it.
-
-    A whole ring on a phone has to stay small enough that a satellite can
-    clear its flank and still fit its label before the screen edge — which
-    capped it at about 210px and left the claim crammed inside a small
-    circle. Cropping the dial in half removes that constraint entirely: the
-    flank the satellites had to clear is no longer drawn, so they can sit
-    close in and the arc can grow to nearly the full width of the screen. It
-    reads as a gauge with its readings ranged off the open side, which is
-    what the seven of them are.
-
-    It is the right half that is kept, which also puts the phone and the
-    desktop dial in agreement: both are strongest on the right and dissolve
-    to the left.
-
-    The gauge is then pushed right out to the screen edge — its flat side
-    sits on the left border of the phone, so the whole of the drawn half is
-    on screen and none of the discarded half takes up room. That means the
-    arc no longer shares a centre with the fan: --cxp stays the pivot the
-    claim and the satellites are measured from, and the ring is placed
-    independently of it. Which is why the hub stops being a box here
-    (display: contents) — with it out of the way the ring and the claim each
-    position against the field directly instead of both being dragged around
-    by whichever one moves.
-  */
-  .procHalo {
-    --ring: clamp(280px, 92vw, 400px);
-    /*
-      The gauge is drawn larger than the module everything else is measured
-      from. --ring still sets the fan's two radii, the claim's measure and
-      its step off the pivot; --gauge only sets how big the arc itself is
-      drawn. Scaling --ring instead would have taken the satellites out to
-      the same 1.25 and pushed their labels off the right edge.
-    */
-    --gauge: calc(var(--ring) * 1.25);
-    /* Short across, long down. The satellites no longer have to reach past a
-       right flank, so the fan pulls in horizontally and spreads vertically:
-       that is what keeps their labels inside the screen while the arc takes
-       most of the width. */
-    --hx: calc(var(--ring) * 0.155);
-    /*
-      The vh term is what stops this overflowing. The field is hy * 2.5 + 46
-      tall and the pane gives it 100vh less its padding, so 40vh - 54px is
-      that budget solved for hy. On a tall phone the ring's own ratio wins and
-      the fan spreads out to fill the canvas; on a short one the viewport wins
-      and the fan closes up rather than being clipped.
-    */
-    --hy: min(calc(var(--ring) * 0.66), calc(40vh - 54px));
-    /* the pivot the whole screen is measured from, as one pair of numbers so
-       a narrow phone can slide the arc further left in a single line */
-    --cxp: 40%;
-    --cyp: 48%;
-    /* the page padding, so the ring can be pushed back out through it to the
-       actual screen edge */
-    --proc-pad: 20px;
-
-    display: block;
-    position: relative;
-    width: 100%;
-    max-width: none;
-    height: calc(var(--hy) * 2.5 + 46px);
-  }
-
-  /* the hub stops being a box: the ring and the claim it wraps are placed
-     independently here, and a shared positioned parent only couples them */
-  .procHalo__hub {
-    display: contents;
-  }
-
-  /* the claim, on the pivot and stepped left of it, clear of where the
-     satellites start */
-  .procHalo__core {
-    position: absolute;
-    left: var(--cxp);
-    top: var(--cyp);
-    /* a tenth rather than the old fifth: the arc is much bigger now, and the
-       step is a fraction of it, so the old ratio walked the headline off the
-       left edge as the gauge grew */
-    transform: translate(-50%, -50%) translateX(calc(var(--ring) * -0.10));
-  }
-
-  .procHalo__ring {
-    display: block;
-    /* flat side on the screen's left border: the circle's centre sits at the
-       edge, so exactly the drawn half is on screen */
-    left: calc(-1 * var(--proc-pad));
-    top: var(--cyp);
-    width: var(--gauge);
-    height: var(--gauge);
-    /* the crop: everything left of the centreline goes, with just enough
-       softness on the cut that it reads as drawn rather than clipped */
-    -webkit-mask-image: linear-gradient(90deg, transparent 0 47%, rgba(0, 0, 0, 0.5) 53%, #000 59%);
-    mask-image: linear-gradient(90deg, transparent 0 47%, rgba(0, 0, 0, 0.5) 53%, #000 59%);
-  }
-
-  /*
-    With the gauge on the screen edge its widest point lands exactly on the
-    headline's middle — measured, the graduations ran straight through both
-    lines of it. So the ticks thin out across the band the claim occupies and
-    stay crisp above and below it: the arc reads as passing behind the type
-    rather than through it, which is the same dissolve the rest of the
-    section is drawn with.
-
-    On the SVG rather than on .procHalo__ring, so it composes with the crop
-    above instead of needing mask-composite — and so the lead and the ambient
-    arc, which are transient and soft, still travel the full sweep.
-  */
-  .procHalo__ringSvg {
-    -webkit-mask-image: linear-gradient(180deg, #000 0 29%, rgba(0, 0, 0, 0.1) 43%, rgba(0, 0, 0, 0.1) 59%, #000 73%);
-    mask-image: linear-gradient(180deg, #000 0 29%, rgba(0, 0, 0, 0.1) 43%, rgba(0, 0, 0, 0.1) 59%, #000 73%);
-  }
-
-  /* the row that only labels the section; the heading under it already does */
-  .procHalo__eyebrow {
-    display: none;
-  }
-
-  .procHalo__core {
-    max-width: calc(var(--ring) * 0.44);
-  }
-
-  .process__heading {
-    margin-top: 0;
-    font-size: clamp(21px, 6.2vw, 30px);
-    letter-spacing: -0.04em;
-  }
-
-  .procHalo__cta {
-    margin-top: 20px;
-  }
-
-  .procHalo__ctaFull { display: none; }
-  .procHalo__ctaShort { display: inline; }
-
-  /* smaller again inside a dial this size — at the desktop three-quarter
-     size the bar is wider than the chord it has to sit on */
-  .procHalo__cta .extCta {
-    --ext-h: 40px;
-    --ext-pad: 5px;
-    --ext-stroke-w: 2.25px;
-    gap: 10px;
-    padding: var(--ext-pad) 16px var(--ext-pad) var(--ext-pad);
-    border-radius: 9px;
-    font-size: 0.78rem;
-  }
-
-  .procHalo__cta .extCta::after {
-    border-radius: 9px;
-  }
-
-  .procHalo__cta .extCta__fill {
-    clip-path: inset(
-      var(--ext-pad) calc(100% - var(--ext-h) + var(--ext-pad)) var(--ext-pad)
-        var(--ext-pad) round 6px
-    );
-  }
-
-  .procHalo__cta .extCta__glyph {
-    width: 14px;
-    height: 14px;
-  }
-
-  .procHalo__cta .extCta__marchTrack {
-    --ext-pitch: 24px;
-  }
-
-  .procHalo__cta .extCta__marchTrack .extCta__glyph {
-    margin-right: calc(var(--ext-pitch) - 14px);
-  }
-
-  /* ---- the fan ---- */
-  .procHalo__orbit {
-    position: absolute;
-    inset: 0;
-    display: block;
-    margin: 0;
-    padding: 0;
-  }
-
-  /* every satellite grows rightwards here, out into the open half of the
-     screen the gauge has vacated */
-  .procStep,
-.procStep--l,
-.procStep--r {
-    position: absolute;
-    left: calc(var(--cxp) + var(--mx) * var(--hx));
-    top: calc(var(--cyp) + var(--my) * var(--hy));
-    width: auto;
-    padding-block: 0;
-    transform: translateY(-50%);
-  }
-
-  /* the drift comes back with the orbit — it was only ever wrong in a list */
-  .process--shown .procStep__drift {
-    animation: procDrift calc(6.4s + var(--i) * 0.8s) var(--ease-inout)
-      calc(1.3s + var(--i) * 0.22s) infinite alternate;
-  }
-
-  /* and so do the fading sheets: there is a drawing behind these again */
-  .procSheet {
-    -webkit-mask-image: linear-gradient(90deg, #000 0 53%, transparent 83%);
-    mask-image: linear-gradient(90deg, #000 0 53%, transparent 83%);
-    inset: -22px -30px;
-  }
-
-  .procSheet::before {
-    inset: 22px 30px;
-    box-shadow: 0 1px 2px rgba(31, 31, 31, 0.05), 0 8px 20px rgba(31, 31, 31, 0.09);
-  }
-
-  .procStep .procSheet {
-    display: block;
-  }
-
-  .procStep__pill {
-    width: auto;
-    padding: 5px 15px 5px 5px;
-    gap: 10px;
-    white-space: nowrap;
-    text-align: left;
-    font-size: clamp(12px, 3.5vw, 14px);
-    letter-spacing: -0.004em;
-  }
-
-  .procStep__label {
-    display: none;
-  }
-
-  .procStep__label--short {
-    display: inline;
-  }
-
-  .procStep__tile {
-    width: 30px;
-    height: 30px;
-  }
-
-  .procStep__tile svg {
-    width: 17px;
-    height: 17px;
-  }
-}
-
-/* Narrow phones. The fan runs out of width first, so the pivot slides left
-   and the satellites start closer in. The gauge is pinned to the screen edge
-   and does not move with it. */
-@media (max-width: 360px) {
-  .procHalo {
-    --cxp: 36%;
-  }
-
-  /* the button is the widest thing inside the arc; a step down here keeps it
-     within the measure the headline is set to */
-  .procHalo__cta .extCta {
-    --ext-h: 38px;
-    padding: var(--ext-pad) 14px var(--ext-pad) var(--ext-pad);
-    font-size: 0.72rem;
-  }
-}
-
-/*
-  Very short phones (a 568px-tall viewport and down).
-
-  The whole field is derived from --ring, so this is one number plus the type
-  that sits inside it.
-*/
-@media (max-width: 640px) and (max-height: 620px) {
-  .process__inner {
-    padding: 68px 18px 10px;
-  }
-
-  .procHalo {
-    --proc-pad: 18px;
-  }
-
-  /* The fan's height already collapses on its own here — --hy takes the vh
-     term rather than the ring's ratio at this height. So the geometry needs
-     nothing; only the type inside the arc comes down a step. */
-  .procHalo__cta {
-    margin-top: 15px;
-  }
-
-  .process__heading {
-    font-size: 20px;
-  }
-
-  .procStep__pill {
-    font-size: 12px;
-    padding: 4px 12px 4px 4px;
-    gap: 9px;
-  }
-
-  .procStep__tile {
-    width: 26px;
-    height: 26px;
-  }
-
-  .procStep__tile svg {
-    width: 15px;
-    height: 15px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .procHalo__eyebrow,
-.process__heading,
-.procHalo__cta,
-.procHalo__tick,
-.procStep__pill {
-    opacity: 1;
-    translate: none;
-    scale: none;
-    transition: none;
-  }
-
-  /* both leads and the ambient arc exist only as motion; there is nothing of
-     them left to show standing still */
-  .procHalo__pen,
-.procHalo__sweep {
-    display: none;
-  }
-
-  .process--shown .procStep__drift {
-    animation: none;
-  }
-}
-
-/*
-  The un-animated route to the finished state (see the Reveal type in
-  Process.tsx). Every property the entrance touches is transitioned, so
-  simply adding .process--shown is not enough where transitions do not run:
-  the element sits on its start value and the section reads as empty. This
-  drops the transitions so the end state applies on the spot.
-*/
-.process--instant .procHalo__eyebrow,
-.process--instant .process__heading,
-.process--instant .procHalo__cta,
-.process--instant .procHalo__tick,
-.process--instant .procStep__pill {
-  transition: none;
-}
-
-.process--instant .procHalo__pen {
-  display: none;
-}
-
-.process--instant .procHalo__sweep {
-  opacity: 1;
 }
 
 /* Print never runs the observer that reveals this, and the JS fallback may
    not have fired either. Draw it flat. */
-@media print {
-  .procHalo__eyebrow,
-.process__heading,
-.procHalo__cta,
-.procHalo__tick,
-.procStep__pill {
-    opacity: 1;
-    translate: none;
-    scale: none;
-  }
 
-  .procHalo__pen,
-.procHalo__sweep {
-    display: none;
-  }
-}
+/* ---------- skills ----------
+   A frosted glass card holder in front of a slow moving light. The holder is three sheets, and the cards slide between them;
+   the blur is live, so they glow through as they go. Everything is sized from
+   --cw, the width of one card, which components/skills sets together with
+   where the holder is (--hx, --hy). */
 
-/* ---------- capabilities (skills vault) ----------
-   A deep-violet scene lifted from the reference clip: soft radial glow,
-   drifting blurred bokeh orbs, and holographic card objects. The holder
-   ("vault") floats centred; the skill cards scatter into the wings and
-   always render BELOW the holder in z, so nothing ever covers it. */
-
-.capabilities__pin::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("/purple_ice_background.webp") no-repeat center/cover;
-  opacity: 0.12; /* subtle purple ice texture */
-  mix-blend-mode: overlay;
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* -------- Skills deck: levitating credit-card stack that deals on scroll -------- */
-
-/* the section is a scroll driver; the pin stage holds the visible stage */
 .capabilities {
   position: relative;
   z-index: 1;
 }
 
-/* The scroll driver's height, and the reason the pinned pane has anything to
-   scroll THROUGH. Without it the section collapses to a single viewport, the
-   pane never holds, and the card deal never fires - it just flicks past.
-
-   Kept here, immediately under .capabilities, on purpose: it has twice been
-   swallowed by range edits made against the block that used to follow it.
-
-   Driver timeline (550vh = 100vh pin base + 450vh scroll span):
-   100vh scroll 1 -> deals cards 1-3 -> 100vh scroll 2 -> deals cards 4-6 ->
-   150vh wait holding all 6 cards -> 100vh parallax where .aboutPostBanner
-   slides up over the pinned scene.
-   MUST match TIMELINE.total in components/Capabilities.tsx */
+/* the height the pinned stage has to scroll through (see Capabilities.tsx) */
 .capabilities--pinned {
   min-height: 550vh;
 }
@@ -2982,14 +1890,23 @@ html.has-cursor .cursorRing {
 }
 
 .capabilities__pin {
+  --cw: clamp(150px, 17vw, 280px);
   position: relative;
-  min-height: 100svh;
-  display: flex;
+  height: 100svh;
+  min-height: 560px;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 48%, rgba(124, 58, 237, 0.28) 0%, transparent 68%),
-    radial-gradient(ellipse 55% 45% at 50% 36%, rgba(168, 85, 247, 0.18) 0%, transparent 62%),
-    radial-gradient(130% 100% at 50% 40%, #291a4c 0%, #1a1032 45%, #0f091f 75%, #080412 100%);
+    radial-gradient(50% 70% at 18% 34%, #5b26d8, transparent 75%),
+    radial-gradient(44% 60% at 80% 74%, #a8308f, transparent 78%),
+    linear-gradient(#240e5c, #14083a);
+}
+.capabilities__light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s;
 }
 
 .capabilities--pinned .capabilities__pin {
@@ -2999,482 +1916,161 @@ html.has-cursor .cursorRing {
   min-height: 0;
 }
 
-/* -------- aurora mesh background -------- */
-.capAurora {
+/* one sheet: the frost, cut to the shape of the glass ... */
+.glass {
+  --gh: 0.8;
   position: absolute;
-  inset: 0;
-  overflow: hidden;
+  left: calc(var(--hx, 50%) - var(--cw) * 0.62);
+  top: calc(var(--hy, 60%) - var(--cw) * var(--gh) + var(--kick, 0px));
+  width: calc(var(--cw) * 1.24);
+  height: calc(var(--cw) * var(--gh));
+  border-radius: calc(var(--cw) * 0.075);
   pointer-events: none;
+}
+.glass--back {
   z-index: 1;
+  background: rgba(60, 28, 140, 0.22);
+  box-shadow: 0 calc(var(--cw) * 0.13) calc(var(--cw) * 0.26) rgba(8, 2, 30, 0.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(16px) saturate(1.25);
 }
-
-.capAuroraBlob {
+.glass--rear {
+  --gh: 0.665;
+  z-index: 5;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  background: rgba(70, 34, 160, 0.16);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.glass--front {
+  --gh: 0.475;
+  z-index: 10;
+  border-radius: 0;
+  background: linear-gradient(rgba(92, 52, 200, 0.2), rgba(36, 14, 96, 0.5));
+  -webkit-backdrop-filter: blur(11px) saturate(1.15);
+  backdrop-filter: blur(11px) saturate(1.15);
+  --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1240 475' preserveAspectRatio='none'%3E%3Cpath d='M0 0H514C526 0 533 8 536 18A88 88 0 0 0 704 18C707 8 714 0 726 0H1240V400A75 75 0 0 1 1165 475H75A75 75 0 0 1 0 400Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  -webkit-mask: var(--cut);
+  mask: var(--cut);
+}
+/* ... and its polished edges, drawn with 40px of room around 1.24 x 0.8
+   cards at 640px to the card */
+.glassEdge {
   position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.48;
-  mix-blend-mode: screen;
-  will-change: transform;
+  left: var(--hx, 50%);
+  top: calc(var(--hy, 60%) + var(--cw) * 0.0625 + var(--kick, 0px));
+  width: calc(var(--cw) * 1.36406);
+  aspect-ratio: 873 / 592;
+  translate: -50% -100%;
+  background: center / 100% 100% no-repeat;
   pointer-events: none;
 }
+.glassEdge--back { z-index: 1; background-image: url("/skills/glass-back.webp"); }
+.glassEdge--rear { z-index: 5; background-image: url("/skills/glass-rear.webp"); }
+.glassEdge--front { z-index: 10; background-image: url("/skills/glass-front.webp"); }
 
-.capAuroraBlob--a {
-  width: 48vw;
-  height: 48vw;
-  left: -8vw;
-  top: -12vh;
-  background: radial-gradient(circle, #7c3aed 0%, rgba(124, 58, 237, 0) 68%);
-  animation: capAuroraA 26s ease-in-out infinite alternate;
-}
-
-.capAuroraBlob--b {
-  width: 42vw;
-  height: 42vw;
-  right: -6vw;
-  top: 2vh;
-  background: radial-gradient(circle, #d946ef 0%, rgba(217, 70, 239, 0) 68%);
-  opacity: 0.36;
-  animation: capAuroraB 30s ease-in-out infinite alternate;
-}
-
-.capAuroraBlob--c {
-  width: 44vw;
-  height: 44vw;
-  right: 4vw;
-  bottom: -12vh;
-  background: radial-gradient(circle, #38bdf8 0%, rgba(56, 189, 248, 0) 68%);
-  opacity: 0.32;
-  animation: capAuroraC 24s ease-in-out infinite alternate;
-}
-
-.capAuroraBlob--d {
-  width: 38vw;
-  height: 38vw;
-  left: 2vw;
-  bottom: -8vh;
-  background: radial-gradient(circle, #a855f7 0%, rgba(168, 85, 247, 0) 68%);
-  opacity: 0.4;
-  animation: capAuroraD 32s ease-in-out infinite alternate;
-}
-
-@keyframes capAuroraA {
-  0% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(55px, -40px, 0); }
-  100% { transform: translate3d(-35px, 30px, 0); }
-}
-
-@keyframes capAuroraB {
-  0% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(-45px, 35px, 0); }
-  100% { transform: translate3d(30px, -35px, 0); }
-}
-
-@keyframes capAuroraC {
-  0% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(40px, -30px, 0); }
-  100% { transform: translate3d(-40px, 25px, 0); }
-}
-
-@keyframes capAuroraD {
-  0% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(-35px, 45px, 0); }
-  100% { transform: translate3d(25px, -25px, 0); }
-}
-
-.wallet__glow {
+/* what is pressed: the glass, and the cards standing out of the top */
+.holder__press {
   position: absolute;
-  left: 50%;
-  top: 48%;
-  translate: -50% -50%;
-  width: min(560px, 90vw);
-  height: min(350px, 60vw);
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(147, 51, 234, 0.32) 0%, rgba(99, 102, 241, 0.12) 48%, transparent 72%);
-  filter: blur(48px);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* the play canvas — constrained inside the rulers; drag is bounded to it */
-.capabilities__canvas {
-  position: relative;
-  flex: 1 1 auto;
-  margin: clamp(64px, 10vh, 120px) var(--page-content-inset);
-  border-radius: 4px;
-  perspective: 1800px;
-  z-index: 3;
-}
-
-/* exact credit-card ratio (2150x1350 art). The artwork is shown complete:
-   contain-fit, no clipping radius, no crop — the design IS the card. */
-.capCard {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: clamp(190px, 16.5vw, 244px);
-  aspect-ratio: 2150 / 1350;
-  margin: 0;
-  translate: -50% -50%;
-  cursor: grab;
-  touch-action: none;
-  /* a box shadow, not a drop-shadow filter: the filter was re-blurred on
-     every frame a card moved, and on a phone Chrome could leave a card's
-     picture out altogether when it moved before the picture had decoded */
-  border-radius: 5.5% / 8.8%;
-  box-shadow: 0 26px 44px rgba(8, 4, 24, 0.55);
-  will-change: transform;
-}
-
-.capCard:active {
-  cursor: grabbing;
-}
-
-.capCard__img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  -webkit-user-drag: none;
-  user-select: none;
-}
-
-/* -------- 3D wallet: tilted body with thickness, card slot, ground shadow -------- */
-.wallet__lift {
-  display: block;
-  transform-style: preserve-3d;
-  perspective: 1100px;
-}
-
-/* the card slot opening along the wallet's top edge — the deck lives in here */
-.wallet__slot {
-  position: absolute;
-  top: 9px;
-  left: 6%;
-  right: 6%;
-  height: 13px;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #070412, #1c1338 85%);
-  box-shadow:
-    inset 0 3px 7px rgba(0, 0, 0, 0.75),
-    inset 0 -1px 0 rgba(233, 223, 255, 0.14);
-  z-index: 3;
-}
-
-/* bottom thickness face selling the 3D volume */
-.wallet__edge {
-  position: absolute;
-  left: 3%;
-  right: 3%;
-  bottom: -11px;
-  height: 14px;
-  border-radius: 0 0 16px 16px;
-  background: linear-gradient(180deg, #2b2050, #120b26);
-  box-shadow: 0 4px 10px rgba(8, 4, 24, 0.5);
-  z-index: 0;
-}
-
-/* soft breathing ground shadow beneath the floating wallet */
-.wallet__shadow {
-  position: absolute;
-  top: calc(var(--w-h) + 26px);
-  left: 50%;
-  translate: -50% 0;
-  width: 115%;
-  height: 30px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(8, 4, 24, 0.55), transparent 68%);
-  filter: blur(10px);
-  animation: walletShadowBreathe 6s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes walletShadowBreathe {
-  0%,
-100% { transform: scaleX(1); opacity: 0.9; }
-  50% { transform: scaleX(0.86); opacity: 0.6; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wallet__shadow {
-    animation: none;
-  }
-}
-
-.wallet__count {
-  margin-top: 14px;
-  font-family: var(--font-mono, "SF Mono", monospace);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.3em;
-  color: rgba(233, 223, 255, 0.6);
-}
-
-/* -------- deep-space nebula backdrop -------- */
-
-/* cursor-reactive nebula wrapper (framer drives its x/y) */
-.capNebula {
-  position: absolute;
-  inset: -8%;
-  will-change: transform;
-}
-
-/* parallax starfield layers */
-.capStars {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
-
-.capStar {
-  position: absolute;
-  border-radius: 50%;
-  background: #e9dfff;
-  opacity: 0.22;
-  animation: capTwinkle 4s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.capStar--near {
-  box-shadow: 0 0 8px rgba(233, 223, 255, 0.65);
-}
-
-@keyframes capTwinkle {
-  0%,
-100% { opacity: 0.14; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(1.45); }
-}
-
-/* aurora borealis curtains — tall soft light bands that slowly waver,
-   shimmer, and drift; large-scale organic motion with zero hard edges */
-.capCurtain {
-  position: absolute;
-  top: -12%;
-  height: 78%;
-  width: 34%;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  filter: blur(34px);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 62%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 62%, transparent 100%);
-}
-
-.capCurtain--a {
-  left: 6%;
-  background: linear-gradient(
-    100deg,
-    transparent 0%,
-    rgba(168, 85, 247, 0.22) 22%,
-    rgba(56, 189, 248, 0.16) 46%,
-    rgba(217, 70, 239, 0.18) 68%,
-    transparent 100%
-  );
-  animation: capCurtainWaver 17s ease-in-out infinite;
-}
-
-.capCurtain--b {
-  right: 4%;
-  width: 28%;
-  background: linear-gradient(
-    80deg,
-    transparent 0%,
-    rgba(56, 189, 248, 0.16) 26%,
-    rgba(168, 85, 247, 0.2) 52%,
-    rgba(52, 211, 153, 0.1) 74%,
-    transparent 100%
-  );
-  animation: capCurtainWaver 23s ease-in-out infinite reverse;
-}
-
-@keyframes capCurtainWaver {
-  0%,
-100% {
-    transform: skewX(-6deg) translateX(0) scaleY(1);
-    opacity: 0.75;
-  }
-  25% {
-    transform: skewX(4deg) translateX(4%) scaleY(1.06);
-    opacity: 1;
-  }
-  50% {
-    transform: skewX(-3deg) translateX(-3%) scaleY(0.96);
-    opacity: 0.6;
-  }
-  75% {
-    transform: skewX(6deg) translateX(3%) scaleY(1.04);
-    opacity: 0.9;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .capStar {
-    animation: none;
-  }
-}
-
-/* -------- phones: pinned canvas — 2x3 card grid above the bottom wallet
-   (extra specificity: a later base rule re-centers the canvas) -------- */
-@media (max-width: 640px) {
-  .capabilities--pinned {
-    min-height: 550vh;
-  }
-
-  .capabilities .capabilities__canvas {
-    margin: 70px 14px 160px;
-    justify-content: flex-end;
-    padding-bottom: 12px;
-  }
-
-  /* No drag on phones (the `drag` prop is off below 641px too). The deck
-     covers most of the pinned canvas, so `touch-action: none` here meant a
-     vertical swipe that started on a card was swallowed instead of scrolling
-     the page — and the deal is scroll-driven, so it stripped the section of
-     its only input. `grab` goes with it: nothing here is grabbable now. */
-  .capCard {
-    width: min(44vw, 190px);
-    touch-action: auto;
-    cursor: default;
-  }
-
-  .wallet {
-    --w-w: clamp(190px, 52vw, 235px);
-    --w-h: calc(var(--w-w) * 0.66);
-  }
-
-  .wallet__count {
-    margin-top: 10px;
-    font-size: 11px;
-  }
-}
-
-/* -------- the holder: a holographic vault sleeve -------- */
-.wallet {
-  --w-w: clamp(200px, 22vw, 260px);
-  --w-h: clamp(146px, 16vw, 186px);
-  position: relative;
-  /* always the top element: every card (base 40+i, tap-bumped up to 90)
-     stays below this, so a tapped/dragged card can never cover the wallet —
-     it tucks behind, like slotting back into the holder */
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
+  left: 0;
+  top: 0;
+  z-index: 11;
+  width: calc(var(--cw) * 1.24);
+  height: calc(var(--cw) * 0.98);
+  margin: calc(var(--cw) * -0.98) 0 0 calc(var(--cw) * -0.62);
   padding: 0;
   border: 0;
+  border-radius: calc(var(--cw) * 0.07);
   background: none;
   cursor: pointer;
+  opacity: 0;
   -webkit-tap-highlight-color: transparent;
 }
-
-.wallet:disabled {
-  cursor: default;
+.is-set .holder__press { opacity: 1; }
+.holder__press:disabled { cursor: default; }
+.holder__press:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 6px;
 }
 
-/* holo rim: a gradient border via padding + inner surface; tilted in 3D
-   so the wallet reads as a physical object with the slot facing up */
-.wallet__body {
-  position: relative;
-  display: block;
-  width: var(--w-w);
-  height: var(--w-h);
-  border-radius: 14px;
-  padding: 1.5px;
-  background: linear-gradient(135deg, rgba(233, 223, 255, 0.75), rgba(139, 92, 246, 0.35) 30%, rgba(56, 189, 248, 0.3) 62%, rgba(233, 223, 255, 0.6));
-  box-shadow: 0 34px 70px rgba(8, 4, 24, 0.55), 0 10px 22px rgba(8, 4, 24, 0.4),
-    0 0 44px rgba(139, 92, 246, 0.22);
-  transform: perspective(950px) rotateX(12deg);
-  transform-style: preserve-3d;
-  transition: box-shadow 0.4s ease, transform 0.5s var(--ease-quint);
+.skillCard {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--cw);
+  aspect-ratio: 1000 / 628;
+  margin: 0;
+  border-radius: 4.6% / 7.3%;
+  /* the shade a card throws at rest; the deeper one as it moves is the layer
+     below, which only ever changes its opacity */
+  box-shadow: 0 1px 2px rgba(8, 2, 30, 0.5), 0 14px 26px -6px rgba(8, 2, 30, 0.55);
+  opacity: 0;
+  will-change: transform;
 }
-
-.wallet:hover .wallet__body {
-  transform: perspective(950px) rotateX(7deg) scale(1.03);
-}
-
-/* frosted-glass upper pocket window: translucent + blur so the real cards
-   tucked behind show through, dimmed and glassy (grid = frost texture). The
-   opaque .wallet__pocket sits over the lower 58%, hiding card bottoms. */
-.wallet__body::before {
+.is-set .skillCard { opacity: 1; }
+.skillCard::before {
   content: "";
   position: absolute;
-  inset: 1.5px;
-  border-radius: 17px;
-  background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 11px),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 15px),
-    linear-gradient(155deg, rgba(46, 33, 74, 0.52), rgba(30, 20, 52, 0.58) 60%, rgba(22, 14, 42, 0.6));
-  -webkit-backdrop-filter: blur(11px);
-  backdrop-filter: blur(11px);
-  box-shadow: inset 0 1px 0 rgba(233, 223, 255, 0.16);
-  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 40px 50px -4px rgba(8, 2, 30, 0.6);
+  opacity: var(--up, 0);
+}
+.skillCard img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.wallet:hover .wallet__body {
-  box-shadow: 0 42px 84px rgba(8, 4, 24, 0.6), 0 12px 26px rgba(8, 4, 24, 0.44),
-    0 0 64px rgba(139, 92, 246, 0.34);
+@media (hover: hover) and (pointer: fine) {
+  .skillCard { cursor: grab; touch-action: none; }
+  .skillCard:active { cursor: grabbing; }
 }
 
-/* the front pocket: darker glass with the emboss + chip + status dot */
-.wallet__pocket {
+.capabilities__footer {
   position: absolute;
-  left: 1.5px;
-  right: 1.5px;
-  bottom: 1.5px;
-  height: 58%;
-  border-radius: 4px 4px 17px 17px;
-  background: linear-gradient(rgba(26, 17, 48, 0.98), rgba(14, 9, 30, 0.99));
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 -1px 0 rgba(233, 223, 255, 0.16);
-  overflow: visible;
-  z-index: 2;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 var(--page-content-inset) 42px;
+  pointer-events: none;
 }
 
-/* small metal chip, like the reference cards */
-.wallet__chip {
-  position: absolute;
-  right: 24px;
-  top: 24px;
-  width: 26px;
-  height: 19px;
-  border-radius: 4px;
-  background: linear-gradient(140deg, #cfc4ee, #8f83bb 55%, #b7abdf);
-  box-shadow: inset 0 0 0 1px rgba(20, 12, 40, 0.5), inset 0 -3px 5px rgba(20, 12, 40, 0.3);
+.capabilities__footerTitle {
+  margin: 0;
+  font-size: clamp(42px, 6vw, 72px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--cream);
 }
 
-/* embossed wordmark — lit by the surface, not printed on it */
-.wallet__emboss {
-  position: absolute;
-  left: 24px;
-  bottom: 24px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: rgba(233, 223, 255, 0.5);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 -1px 0 rgba(255, 255, 255, 0.12);
+.capabilities__footerSub {
+  margin: 0;
+  padding-bottom: 0.4em;
+  font-size: clamp(14px, 1.2vw, 18px);
+  color: var(--cream);
+  opacity: 0.72;
 }
 
-.wallet__emboss sup {
-  font-size: 7px;
-  color: rgba(167, 139, 250, 0.85);
-}
-
-.wallet__dot {
-  position: absolute;
-  right: 24px;
-  bottom: 24px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--purple-soft);
-  box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.18), 0 0 12px rgba(167, 139, 250, 0.8);
-}
-
-/* legacy text-card styles removed — the deck now renders the real credit
-   card artwork (see .capCard in the skills-deck block above) */
-
-@media (prefers-reduced-motion: reduce) {
-  .wallet__body {
-    animation: none;
+@media (max-width: 640px) {
+  .capabilities__footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 0 calc(var(--page-rail-inset) + 16px) 32px;
   }
+  .capabilities__footerTitle { font-size: 44px; }
+  .capabilities__footerSub { font-size: 15px; padding-bottom: 0; }
 }
 
 /* ---------- projects ---------- */
@@ -4536,90 +3132,6 @@ html.has-cursor .cursorRing {
   }
 }
 
-/* ======== CAPABILITIES REDESIGN (pixel-perfect) ======== */
-
-/* the visible stage (pin) fills the viewport; the section itself is the
-   scroll driver, so these live on .capabilities__pin now */
-.capabilities__pin {
-  flex-direction: column;
-}
-
-/* Canvas fills available space, cards live here */
-.capabilities__canvas {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex: 1 1 auto;
-  padding-bottom: 0;
-}
-
-/* Footer pinned to absolute bottom of the stage */
-.capabilities__footer {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding: 0 var(--page-content-inset) 42px;
-  pointer-events: none;
-  z-index: 5;
-}
-
-.capabilities__footerTitle {
-  font-size: clamp(42px, 6vw, 72px);
-  font-weight: 600; /* decreased font-weight to match about heading */
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--cream);
-  margin: 0;
-}
-
-.capabilities__footerSub {
-  font-size: clamp(13px, 1.2vw, 18px);
-  font-weight: 400;
-  color: var(--cream);
-  opacity: 0.4;
-  margin: 0;
-  padding-bottom: 0.4em;
-  font-style: normal; /* changed from italic to normal */
-}
-
-/* Wallet sizing — landscape sleeve proportioned for the credit-card deck,
-   kept clear of the dealt constellation around it */
-.wallet {
-  --w-w: clamp(280px, 26vw, 375px);
-  --w-h: calc(var(--w-w) * 0.66);
-}
-
-/* Mobile: Skills header at the bottom with spacing; the deck canvas (2x3 grid + wallet) sits above it. */
-@media (max-width: 640px) {
-  .capabilities__footer {
-    position: absolute;
-    top: auto;
-    bottom: 36px; /* clean spacing from bottom */
-    left: 0;
-    width: 100%;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    padding: 0 calc(var(--page-rail-inset) + 16px);
-  }
-  .capabilities__footerTitle {
-    font-size: 44px;
-    font-weight: 500;
-  }
-  .capabilities__footerSub {
-    font-size: 15px;
-    padding-bottom: 0;
-    font-style: normal;
-  }
-}
-
-/* Capabilities section rails — light on dark, matching statement rails */
-
 .mobileNavCard {
   position: fixed;
   left: 50%;
@@ -5454,69 +3966,22 @@ html.has-cursor .cursorRing {
 
 html.contact-page-active,
 html.contact-page-active body {
-  background-color: #6a1eed;
+  background-color: #4a18bd;
 }
 
-/*
-  The one page that is drenched in the brand colour.
-
-  Everywhere else purple is an accent at ten percent; here it is the
-  surface, which is the right place for it: contact is the last thing anyone
-  reads and the only page whose job is to be memorable rather than
-  informative.
-
-  The shade is #6a1eed, the same purple the preloader and the page-transition
-  circle are painted in, so arriving here from anywhere on the site lands on
-  a colour you have already seen twice.
-
-  It is a bright ground, and a bright ground is expensive: cream on it is
-  6.2:1 rather than the 9.7 a deeper violet gives, and no dark ink works at
-  all (a near-black violet measures 2.9:1 against it, so text cannot go the
-  other way). That leaves one usable direction and very little room in it,
-  which is why the ramp below is two steps and why hierarchy on this page is
-  carried by size and weight rather than by fading things out.
-
-  Every value here was chosen against that measurement, not by eye.
-*/
+/* The one page that is drenched in the brand colour. What is on it is in
+   components/contact/contact.css; the colour here is what it has before, and
+   without, the moving light. */
 .contactPage {
-  --cp-bg: #6a1eed;
-  --cp-fg: #f4f1ea;
-  /*
-    Two inks and an accent, where there used to be four inks.
-
-    The old ramp had a muted, a dim and a faint step, and on a near-black
-    ground all three were legible. On this one they measured 4.0, 3.1 and
-    1.9: every step below the first failed, and the two that carried actual
-    text (the 11px field labels, and the input placeholders) failed as text.
-
-    So the ramp collapses honestly rather than being nudged. Solid cream
-    carries headings and the values you type; this one carries everything
-    else that is words; and the accent below carries the small labels' focus
-    state.
-
-    84%, which is barely muted at all, is simply what the ground allows: at
-    80% this ink is 4.4:1 and already under the bar. On a colour this bright
-    there is no such thing as a quiet grey, so the difference between a
-    heading and a sentence is made with size and weight instead.
-  */
-  --cp-fg-muted: rgba(244, 241, 234, 0.84);
-  --cp-line: rgba(244, 241, 234, 0.24);
-  --cp-border: rgba(244, 241, 234, 0.18);
-  /*
-    The accent has to change with the ground.
-
-    Every purple highlight on this page was --purple or --purple-soft, and
-    both disappear into a purple surface. The accent has to climb with the
-    ground too: the violet that carried it at 5.9:1 on the deeper shade is
-    only 3.8:1 on this one, which fails for the small labels that use it. A
-    step lighter again clears it at 5.0:1.
-  */
-  --cp-accent: #ddd6fe;
+  --cp-bg: #4a18bd;
+  --cp-fg: #f7f4ee;
   position: relative;
   min-height: 100vh;
   background: var(--cp-bg);
   color: var(--cp-fg);
-}.contactPage__stage {
+}
+
+.contactPage__stage {
   position: relative;
   z-index: 2;
   background: var(--cp-bg);
@@ -5566,158 +4031,7 @@ html.contact-page-active body {
   }
 }
 
-.contactPage__dots {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
 
-.contactPage__rails {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.contactPage__rail {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: rgba(244, 241, 234, 0.22);
-}
-
-.contactPage__rail--left {
-  left: var(--page-rail-inset);
-}
-
-.contactPage__rail--right {
-  right: var(--page-rail-inset);
-}
-
-.contactPage__content {
-  position: relative;
-  z-index: 2;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 var(--page-content-inset);
-}
-
-.contactPage__hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 40px;
-  padding-top: clamp(120px, 18vh, 200px);
-  padding-bottom: clamp(48px, 8vh, 80px);
-  border-bottom: 1px solid var(--cp-line);
-}
-
-.contactPage__heroInner {
-  max-width: 620px;
-  flex-shrink: 0;
-}
-
-/* ---- the status card (replaced the globe) ----
-
-   A dark panel sitting on a coloured strap, after a profile-widget
-   reference. Both colours come from the page itself rather than the
-   reference's lime, which fought the violet: the panel is the violet
-   pushed almost to black, so it reads as a hole in the page rather than a
-   grey slab on it, and the strap is the page's own lilac accent. */
-.statusCard {
-  --sc-panel: #170a33;
-  --sc-strap: var(--cp-accent, #ddd6fe);
-  --sc-fg: #f4f1ea;
-  --sc-mute: rgba(244, 241, 234, 0.58);
-  position: relative;
-  flex-shrink: 0;
-  width: clamp(300px, 25vw, 380px);
-  padding-bottom: 36px;
-  border-radius: 24px;
-  background: var(--sc-strap);
-  box-shadow: 0 16px 40px rgba(20, 4, 60, 0.35);
-  font-family: var(--font-primary);
-}
-
-.statusCard__panel {
-  position: relative;
-  z-index: 1;
-  padding: 18px 18px 18px;
-  border-radius: 24px;
-  background:
-    radial-gradient(120% 90% at 80% 0%, rgba(124, 58, 237, 0.28), transparent 60%),
-    var(--sc-panel);
-  box-shadow:
-    inset 0 0 0 1px rgba(244, 241, 234, 0.08),
-    0 8px 18px rgba(10, 2, 30, 0.35);
-  color: var(--sc-fg);
-}
-
-.statusCard__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  color: var(--sc-mute);
-}
-
-.statusCard__time {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-variant-numeric: tabular-nums;
-}
-
-.statusCard__time svg {
-  width: 15px;
-  height: 15px;
-}
-
-.statusCard__who {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.statusCard__avatar {
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #2a1d4d;
-  box-shadow: 0 0 0 2px rgba(244, 241, 234, 0.12);
-}
-
-.statusCard__name {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  color: var(--sc-fg);
-}
-
-.statusCard__avail {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 3px 0 0;
-  font-size: 13px;
-  color: var(--sc-mute);
-}
-
-.statusCard__availDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #7ee08a;
-  box-shadow: 0 0 0 0 rgba(126, 224, 138, 0.55);
-  animation: statusPulse 2.4s ease-in-out infinite;
-}
 
 @keyframes statusPulse {
   0%,
@@ -5725,470 +4039,7 @@ html.contact-page-active body {
   50% { box-shadow: 0 0 0 4px rgba(126, 224, 138, 0); }
 }
 
-.statusCard__actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 18px;
-}
 
-.statusCard__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 42px;
-  border: 0;
-  border-radius: 12px;
-  background: rgba(244, 241, 234, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(244, 241, 234, 0.1);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--sc-fg);
-  cursor: pointer;
-  transition: background-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
-}
-
-.statusCard__btn svg {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-}
-
-.statusCard__btn:hover {
-  background: rgba(244, 241, 234, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(244, 241, 234, 0.18);
-}
-
-.statusCard__btn:active {
-  transform: scale(0.98);
-}
-
-.statusCard__btn:focus-visible {
-  outline: 2px solid var(--sc-strap);
-  outline-offset: 2px;
-}
-
-.statusCard__strap {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #2a1260;
-}
-
-.statusCard__strap svg {
-  width: 15px;
-  height: 15px;
-}
-
-.contactPage__kicker {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--cp-accent);
-  margin-bottom: 28px;
-}
-
-.contactPage__title {
-  font-size: clamp(48px, 8vw, 112px);
-  font-weight: 700;
-  line-height: 0.95;
-  margin: 0 0 28px;
-  color: var(--cp-fg);
-  text-transform: none;
-}
-
-.contactPage__title .contactPage__letter {
-  display: inline-block;
-  transition: color 0.25s var(--ease-quint),
-              transform 0.25s var(--ease-quint);
-  cursor: default;
-}
-
-.contactPage__title .contactPage__letter:hover {
-  color: var(--cp-accent);
-  transform: translateY(-4px);
-}
-
-.contactPage__titleLight {
-  font-weight: 500;
-}
-
-.contactPage__titleDot {
-  color: var(--cp-accent);
-}
-
-.contactPage__subtitle {
-  font-size: clamp(15px, 1.4vw, 19px);
-  line-height: 1.65;
-  color: var(--cp-fg-muted);
-  max-width: 480px;
-  margin: 0;
-}
-
-.contactPage__body {
-  display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: clamp(48px, 6vw, 96px);
-  padding: clamp(48px, 8vh, 80px) 0 clamp(64px, 10vh, 120px);
-}
-
-.contactPage__formWrap {
-  min-width: 0;
-}
-
-.contactPage__form {
-  display: flex;
-  flex-direction: column;
-  gap: 36px;
-}
-
-.contactPage__fieldGroup {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 36px;
-}
-
-.contactPage__field {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.contactPage__label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--cp-fg-muted);
-}
-
-/*
-  Cream fields, cut into the purple.
-
-  These were bare text with a hairline under them, which is a fine pattern
-  on paper and a poor one on a saturated ground: an underline is the weakest
-  mark available, and the form read as four labels floating in colour.
-
-  The first attempt lifted each field slightly out of the page with a
-  translucent cream fill and a cream border, and the measurements killed it.
-  A boundary has to clear 3:1 against what surrounds it, and on #6a1eed
-  NOTHING dark can: even a near-black violet is 2.89:1 against this purple,
-  so a darker field can never read as an edge no matter how it is bordered.
-  The only direction with room in it is up.
-
-  So the fields go nearly to cream, which is the same move the submit button
-  makes and which gives the form a shape you can see from across the page.
-  The numbers it buys: the field is 5.6:1 against the page, a typed value is
-  13.9:1 inside it, and the placeholder sits at 4.8:1 — past the text bar,
-  and far enough below a real value that an empty field still looks empty.
-*/
-.contactPage__input,
-.contactPage__textarea {
-  width: 100%;
-  background: rgba(244, 241, 234, 0.94);
-  /* transparent, because the fill is already the edge; the border exists so
-     focus has something to colour without shifting the layout by a pixel */
-  border: 1px solid transparent;
-  border-radius: 12px;
-  outline: none;
-  font-family: var(--font-primary);
-  font-size: 16px;
-  color: #25064d;
-  padding: 14px 16px;
-  resize: none;
-  transition:
-    background-color var(--dur-state) var(--ease-quint),
-    border-color var(--dur-state) var(--ease-quint),
-    box-shadow var(--dur-state) var(--ease-quint);
-}
-
-@media (hover: hover) {
-  .contactPage__input:hover,
-  .contactPage__textarea:hover {
-    background: rgba(244, 241, 234, 1);
-  }
-}
-
-/*
-  Focus draws a dark edge on a light field.
-
-  The reverse of the usual move, and the only one available here: a cream
-  ring around a cream field is invisible, while the deep violet of the type
-  inside reads at 13.9:1 against it. The outer shadow is the page's own
-  colour deepened, so the field looks pressed into the surface rather than
-  outlined on top of it.
-*/
-.contactPage__input:focus,
-.contactPage__textarea:focus {
-  background: #ffffff;
-  border-color: #25064d;
-  box-shadow: 0 0 0 3px rgba(37, 6, 77, 0.55);
-}
-
-/* measured against the FIELD, not the page: the field is nearly cream, so
-   the page's cream ink would be invisible inside it */
-.contactPage__input::placeholder,
-.contactPage__textarea::placeholder {
-  color: rgba(37, 6, 77, 0.62);
-}
-
-.contactPage__field:focus-within .contactPage__label {
-  color: var(--cp-accent);
-}
-
-.contactPage__textarea {
-  min-height: 140px;
-}
-
-.contactPage__submit {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 36px;
-  /*
-    Dark, now that the fields are light.
-
-    This was cream, which was right while the inputs were bare text on the
-    page and wrong the moment they became cream wells: same fill, same 12px
-    radius, and the button read as a fifth input rather than the thing you
-    press. Colour is doing the sorting here, so the three tiers each get
-    their own: purple page, light wells to type into, one dark solid to act.
-
-    The hairline is not decoration. A filled dark shape is only 2.9:1
-    against this purple, which is under the bar for identifying a control,
-    and no dark fill can clear it on a ground this bright. The cream edge
-    carries that boundary at 7:1 instead, and the label inside sits at
-    13.9:1.
-  */
-  background: #25064d;
-  color: var(--cp-fg);
-  border: 1px solid rgba(244, 241, 234, 0.9);
-  border-radius: 12px;
-  font-family: var(--font-primary);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: background 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
-  margin-top: 8px;
-}
-
-.contactPage__submit:hover:not(:disabled) {
-  background: #3b1178;
-  border-color: #ffffff;
-  transform: translateY(-2px);
-}
-
-.contactPage__submit:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.contactPage__submit--active {
-  background: #16a34a;
-}
-
-.contactPage__submitArrow svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-
-.contactPage__submitText {
-  transition: opacity 0.2s ease;
-}
-
-/* --- aside info column --- */
-
-.contactPage__aside {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-  padding-top: 8px;
-}
-
-.contactPage__infoBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.contactPage__infoTitle {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--cp-fg-muted);
-  margin: 0;
-}
-
-.contactPage__infoText {
-  margin: 0;
-  font-size: 16px;
-  color: var(--cp-fg-muted);
-}
-
-.contactPage__emailLink {
-  /* inline-block with real vertical padding, so the address is a 44px
-     target rather than a 24px line of text. It is the primary action on
-     this page and it was the smallest thing on it. */
-  display: inline-block;
-  padding: 10px 0;
-  font-size: 16px;
-  color: var(--cp-accent);
-  text-decoration: none;
-  transition: color 0.2s ease;
-  word-break: break-all;
-}
-
-.contactPage__emailLink:hover {
-  color: #c4b5fd;
-}
-
-.contactPage__socials {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.contactPage__socialLink {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  /* 14 rather than 10: at 10 the row came to 36px, and these are stacked
-     with a hairline between them, where a miss lands on the neighbour */
-  padding: 14px 0;
-  font-size: 15px;
-  color: var(--cp-fg-muted);
-  text-decoration: none;
-  transition: color 0.2s ease, transform 0.2s ease;
-  border-bottom: 1px solid var(--cp-border);
-}
-
-.contactPage__socialLink:last-child {
-  border-bottom: none;
-}
-
-.contactPage__socialLink svg {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-}
-
-.contactPage__socialLink:hover {
-  color: var(--cp-accent);
-  transform: translateX(4px);
-}
-
-.contactPage__infoBlock--availability {
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 18px;
-  border-radius: 10px;
-  background: rgba(244, 241, 234, 0.1);
-  border: 1px solid rgba(244, 241, 234, 0.22);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--cp-fg-muted);
-  margin-top: auto;
-}
-
-.contactPage__availDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22c55e;
-  flex-shrink: 0;
-  animation: contactAvailPulse 2.4s ease-in-out infinite;
-}
-
-@keyframes contactAvailPulse {
-  0%,
-100% { opacity: 1; box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
-  50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
-}/* --- responsive --- */
-
-@media (max-width: 900px) {
-  .contactPage__body {
-    grid-template-columns: 1fr;
-    gap: 56px;
-  }
-
-  .contactPage__aside {
-    padding-top: 0;
-    border-top: 1px solid rgba(244, 241, 234, 0.08);
-    padding-top: 40px;
-  }
-}
-
-@media (max-width: 640px) {
-  .contactPage__content {
-    padding: 0 calc(var(--page-rail-inset) + 16px);
-  }
-
-  .contactPage__hero {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 24px;
-    padding-top: 100px;
-    padding-bottom: 36px;
-  }
-
-  .statusCard {
-    width: 100%;
-    max-width: 380px;
-  }
-
-  .contactPage__title {
-    font-size: clamp(38px, 10vw, 56px);
-  }
-
-  .contactPage__fieldGroup {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-
-  .contactPage__submit {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .contactPage__socials {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .contactPage__socialLink {
-    border-bottom: none;
-    /* the label is hidden at this width, so the chip is an 18px icon and
-       whatever padding it is given - at 8px that came to 36, under the
-       floor, and these sit in a wrapping row where a miss hits a sibling */
-    padding: 13px 15px;
-    border-radius: 8px;
-    border: 1px solid rgba(244, 241, 234, 0.08);
-    font-size: 13px;
-  }
-
-  .contactPage__socialLink span {
-    display: none;
-  }
-}
 
 /* ==========================================================================
    SERVICES SECTION (Framer 3D Look Carousel Integration)
@@ -6580,10 +4431,6 @@ html.contact-page-active body {
   .rails,
 .heroRuler,
 .statement__rail,
-.capabilities__rails,
-.capabilities__rail,
-.contactPage__rails,
-.contactPage__rail,
 .services-section::before,
 .services-section::after,
 .services-pin::before,
@@ -8013,7 +5860,6 @@ html.ldr-again .ldr__name {
 /* .extCta is not in these lists: the primary button carries its own press,
    hover-lift and reduced-motion handling, and a blanket transform
    transition here would clobber its box-shadow one. */
-.contactPage__submit,
 .mobileNav__menuBtn,
 .navbar__contact {
   transition: transform var(--dur-state) var(--ease-quint);
@@ -8027,10 +5873,7 @@ html.ldr-again .ldr__name {
   transition-duration: var(--dur-press);
 }
 
-.contactPage__submit:active:not(:disabled) {
-  transform: scale(0.97);
-  transition-duration: var(--dur-press);
-}
+
 
 /* Nav links are text, not buttons: they dim on press instead of moving. */
 .navbar__links a,
@@ -8079,8 +5922,7 @@ html.ldr-again .ldr__name {
    dim instead of a scale. */
 @media (prefers-reduced-motion: reduce) {
   .mobileNav__menuBtn:active,
-.navbar__contact:active,
-.contactPage__submit:active:not(:disabled) {
+.navbar__contact:active {
     transform: none;
     opacity: 0.7;
   }
@@ -8096,18 +5938,12 @@ html.ldr-again .ldr__name {
      pulse — it reports state, and it's opacity-only) and the cursor CTA
      arrow (already handled at the top of this file). Reduced motion means
      less movement, not no feedback. */
-  .capCurtain--a,
-.capCurtain--b,
-.capStar,
-.contactPage__availDot,
-.statusCard__availDot,
-.logoStrip__scroll,
+  .logoStrip__scroll,
 .seaFooter__emblem,
 .seaFooter__flameGroup,
 .seaFooter__shootingStar,
 .seaFooter__star,
 .toolTile__obj,
-.wallet__shadow,
 .workHero__scrollArrow {
     animation: none !important;
   }
@@ -8791,17 +6627,19 @@ html.ldr-again .ldr__name {
 }
 
 /* ==========================================================
-   Experiments row (homepage, after Process)
+   Side projects (homepage)
 
-   Program-style cards after a tennis-academy reference: a coloured panel
-   with pills, a badge, a big name and a line of context, over the
-   experiment's cover with a frosted call to action on the art. The row
-   scrolls sideways and bleeds off the right edge; the arrows step it one
-   card at a time.
+   A row of pockets, each in its project's colour with the real thing
+   standing in it. The row is locked to the screen and slides sideways as
+   the page scrolls; the arrows step it one card at a time.
    ========================================================== */
 
 .lab {
-  --lab-card-w: clamp(280px, 24vw, 350px);
+  --lab-card-w: clamp(290px, 26vw, 400px);
+  --lab-card-h: 460px;
+  /* the front of the pocket, and how far a thing may stand out of it */
+  --lab-pocket: calc(var(--lab-card-w) * 0.44);
+  --lab-pop: 56px;
   --lab-gap: clamp(14px, 1.3vw, 22px);
   position: relative;
   z-index: 2;
@@ -8817,16 +6655,6 @@ html.ldr-again .ldr__name {
   gap: 32px;
   padding: 0 var(--page-rail-inset);
   margin-bottom: clamp(48px, 8vh, 88px);
-}
-
-.lab__kicker {
-  display: block;
-  margin-bottom: 18px;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(31, 31, 31, 0.5);
 }
 
 .lab__title {
@@ -8892,11 +6720,9 @@ html.ldr-again .ldr__name {
 */
 .lab--pinned {
   padding: 0;
-  /* wide cards with a short 16:10 cover. Card height is roughly 190px of
-     panel plus 0.625 x width of cover, and the heading block above it
-     about 430px with the nav clearance, so the width is solved from the
-     screen height (and capped by its width) to leave room under the row */
-  --lab-card-w: clamp(300px, min(28vw, calc((100svh - 620px) * 1.6)), 440px);
+  /* the cards take the height the heading leaves */
+  --lab-card-w: clamp(290px, min(27vw, calc((100svh - 372px) * 0.86)), 440px);
+  --lab-card-h: calc(var(--lab-card-w) * 1.16);
 }
 
 .lab--pinned .lab__stage {
@@ -8939,336 +6765,193 @@ html.ldr-again .ldr__name {
   display: none;
 }
 
-/* ---- a card ---- */
+/* ---- a card ----
+   A pocket in the project's own colour. The back sits a little darker, like
+   the inside of a sleeve; the thing stands between the back and the front,
+   and its head comes out over the top edge. */
 
 .labCard {
   flex: 0 0 var(--lab-card-w);
+  container-type: inline-size;
   scroll-snap-align: start;
 }
 
 .labCard__link {
+  --r: 28px;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  border-radius: 24px;
-  overflow: hidden;
-  background: linear-gradient(180deg, #161422 0%, #0d0b15 100%);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    0 12px 32px -6px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  transition:
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.35s ease;
-}
-
-.labCard__panel {
-  position: relative;
-  z-index: 2;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding: 18px 20px 20px;
-}
-
-.labCard__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 15px;
-}
-
-.labCard__tags {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.labCard__indexBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 22px;
-  padding: 0 6px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 11px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.42);
-  letter-spacing: 0.04em;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 5px;
-  flex-shrink: 0;
-}
-
-.labCard__tag {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 11px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.68);
-  white-space: nowrap;
-  letter-spacing: 0.01em;
-  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
-}
-
-.labCard__highlightTag {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 6px;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.labCard__highlightTag--hot {
-  background: rgba(244, 63, 94, 0.12);
-  border: 1px solid rgba(244, 63, 94, 0.3);
-  color: #fda4af;
-}
-
-.labCard__highlightTag--new {
-  background: rgba(234, 179, 8, 0.12);
-  border: 1px solid rgba(234, 179, 8, 0.3);
-  color: #fde047;
-}
-
-/* tactile squircle icon tile */
-.labCard__iconTile {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 8px rgba(0, 0, 0, 0.3);
-  color: rgba(255, 255, 255, 0.88);
-  transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.3s ease,
-    border-color 0.3s ease,
-    color 0.3s ease,
-    box-shadow 0.3s ease;
-}
-
-.labCard__iconTile svg {
-  width: 17px;
-  height: 17px;
   display: block;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  height: var(--lab-card-h);
+  color: var(--on);
 }
 
-.labCard__title {
-  margin: 0;
-  font-size: clamp(21px, 1.65vw, 26px);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-  color: #ffffff;
-}
-
-.labCard__text {
-  margin: 8px 0 0;
-  max-width: 28ch;
-  font-size: 13px;
-  line-height: 1.45;
-  color: rgba(240, 238, 250, 0.65);
-}
-
-/* the cover art plate */
-.labCard__art {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #090710;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 24px rgba(0, 0, 0, 0.35);
-}
-
-.labCard__cover {
+.labCard__back,
+.labCard__pocket {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  aspect-ratio: 3 / 4;
-  transform: translateY(-50%);
-  container-type: inline-size;
-  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.lab--pinned .labCard__art {
-  aspect-ratio: 16 / 10;
-}
-
-.labCard__cover [class$="Cover__lock"],
-.labCard__cover [class$="Cover__scrim"],
-.labCard__cover .catCover__logo {
-  display: none;
-}
-
-/* atmospheric floor shade for clear CTA readability */
-.labCard__art::after {
-  content: "";
-  position: absolute;
-  z-index: 4;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 44%;
-  background: linear-gradient(to top, rgba(9, 7, 16, 0.92) 0%, rgba(9, 7, 16, 0.35) 60%, transparent 100%);
-  pointer-events: none;
 }
 
-/* high-end floating frosted action pill */
-.labCard__cta {
+.labCard__back {
+  top: var(--lab-pop);
+  border-radius: var(--r);
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0.2) calc(100% - var(--lab-pocket))),
+    var(--inside, color-mix(in srgb, var(--paint) 86%, #000));
+  box-shadow: 0 30px 44px -26px color-mix(in srgb, var(--paint) 45%, rgba(40, 28, 12, 0.7));
+}
+
+/* open at the top, so only the sides and the foot of a thing are cut */
+.labCard__well {
   position: absolute;
-  z-index: 5;
-  left: 12px;
-  bottom: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 38px;
-  padding: 0 4px 0 15px;
-  border-radius: 999px;
-  background: rgba(18, 15, 28, 0.75);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  backdrop-filter: blur(16px) saturate(1.5);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
-  font-size: 13px;
-  font-weight: 600;
-  color: #ffffff;
-  white-space: nowrap;
-  transition:
-    background 0.35s ease,
-    border-color 0.35s ease,
-    color 0.35s ease,
-    box-shadow 0.35s ease;
+  inset: 0;
+  clip-path: inset(-80px 0 0 0 round 0 0 var(--r) var(--r));
 }
 
-.labCard__ctaKey {
+.labCard__thing {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--lab-pocket) - var(--sunk, 24px));
+  /* as tall as it takes to stand clear of the edge, whatever the card's size */
+  width: min(var(--w, 100%), calc((var(--lab-card-h) - var(--lab-pocket) - var(--lab-pop) * var(--clear, 0.1) + var(--sunk, 24px)) * var(--ratio)));
+  transform: translate(calc(-50% + var(--dx, 0px)), 0) rotate(var(--turn, 0deg));
+  transform-origin: 50% 100%;
+  transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.labCard__thing img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+/* the pages: a second sheet stands behind the first */
+.labCard__thing--paper img {
+  position: relative;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(10, 14, 40, 0.25), 0 14px 30px -8px rgba(10, 14, 40, 0.45);
+}
+.labCard__thing--paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: #e9e7ee;
+  box-shadow: 0 10px 24px -8px rgba(10, 14, 40, 0.4);
+  transform: rotate(var(--second, 7deg)) translate(3%, 1%);
+  transform-origin: 50% 100%;
+  transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+/* Everything in here is sized from the card's own width (cqw), so the name
+   keeps its two lines and the text its room on any screen. If a browser is
+   set to larger type the pocket grows upwards instead of spilling out. */
+.labCard__pocket {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.4cqw;
+  min-height: var(--lab-pocket);
+  padding: 5.6cqw 6.4cqw 6cqw;
+  border-radius: 0 0 var(--r) var(--r);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 60%), var(--paint);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 -12px 22px -10px rgba(0, 0, 0, 0.42);
+}
+
+.labCard__title {
+  font-size: 7.6cqw;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.labCard__title span {
+  display: block;
+  white-space: nowrap;
+}
+
+.labCard__text {
+  display: flex;
+  align-items: flex-end;
+  min-height: 11.5cqw;
+  max-width: 68cqw;
+  font-size: clamp(13px, 4.1cqw, 17px);
+  line-height: 1.32;
+  text-wrap: balance;
+  opacity: 0.86;
+}
+
+.labCard__go {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
-  overflow: hidden;
-  background: #ffffff;
-  color: #0d0a16;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, color 0.35s ease;
-}
-
-.labCard__ctaKey svg {
-  width: 13px;
-  height: 13px;
+  background: var(--on);
+  color: var(--paint);
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
-/* featured card special accentuation */
-.labCard--featured .labCard__link {
-  border-color: rgba(255, 255, 255, 0.15);
-  box-shadow:
-    0 14px 34px -6px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+.labCard__go svg {
+  width: 19px;
+  height: 19px;
+  transform: rotate(-45deg);
 }
+
+/* how each thing stands */
+.labCard--dpl { --turn: 5deg; --sunk: 84px; }
+.labCard--cat { --sunk: 14px; --w: 92%; --inside: #eeb400; }
+.labCard--pond { --w: 126%; --dx: 8%; --sunk: 12px; --clear: 0.35; }
+.labCard--invoice { --w: 80%; --turn: -5deg; --second: 9deg; --sunk: 34px; --clear: 0.5; }
+.labCard--contract { --w: 80%; --turn: 4deg; --second: -8deg; --sunk: 34px; --clear: 0.5; }
+.labCard--city { --w: 96%; --sunk: 6px; }
 
 .labCard__link:focus-visible {
   outline: 2px solid var(--purple);
-  outline-offset: 3px;
+  outline-offset: 5px;
+  border-radius: var(--r);
 }
 
 @media (hover: hover) {
-  .labCard__link:hover {
-    transform: translateY(-6px);
-    border-color: rgba(255, 255, 255, 0.18);
-    box-shadow:
-      0 24px 52px -10px rgba(0, 0, 0, 0.65),
-      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  .labCard__link:hover .labCard__thing {
+    transform: translate(calc(-50% + var(--dx, 0px)), -20px) rotate(calc(var(--turn, 0deg) * 0.35));
   }
+  .labCard__link:hover .labCard__thing--paper::before {
+    transform: rotate(calc(var(--second, 7deg) * 1.5)) translate(5%, 1%);
+  }
+  .labCard__link:hover .labCard__go { transform: scale(1.1); }
+}
 
-  .labCard__link:hover .labCard__tag {
-    border-color: rgba(255, 255, 255, 0.14);
-    color: rgba(255, 255, 255, 0.85);
-    background: rgba(255, 255, 255, 0.08);
+@media (prefers-reduced-motion: no-preference) {
+  /* waiting down in the pocket until the row is seen */
+  .lab--pinned:not(.is-up) .labCard__thing {
+    transform: translate(calc(-50% + var(--dx, 0px)), 62%);
   }
+  .lab.is-up .labCard__thing { transition-delay: var(--late, 0s); }
+  .labCard:nth-child(2) { --late: 0.07s; }
+  .labCard:nth-child(3) { --late: 0.14s; }
+  .labCard:nth-child(4) { --late: 0.21s; }
+  .labCard__link:hover .labCard__thing { transition-delay: 0s !important; }
+}
 
-  .labCard__link:hover .labCard__iconTile {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.22);
-    color: #ffffff;
-    transform: translateY(-1px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.35);
-  }
-
-  .labCard__link:hover .labCard__iconTile svg {
-    transform: scale(1.08);
-  }
-
-  .labCard__link:hover .labCard__cover {
-    transform: translateY(-50%) scale(1.05);
-  }
-
-  .labCard__link:hover .labCard__cta {
-    background: rgba(28, 24, 42, 0.9);
-    border-color: rgba(255, 255, 255, 0.35);
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
-  }
-
-  .labCard__link:hover .labCard__ctaKey {
-    background: #ffffff;
-    color: #0d0a16;
-  }
-
-  .labCard__link:hover .labCard__ctaKey svg {
-    transform: translateX(3px);
-  }
+@media (prefers-reduced-motion: reduce) {
+  .labCard__thing,
+  .labCard__thing::before,
+  .labCard__go { transition: none; }
 }
 
 @media (max-width: 760px) {
-  /* a phone: one card and a clear peek of the next, so the row reads as
-     something to swipe; the heading block sits close over it */
   .lab {
-    --lab-card-w: min(80vw, 300px);
-    --lab-gap: 12px;
+    --lab-card-w: min(78vw, 330px);
+    --lab-card-h: clamp(340px, calc(var(--lab-card-w) * 1.26), 420px);
+    --lab-pop: 44px;
+    --lab-gap: 14px;
     padding: 72px 0 56px;
   }
 
-  .lab__head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 18px;
-    margin-bottom: 20px;
-  }
-
-  /* hidden on a phone but still holding its space, so the heading and
-     the cards below stay exactly where they were */
-  .lab__kicker {
-    margin-bottom: 12px;
-    font-size: 11px;
-    visibility: hidden;
-  }
+  .lab__head { margin-bottom: 24px; }
 
   .lab__title {
     font-size: clamp(30px, 8.6vw, 38px);
@@ -9276,426 +6959,26 @@ html.ldr-again .ldr__name {
   }
 
   /* no arrows on a phone: the locked scroll is the control */
-  .lab__nav {
-    display: none;
-  }
+  .lab__nav { display: none; }
 
-  .lab__arrow {
-    width: 40px;
-    height: 40px;
-  }
-
-  .lab__arrow svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .lab__track {
-    padding-top: 4px;
-    padding-bottom: 8px;
-  }
-
-  .labCard__panel {
-    padding: 14px 16px 18px;
-  }
-
-  .labCard__top {
-    margin-bottom: 14px;
-  }
-
-  .labCard__title {
-    font-size: 22px;
-  }
-
-  .labCard__text {
-    margin-top: 8px;
-  }
-
-  .labCard__cta {
-    left: 12px;
-    bottom: 12px;
-    height: 36px;
-    font-size: 12.5px;
-  }
-
-  .labMore__count {
-    font-size: 64px;
-  }
-
-  .labMore__title {
-    font-size: 20px;
-  }
-
-  /* Pinned on a phone. A compact card: 72vw wide so a clear slice of the
-     next one shows, a tight text panel of fixed height (title up to two
-     lines, tagline up to two) so every card has the same shape with no
-     empty band, and a 4:3 cover that carries most of the card. The row
-     sits centred between the heading and the bottom edge. */
   .lab.lab--pinned {
-    --lab-card-w: min(72vw, 300px);
-    --lab-gap: 12px;
+    --lab-card-w: min(78vw, 330px);
+    --lab-card-h: clamp(340px, calc(var(--lab-card-w) * 1.26), 420px);
     padding: 0;
   }
 
   .lab--pinned .lab__stage {
-    justify-content: flex-start;
-    padding: 80px 0 32px;
+    padding: 96px 0 40px;
   }
 
-  .lab--pinned .lab__head {
-    margin-bottom: 28px;
-  }
+  .lab--pinned .lab__head { margin-bottom: 40px; }
 
   .lab--pinned .lab__track {
     align-items: flex-start;
     padding-bottom: 0;
-    margin-top: auto;
-    margin-bottom: auto;
   }
 
-  .lab--pinned .labCard__panel {
-    flex: 0 0 auto;
-    padding: 14px 14px 16px;
-  }
-
-  .lab--pinned .labCard__top {
-    margin-bottom: 12px;
-  }
-
-  .lab--pinned .labCard__pill {
-    height: 22px;
-    padding: 0 9px;
-    font-size: 11px;
-  }
-
-  .lab--pinned .labCard__badge {
-    width: 26px;
-    height: 26px;
-  }
-
-  .lab--pinned .labCard__badge svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  /* fixed two-line boxes for the title and the tagline, so short and long
-     names give the same card */
-  .lab--pinned .labCard__title {
-    font-size: 20px;
-    line-height: 1.08;
-    min-height: 2.16em;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .lab--pinned .labCard__text {
-    margin-top: 6px;
-    font-size: 12.5px;
-    line-height: 1.4;
-    min-height: 2.8em;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  /* One card height for the whole row, from the screen's height, and the
-     cover fills everything under the text panel. Letting cards size
-     themselves left the shorter ones stretched to the tallest, with a
-     blank strip under the cover; now every card ends on its image. */
-  .lab--pinned .labCard__link {
-    height: clamp(300px, calc(100svh - 360px), 400px);
-    border-radius: 22px;
-  }
-
-  .lab--pinned .labCard__art {
-    flex: 1 1 0;
-    min-height: 0;
-    aspect-ratio: auto;
-    max-height: none;
-    border-radius: 18px;
-  }
-
-  .lab--pinned .labCard__cta {
-    left: 10px;
-    bottom: 10px;
-    height: 34px;
-    padding: 0 3px 0 13px;
-    font-size: 12px;
-  }
-
-  .lab--pinned .labCard__ctaKey {
-    width: 28px;
-    height: 28px;
-  }
-
-  .lab--pinned .labMore__screen {
-    min-height: 0;
-  }
-
-  .lab--pinned .labMore__count {
-    font-size: 54px;
-  }
-
-  .lab--pinned .labMore__label {
-    top: 14px;
-    left: 16px;
-    font-size: 12px;
-  }
-
-  .lab--pinned .labMore__title {
-    font-size: 18px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .labCard__link,
-  .labCard__cover,
-  .labCard__badge,
-  .labCard__ctaKey svg {
-    transition: none;
-  }
-
-  .labCard__link:hover,
-  .labCard__link:hover .labCard__badge,
-  .labCard__link:hover .labCard__ctaKey svg {
-    transform: none;
-  }
-
-  .labCard__link:hover .labCard__cover {
-    transform: translateY(-50%);
-  }
-}
-
-/* ---- the last card: through to the playground ---- */
-
-.labMore.labCard__link {
-  padding: 10px;
-  background:
-    radial-gradient(120% 90% at 50% -12%, rgba(139, 92, 246, 0.28) 0%, transparent 68%),
-    linear-gradient(180deg, #161324 0%, #0d0a16 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow:
-    0 14px 34px -8px rgba(0, 0, 0, 0.35),
-    0 0 0 1px rgba(255, 255, 255, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-.labMore.labCard__link:hover {
-  transform: translateY(-8px);
-  border-color: rgba(167, 139, 250, 0.65);
-  box-shadow:
-    0 26px 56px -10px rgba(0, 0, 0, 0.55),
-    0 0 38px -6px rgba(139, 92, 246, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
-/* the dark LED screen: grows to fill whatever height the row gives it */
-.labMore__screen {
-  position: relative;
-  flex: 1;
-  min-height: 200px;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #121113;
-  color: #f4f2ee;
-}
-
-.labMore__dots {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.labMore__dim {
-  fill: rgba(255, 255, 255, 0.07);
-}
-
-.labMore__lit {
-  fill: var(--purple);
-  transition: transform 0.6s steps(3, end), fill 0.4s ease;
-}
-
-.labMore__label {
-  position: absolute;
-  top: 18px;
-  left: 20px;
-  font-size: 14px;
-  font-weight: 500;
-  color: rgba(244, 242, 238, 0.9);
-}
-
-.labMore__count {
-  position: absolute;
-  top: 34px;
-  left: 16px;
-  font-size: clamp(64px, 6vw, 96px);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  color: #f4f2ee;
-  font-variant-numeric: tabular-nums;
-}
-
-.labMore__foot {
-  display: flex;
-  gap: 16px;
-  margin-top: 8px;
-}
-
-/* the accent tile, the reference's "Aa" square: a faint dot texture, four
-   corner ticks, and a ringed ink disc holding the arrow dead centre */
-.labMore__tile {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 42%;
-  aspect-ratio: 1;
-  border-radius: 16px;
-  overflow: hidden;
-  background:
-    radial-gradient(circle, rgba(255, 255, 255, 0.16) 0 1px, transparent 1.5px) center / 9px 9px,
-    radial-gradient(120% 120% at 30% 20%, #8f55f5, var(--purple) 55%, var(--purple-mid));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-/* registration ticks in each corner, drawn as four short L-shapes */
-.labMore__ticks {
-  position: absolute;
-  inset: 11px;
-  --tk: rgba(255, 255, 255, 0.55);
-  background:
-    linear-gradient(var(--tk), var(--tk)) top left / 10px 1.5px,
-    linear-gradient(var(--tk), var(--tk)) top left / 1.5px 10px,
-    linear-gradient(var(--tk), var(--tk)) top right / 10px 1.5px,
-    linear-gradient(var(--tk), var(--tk)) top right / 1.5px 10px,
-    linear-gradient(var(--tk), var(--tk)) bottom left / 10px 1.5px,
-    linear-gradient(var(--tk), var(--tk)) bottom left / 1.5px 10px,
-    linear-gradient(var(--tk), var(--tk)) bottom right / 10px 1.5px,
-    linear-gradient(var(--tk), var(--tk)) bottom right / 1.5px 10px;
-  background-repeat: no-repeat;
-  pointer-events: none;
-}
-
-.labMore__disc {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 46%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  overflow: hidden;
-  background: #141315;
-  color: #fff;
-  box-shadow:
-    0 0 0 6px rgba(255, 255, 255, 0.14),
-    0 0 0 7px rgba(255, 255, 255, 0.3),
-    0 8px 18px rgba(30, 8, 70, 0.45);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.labMore__arrow {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.labMore__arrow svg {
-  width: 44%;
-  height: 44%;
-}
-
-/* the second arrow waits off the lower-left edge of the disc */
-.labMore__arrow--next {
-  transform: translate(-110%, 110%);
-}
-
-.labMore__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 10px 6px 6px 0;
-}
-
-.labMore__src {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.62);
-}
-
-.labMore__src::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.labMore__title {
-  margin-top: 8px;
-  font-size: clamp(20px, 1.7vw, 26px);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  color: #ffffff;
-}
-
-.labMore__meta {
-  margin-top: auto;
-  padding-top: 12px;
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.66);
-}
-
-@media (hover: hover) {
-  /* the bars jump a row, stepped, like a meter taking a reading */
-  .labMore:hover .labMore__lit {
-    transform: translateY(-1px);
-    fill: #9b6bff;
-  }
-
-  .labMore:hover .labMore__disc {
-    transform: scale(1.06);
-  }
-
-  /* out along its own diagonal, the next one in behind it */
-  .labMore:hover .labMore__arrow {
-    transform: translate(110%, -110%);
-  }
-
-  .labMore:hover .labMore__arrow--next {
-    transform: translate(0, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .labMore__lit,
-  .labMore__disc,
-  .labMore__arrow {
-    transition: none;
-  }
-
-  .labMore:hover .labMore__lit,
-  .labMore:hover .labMore__disc,
-  .labMore:hover .labMore__arrow {
-    transform: none;
-  }
-
-  .labMore:hover .labMore__arrow--next {
-    transform: translate(-110%, 110%);
-  }
+  .labCard__go { right: 16px; bottom: 16px; width: 42px; height: 42px; }
 }
 
 /* ============================================================
@@ -10765,6 +8048,35 @@ html.ldr-again .ldr__name {
   background: radial-gradient(closest-side, rgba(255, 250, 240, 0.5), rgba(255, 250, 240, 0.18) 55%, rgba(255, 250, 240, 0));
   pointer-events: none;
 }
+
+/*
+  The names pressed into the wall, either side of the pile. The wall ends
+  where the floor begins to show, and the blocks stand just clear of it. When
+  a scene opens in the room the names step back so it has the wall to itself.
+*/
+.cstackWall {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--floor-y, 70%) - 56px * var(--floor-scale, 1));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 4.2vw;
+  transition: opacity 0.6s ease;
+}
+.cstackWall img {
+  display: block;
+  width: min(28.5vw, 50vw - 5.2vw - 240px * var(--floor-scale, 1), 620px);
+  height: auto;
+  user-select: none;
+}
+@media (max-width: 900px) {
+  /* no wall beside the pile here, only above it */
+  .cstackWall { top: 0; height: calc(var(--floor-y, 70%) - 436px * var(--floor-scale, 1)); justify-content: center; }
+  .cstackWall img { width: min(84vw, 460px); }
+  .cstackWall > img { display: none; }
+}
+.cstackSection.is-staged .cstackWall { opacity: 0; }
 
 /* a bare wall: no drafting grid behind the pile */
 .cstackSection .cstackStudioGrid { display: none; }

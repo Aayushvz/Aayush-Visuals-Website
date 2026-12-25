@@ -1,85 +1,61 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Cursor from "@/components/Cursor";
+import MobileNav from "@/components/MobileNav";
+import Navbar from "@/components/Navbar";
 import PlaygroundStartScreen from "./PlaygroundStartScreen";
 
 /*
-  The city is a separate chunk, not part of this page's first load.
-
-  It was imported statically, which meant the engine, the tileset, the
-  venues and the Game Boy all had to arrive before the start screen could
-  paint — the screen whose entire job is to be up instantly. Now the
-  start screen renders on its own, and the chunk is fetched behind it
-  while the visitor reads the title, so pressing Enter hands over to
-  something already in memory.
+  The title sits over the city itself, wandering by with nobody in it, and
+  Play hands that same city over: nothing is loaded or swapped at the press.
+  The city is a chunk of its own, so the title never waits for it.
 */
-const CityExperience = dynamic(() => import("./city/CityExperience"), {
-  ssr: false,
-});
+const CityExperience = dynamic(() => import("./city/CityExperience"), { ssr: false });
 
-/*
-  /playground: The interactive pixel world & portfolio playground.
-  The start screen welcomes visitors first with arcade aesthetics and sound config,
-  transitioning seamlessly into the living city with Spider-Man character controls,
-  day/night lighting, and direct experiment access.
-*/
-export default function PlaygroundPageClient() {
-  const [started, setStarted] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [initialSound, setInitialSound] = useState(true);
-  const [initialGameBoy, setInitialGameBoy] = useState(false);
-
-  /* warm the chunk, and the two files the city reaches for first, while
-     the start screen holds the view */
-  useEffect(() => {
-    let live = true;
-    void import("./city/CityExperience").then(() => {
-      if (live) setReady(true);
-    });
-
-    const warm = (href: string, as: string) => {
-      const l = document.createElement("link");
-      l.rel = "prefetch";
-      l.href = href;
-      l.as = as;
-      document.head.appendChild(l);
-      return l;
-    };
-    /* only the file this browser can actually decode — Safari cannot
-       play the opus, so prefetching both would waste a download */
-    const probe = document.createElement("audio");
-    const theme = probe.canPlayType("audio/ogg; codecs=opus")
-      ? "/playground/audio/city-theme.ogg"
-      : "/playground/audio/city-theme.m4a";
-    const links = [warm(theme, "audio")];
-
-    return () => {
-      live = false;
-      links.forEach((l) => l.remove());
-    };
-  }, []);
-
-  return (
-    <>
-      <Cursor />
-      <main>
-        {!started ? (
-          <PlaygroundStartScreen
-            ready={ready}
-            initialSound={initialSound}
-            onStart={({ sound, openGameBoy }) => {
-              setInitialSound(sound);
-              if (openGameBoy) setInitialGameBoy(true);
-              setStarted(true);
-            }}
-          />
-        ) : (
-          <CityExperience initialSound={initialSound} initialGameBoy={initialGameBoy} />
-        )}
-      </main>
-    </>
-  );
+/** whether they turned the sound off last time */
+function wasMuted() {
+  try {
+    return Boolean(JSON.parse(localStorage.getItem("pg:sound") ?? "{}").muted);
+  } catch {
+    return false;
+  }
 }
 
+/* how long the title takes to get out of the way */
+const LEAVE = 1000;
+
+export default function PlaygroundPageClient() {
+  const [ready, setReady] = useState(false);
+  /* a press is never refused: if the city is still on its way it is held */
+  const [pressed, setPressed] = useState(false);
+  const [gone, setGone] = useState(false);
+  const [sound, setSound] = useState(true);
+  const playing = pressed && ready;
+
+  useEffect(() => setSound(!wasMuted()), []);
+  useEffect(() => {
+    if (!playing) return;
+    const t = window.setTimeout(() => setGone(true), LEAVE);
+    return () => window.clearTimeout(t);
+  }, [playing]);
+  const onReady = useCallback(() => setReady(true), []);
+  const onPlay = useCallback(() => setPressed(true), []);
+
+  return (
+    <div className={`pgs${playing ? " is-playing" : ""}${gone ? " is-in" : ""}`}>
+      <Cursor />
+      {!gone && (
+        <div className="pgs__nav" data-surface="glass" inert={playing}>
+          <Navbar />
+          <MobileNav />
+        </div>
+      )}
+      <main>
+        <CityExperience playing={playing} sound={sound} onReady={onReady} />
+        {!gone && <PlaygroundStartScreen ready={ready} waiting={pressed && !ready} leaving={playing} sound={sound} onSound={setSound} onPlay={onPlay} />}
+      </main>
+    </div>
+  );
+}

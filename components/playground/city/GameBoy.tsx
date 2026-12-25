@@ -1,670 +1,211 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { CityAudio } from "./audio";
-import { TRACKS } from "./audio";
-import type { Discovery } from "./world";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useShotsu } from "@/lib/shotsu/useShotsu";
+import type { CityAudio, SongId } from "./audio";
+import type { Suit } from "./engine";
+import Icon from "./icons";
+import Modal from "./Modal";
+import { TAPE_SONGS, songTitle } from "./songs";
+import { DISTRICTS, PLACES, type Place } from "./world";
 import "./gameboy.css";
 
-type GameBoyProps = {
-  isOpen: boolean;
-  onClose: () => void;
-  audio: CityAudio | null;
-  discoveries: Discovery[];
-  found: string[];
-  isDay: boolean;
-  onToggleDay: () => void;
-  onWarp: (tx: number, ty: number) => void;
-  onOpenWork: (id: string) => void;
-  district: string;
+/*
+  The Game Boy. Every button on it works: the pad moves, A chooses, B goes
+  back. Tapping the screen does the same things for anyone who would rather.
+*/
+
+type View = "home" | "tapes" | "work" | "chat" | "options";
+type Row = { key: string; label: string; value?: string; dim?: boolean; on?: boolean; go?: () => void; turn?: (d: 1 | -1) => void; bar?: number };
+type Props = {
+  audio: CityAudio; tapes: number[]; seen: string[]; day: boolean; suit: Suit; start?: View;
+  onDay: () => void; onSuit: () => void; onMap: () => void; onWork: (p: Place) => void; onClose: () => void;
 };
-
-type ViewMode = "status" | "works" | "shotsu" | "music" | "world";
-/* this screen has no links, so a linked answer shows just the words */
+const TITLE: Record<View, string> = { home: "Menu", tapes: "Tapes", work: "Work", chat: "Shotsu", options: "Options" };
 const words = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+const ASK = ["Show me his best work", "How did he start?", "How can I contact him?"];
 
-const QUICK_SHOTSU_QUESTIONS = [
-  "Show me his best work",
-  "Walk me through his experience",
-  "What is his design & tech stack?",
-  "How can I contact Aayush?",
-];
+export default function GameBoy({ audio, tapes, seen, day, suit, start = "home", onDay, onSuit, onMap, onWork, onClose }: Props) {
+  const [view, setView] = useState<View>(start);
+  const [sel, setSel] = useState(0);
+  const [down, setDown] = useState("");
+  const list = useRef<HTMLDivElement>(null);
+  /* the buttons read out what the music is doing, so follow it */
+  useSyncExternalStore(audio.subscribe, () => `${audio.song}|${audio.picked}|${audio.muted}|${audio.volume}|${audio.playing}`, () => "");
 
-export default function GameBoy({
-  isOpen,
-  onClose,
-  audio,
-  discoveries,
-  found,
-  isDay,
-  onToggleDay,
-  onWarp,
-  onOpenWork,
-  district,
-}: GameBoyProps) {
-  /*
-    WORKS lists projects, not places.
+  const { msgs, next, busy, ask, warm } = useShotsu([{ role: "assistant", content: "Hey! I'm Shotsu. Ask me about Aayush: his projects, how he started, or what he plays." }]);
+  const [draft, setDraft] = useState("");
 
-    The arcade is a real discovery and counts toward the explored total,
-    but it is somewhere to go rather than something built — listing it
-    beside the eight projects would misfile it. The counter below still
-    uses the full list, so the two numbers stay honest about different
-    things.
-  */
-  const works = discoveries.filter((d) => d.kind !== "venue");
-
-  const [view, setView] = useState<ViewMode>("status");
-  const [trackIdx, setTrackIdx] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [selectedWorkIdx, setSelectedWorkIdx] = useState(0);
-  const [volume, setVolume] = useState(70);
-
-  // Embedded Shotsu Assistant State
-  const { msgs: shotsuMsgs, busy: shotsuBusy, ask: sendShotsu } = useShotsu([
-    { role: "assistant", content: "Hey! I'm Shotsu. Ask me about Aayush: his projects, how he started, or what he plays." },
-  ]);
-  const [shotsuDraft, setShotsuDraft] = useState("");
-  const chatListRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (audio) {
-      setTrackIdx(audio.currentTrack);
-      setIsPlaying(!audio.muted);
+  const to = (v: View) => {
+    audio.sfx("select");
+    if (v === "chat") warm();
+    setView(v);
+    setSel(0);
+  };
+  const back = () => {
+    audio.sfx("back");
+    if (view === "home") onClose();
+    else {
+      setSel(["tapes", "work", "chat", "map", "options"].indexOf(view));
+      setView("home");
     }
-  }, [audio, isOpen]);
+  };
+
+  const works = PLACES.filter((p) => p.kind === "work");
+  const pick = (id: SongId | null) => audio.pick(id);
+  const rows: Row[] =
+    view === "home"
+      ? [
+          { key: "tapes", label: "Tapes", value: `${tapes.length} of ${TAPE_SONGS.length}`, go: () => to("tapes") },
+          { key: "work", label: "Work", value: `${works.length}`, go: () => to("work") },
+          { key: "chat", label: "Ask Shotsu", go: () => to("chat") },
+          { key: "map", label: "Map", go: onMap },
+          { key: "options", label: "Options", go: () => to("options") },
+        ]
+      : view === "tapes"
+        ? [
+            { key: "auto", label: "Whatever the street plays", on: !audio.picked && audio.playing, go: () => pick(null) },
+            ...TAPE_SONGS.map((id, i) =>
+              tapes.includes(i)
+                ? { key: id, label: songTitle(id), on: audio.picked === id && audio.playing, go: () => pick(id) }
+                : { key: id, label: "Still out there", value: DISTRICTS.find((d) => d.id === id)?.name, dim: true }
+            ),
+          ]
+        : view === "work"
+          ? works.map((p) => ({ key: p.id, label: p.name, value: seen.includes(p.id) ? "Seen" : undefined, go: () => onWork(p) }))
+          : view === "options"
+            ? [
+                { key: "sound", label: "Sound", value: audio.muted ? "Off" : "On", go: () => audio.setMuted(!audio.muted), turn: () => audio.setMuted(!audio.muted) },
+                { key: "vol", label: "Volume", bar: audio.volume, turn: (d) => { audio.setVolume(Math.round((audio.volume + d * 0.1) * 10) / 10); audio.sfx("move"); } },
+                { key: "music", label: "Music", value: audio.playing ? "On" : "Off", go: () => audio.setPlaying(!audio.playing), turn: () => audio.setPlaying(!audio.playing) },
+                { key: "day", label: "Time", value: day ? "Day" : "Night", go: onDay, turn: onDay },
+                { key: "suit", label: "Clothes", value: suit === "spider" ? "Spider-Man" : "Street", go: onSuit, turn: onSuit },
+              ]
+            : [];
+
+  const move = (d: 1 | -1) => {
+    if (view === "chat") return list.current?.scrollBy({ top: d * 70, behavior: "smooth" });
+    audio.sfx("move");
+    setSel((s) => (s + d + rows.length) % rows.length);
+  };
+  const a = () => {
+    const r = rows[sel];
+    if (r?.go) {
+      if (view !== "home") audio.sfx("select");
+      r.go();
+    } else if (r?.dim) audio.sfx("back");
+  };
+  const press = (b: string) => {
+    if (b === "up") move(-1);
+    else if (b === "down") move(1);
+    else if (b === "left") rows[sel]?.turn?.(-1);
+    else if (b === "right") rows[sel]?.turn?.(1);
+    else if (b === "a") a();
+    else if (b === "b") back();
+  };
+  const latest = useRef(press);
+  useEffect(() => {
+    latest.current = press;
+  });
 
   useEffect(() => {
-    if (chatListRef.current) {
-      chatListRef.current.scrollTop = chatListRef.current.scrollHeight;
-    }
-  }, [shotsuMsgs, shotsuBusy, view]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      // Don't intercept typing in Shotsu input field
-      const target = e.target as HTMLElement;
-      if (target?.tagName === "INPUT" || target?.tagName === "TEXTAREA") return;
-
-      const k = e.key.toLowerCase();
-      if (k === "escape" || k === "b") {
-        audio?.playSelect();
-        onClose();
-      } else if (k === "arrowleft") {
-        cycleView(-1);
-      } else if (k === "arrowright") {
-        cycleView(1);
-      } else if (k === "arrowup") {
-        audio?.playBeep();
-        if (view === "works") {
-          setSelectedWorkIdx((i) => (i - 1 + works.length) % works.length);
-        } else if (view === "music") {
-          prevTrack();
-        }
-      } else if (k === "arrowdown") {
-        audio?.playBeep();
-        if (view === "works") {
-          setSelectedWorkIdx((i) => (i + 1) % works.length);
-        } else if (view === "music") {
-          nextTrack();
-        }
-      } else if (k === "enter" || k === "a") {
-        handleActionA();
-      }
+    const KEYS: Record<string, string> = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", Enter: "a", Space: "a", KeyE: "a", Backspace: "b", KeyB: "b" };
+    const on = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.closest?.("input, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = KEYS[e.code];
+      if (!k || ((e.code === "Enter" || e.code === "Space") && t.closest?.("button, a") && !t.closest(".gb__screen"))) return;
+      e.preventDefault();
+      setDown(k);
+      latest.current(k);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isOpen, view, trackIdx, selectedWorkIdx, isDay]);
+    const off = () => setDown("");
+    window.addEventListener("keydown", on);
+    window.addEventListener("keyup", off);
+    return () => {
+      window.removeEventListener("keydown", on);
+      window.removeEventListener("keyup", off);
+    };
+  }, []);
 
-  const cycleView = (dir: number) => {
-    const views: ViewMode[] = ["status", "works", "shotsu", "music", "world"];
-    const idx = views.indexOf(view);
-    const next = views[(idx + dir + views.length) % views.length];
-    setView(next);
-    audio?.playSelect();
+  useEffect(() => {
+    list.current?.querySelector(".is-sel")?.scrollIntoView({ block: "nearest" });
+  }, [sel, view]);
+  useEffect(() => {
+    if (view === "chat" && list.current) list.current.scrollTop = list.current.scrollHeight;
+  }, [msgs, view]);
+
+  const send = (e: FormEvent) => {
+    e.preventDefault();
+    if (!draft.trim() || busy) return;
+    audio.sfx("select");
+    void ask(draft);
+    setDraft("");
   };
-
-  const nextTrack = () => {
-    if (!audio) return;
-    const n = (trackIdx + 1) % TRACKS.length;
-    setTrackIdx(n);
-    audio.setTrack(n);
-  };
-
-  const prevTrack = () => {
-    if (!audio) return;
-    const n = (trackIdx - 1 + TRACKS.length) % TRACKS.length;
-    setTrackIdx(n);
-    audio.setTrack(n);
-  };
-
-  const setSoundState = (enable: boolean) => {
-    if (!audio) return;
-    audio.setMuted(!enable);
-    setIsPlaying(enable);
-    audio.playSelect();
-  };
-
-  const handleActionA = () => {
-    audio?.playSelect();
-    if (view === "status") {
-      setSoundState(!isPlaying);
-    } else if (view === "works") {
-      const target = works[selectedWorkIdx];
-      if (target) {
-        onWarp(target.tx, target.ty);
-        onClose();
-      }
-    } else if (view === "music") {
-      setSoundState(!isPlaying);
-    } else if (view === "world") {
-      onToggleDay();
-    }
-  };
-
-  const askShotsu = (question: string) => {
-    if (!question.trim() || shotsuBusy) return;
-    setShotsuDraft("");
-    audio?.playBeep();
-    sendShotsu(question);
-  };
-
-  if (!isOpen) return null;
-
-  const currentTrack = TRACKS[trackIdx] || TRACKS[0];
+  const key = (b: string, cls: string, label: string, text = "") => (
+    <button type="button" className={`${cls} ${down === b ? "is-down" : ""}`} onClick={() => press(b)} aria-label={label}>{text}</button>
+  );
+  const playing = audio.playing && !audio.muted ? audio.song : null;
 
   return (
-    <div
-      className="gb__overlay"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          audio?.playSelect();
-          onClose();
-        }
-      }}
-    >
-      {/* Classic Game Boy DMG-01 Chassis with Spider-Man Special Edition Styling */}
-      <aside
-        className="gb__chassis"
-        aria-label="Game Boy Spider-Man Edition Controller"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Top Decorative Grooves / Cooling Lines */}
-        <div className="gb__topGrooves" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
-
-        {/* Close Button on Top Right */}
-        <button className="gb__closeBtn" onClick={onClose} aria-label="Close Game Boy">
-          ✕
-        </button>
-
-        {/* Curved Screen Bezel (Dark Charcoal with Power LED & Game Boy Headings) */}
-        <div className="gb__bezel">
-          {/* Authentic Spider-Man Themed Bezel Top Bar (Reference Image 3) */}
-          <div className="gb__bezelHeader">
-            {/* Top-Left Circular Spidey Mask Emblem with White Eyes */}
-            <div className="gb__spideyEyeBadge" title="Spider-Sense Sensor">
-              <span className="gb__spideyEyeLens gb__spideyEyeLens--l" />
-              <span className="gb__spideyEyeLens gb__spideyEyeLens--r" />
-            </div>
-
-            {/* Top-Center Blue Tracker Pill Banner */}
-            <div className="gb__spideyTrackerPill">
-              <span className="gb__trackerText">SPIDEY</span>
-              <span className="gb__trackerMaskIcon" />
-              <span className="gb__trackerText">TRACKER</span>
-            </div>
-
-            {/* Top-Right White Square Spider Badge */}
-            <div className="gb__spiderSquareBadge" title="Spider-Man Labs">
-              <svg viewBox="0 0 16 16" width="11" height="11" fill="#0d111d" aria-hidden="true">
-                <circle cx="8" cy="8" r="2.6" />
-                <circle cx="8" cy="4.8" r="1.5" />
-                <path d="M5 6L2 4M11 6L14 4M5 8L1.5 8M11 8L14.5 8M5 10L2 12M11 10L14 12M6 11L4 14M10 11L12 14" stroke="#0d111d" strokeWidth="1.1" strokeLinecap="round" />
-              </svg>
-            </div>
-          </div>
-
-          {/* Side Tabs on the Bezel Frame (Image 3 reference) */}
-          <div className="gb__sideTab gb__sideTab--1" aria-hidden="true">🕷️</div>
-          <div className="gb__sideTab gb__sideTab--2" aria-hidden="true">🕷️</div>
-
-          {/* Bottom-Left Mini Chibi Spider-Man Badge (Image 3 reference) */}
-          <div className="gb__chibiSpideyBadge" aria-hidden="true" title="Peter Parker / Spider-Man">
-            <span className="gb__chibiHead" />
-            <span className="gb__chibiBody" />
-          </div>
-
-          {/* Nav Tabs inside Game Boy LCD Window */}
-          <nav className="gb__tabs">
-            <button
-              className={`gb__tab ${view === "status" ? "is-active" : ""}`}
-              onClick={() => { setView("status"); audio?.playSelect(); }}
-            >
-              STATUS
-            </button>
-            <button
-              className={`gb__tab ${view === "works" ? "is-active" : ""}`}
-              onClick={() => { setView("works"); audio?.playSelect(); }}
-            >
-              WORKS
-            </button>
-            <button
-              className={`gb__tab ${view === "shotsu" ? "is-active" : ""}`}
-              onClick={() => { setView("shotsu"); audio?.playSelect(); }}
-            >
-              SHOTSU 🔮
-            </button>
-            <button
-              className={`gb__tab ${view === "music" ? "is-active" : ""}`}
-              onClick={() => { setView("music"); audio?.playSelect(); }}
-            >
-              AUDIO
-            </button>
-            <button
-              className={`gb__tab ${view === "world" ? "is-active" : ""}`}
-              onClick={() => { setView("world"); audio?.playSelect(); }}
-            >
-              TIME
-            </button>
-          </nav>
-
-          {/* LCD Screen Display Area */}
-          <div className="gb__screen">
-            {/* Scanlines layer */}
-            <div className="gb__scanlines" aria-hidden="true" />
-
-            {/* VIEW 1: STATUS (Upside-Down Hanging Spidey, Spidey Tracker, Sound options) */}
-            {view === "status" && (
-              <div className="gb__view gb__view--status">
-                {/* Hanging Upside-Down Spider-Man (as in Image 3) */}
-                <div className="gb__hangingSpidey" aria-hidden="true">
-                  <div className="gb__webLine" />
-                  <div className="gb__spideyInverted">
-                    {/* Feet gripping web line */}
-                    <div className="gb__invFeet" />
-                    {/* Blue suit torso */}
-                    <div className="gb__invTorso" />
-                    {/* Mask with white eye lenses looking forward */}
-                    <div className="gb__invHead">
-                      <span className="gb__invEye gb__invEye--l" />
-                      <span className="gb__invEye gb__invEye--r" />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="gb__welcomeText">
-                  <p>WELCOME TO THE SPIDEY TRACKER.</p>
-                  <p>INTERACT WITH THE MAP TO VIEW</p>
-                  <p>SPIDER-MAN SIGHTINGS</p>
-                  <p>ALL OVER THE WORLD.</p>
-                </div>
-
-                {/* Animated Equalizer Blocks */}
-                <div className="gb__eqBar" aria-hidden="true">
-                  {Array.from({ length: 9 }).map((_, i) => (
-                    <span
-                      key={i}
-                      className={`gb__eqBlock ${isPlaying ? "is-pulsing" : ""}`}
-                      style={{ animationDelay: `${i * 0.1}s` }}
-                    />
-                  ))}
-                </div>
-
-                <p className="gb__promptText">CHOOSE YOUR SETTINGS AND START TRACKING</p>
-
-                <div className="gb__soundToggles">
-                  <button
-                    className={`gb__soundBtn ${isPlaying ? "is-active" : ""}`}
-                    onClick={() => setSoundState(true)}
-                  >
-                    SOUND ON
-                  </button>
-                  <button
-                    className={`gb__soundBtn ${!isPlaying ? "is-active" : ""}`}
-                    onClick={() => setSoundState(false)}
-                  >
-                    SOUND OFF
-                  </button>
-                </div>
-
-                {/* Bottom Tracker Status Bar (Image 3 reference) */}
-                <div className="gb__trackerBottomBar">
-                  <span>SELECT SOUND OPTION</span>
-                  <span className="gb__speakerIcon" aria-hidden="true">🔊</span>
-                </div>
-
-                <div className="gb__statusMeta">
-                  <span>DISTRICT: {district}</span>
-                  <span>DISCOVERED: {found.length}/8</span>
-                </div>
-              </div>
-            )}
-
-            {/* VIEW 2: WORKS (Radar of all 8 experiments with Warp & Open) */}
-            {view === "works" && (
-              <div className="gb__view gb__view--works">
-                <p className="gb__listHeading">EXPERIMENT RADAR ({found.length}/8)</p>
-                <div className="gb__worksList">
-                  {works.map((d, i) => {
-                    const isFound = found.includes(d.id);
-                    const isSel = selectedWorkIdx === i;
-                    return (
-                      <div
-                        key={d.id}
-                        className={`gb__workItem ${isSel ? "is-selected" : ""}`}
-                        onClick={() => {
-                          setSelectedWorkIdx(i);
-                          audio?.playBeep();
-                        }}
-                      >
-                        <span className="gb__workDot">{isFound ? "★" : "○"}</span>
-                        <div className="gb__workMeta">
-                          <strong>{d.label}</strong>
-                          <span>{d.title}</span>
-                        </div>
-                        <div className="gb__workBtns">
-                          <button
-                            className="gb__actBtn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onWarp(d.tx, d.ty);
-                              onClose();
-                            }}
-                          >
-                            WARP
-                          </button>
-                          <button
-                            className="gb__actBtn gb__actBtn--open"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onOpenWork(d.id);
-                            }}
-                          >
-                            OPEN
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* VIEW 3: EMBEDDED SHOTSU */}
-            {view === "shotsu" && (
-              <div className="gb__view gb__view--shotsu">
-                {/* Shotsu Mascot Header */}
-                <div className="gb__shotsuHeader">
-                  <span className="gb__shotsuMascot" aria-hidden="true">🔮</span>
-                  <div>
-                    <strong>SHOTSU</strong>
-                    <span>Ask about Aayush&apos;s work &amp; skills</span>
-                  </div>
-                </div>
-
-                {/* Chat History Messages */}
-                <div className="gb__shotsuChat" ref={chatListRef}>
-                  {shotsuMsgs.map((m, idx) => (
-                    <div
-                      key={idx}
-                      className={`gb__chatBubble ${
-                        m.role === "user" ? "gb__chatBubble--user" : "gb__chatBubble--bot"
-                      }`}
-                    >
-                      <span className="gb__bubbleRole">
-                        {m.role === "user" ? "YOU:" : "SHOTSU:"}
-                      </span>
-                      <p>{words(m.content)}</p>
-                    </div>
-                  ))}
-                  {shotsuBusy && (
-                    <div className="gb__chatBubble gb__chatBubble--bot">
-                      <span className="gb__bubbleRole">SHOTSU:</span>
-                      <p className="gb__typingDots">
-                        <span>•</span>
-                        <span>•</span>
-                        <span>•</span>
-                      </p>
+    <Modal label="Game Boy" kind="boy" onClose={onClose}>
+      <div className="gb">
+        <div className="gb__glass">
+          <div className="gb__screen" data-first tabIndex={-1}>
+            <header>
+              <h2>{TITLE[view]}</h2>
+              {playing && <p><span className="gb__eq" aria-hidden="true"><i /><i /><i /></span>{songTitle(playing)}</p>}
+            </header>
+            {view === "chat" ? (
+              <>
+                <div className="gb__chat" ref={list} aria-live="polite">
+                  {msgs.map((m, i) => <p key={i} className={`is-${m.role}`}>{m.content ? words(m.content) : <span className="gb__dots" aria-label="Thinking"><i /><i /><i /></span>}</p>)}
+                  {!busy && (
+                    <div className="gb__asks">
+                      {(msgs.length > 1 ? next : ASK).map((q) => <button key={q} type="button" onClick={() => { audio.sfx("select"); void ask(q); }}>{q}</button>)}
                     </div>
                   )}
                 </div>
-
-                {/* Quick Chips */}
-                <div className="gb__quickChips">
-                  {QUICK_SHOTSU_QUESTIONS.map((q, i) => (
-                    <button
-                      key={i}
-                      className="gb__chip"
-                      onClick={() => askShotsu(q)}
-                      disabled={shotsuBusy}
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Input Prompt Form */}
-                <form
-                  className="gb__shotsuForm"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    askShotsu(shotsuDraft);
-                  }}
-                >
-                  <input
-                    type="text"
-                    value={shotsuDraft}
-                    onChange={(e) => setShotsuDraft(e.target.value)}
-                    placeholder="Ask Shotsu anything..."
-                    className="gb__shotsuInput"
-                    disabled={shotsuBusy}
-                  />
-                  <button
-                    type="submit"
-                    className="gb__shotsuSend"
-                    disabled={shotsuBusy || !shotsuDraft.trim()}
-                  >
-                    SEND
-                  </button>
+                <form className="gb__form" onSubmit={send}>
+                  <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask anything" aria-label="Ask Shotsu" maxLength={300} enterKeyHint="send" />
+                  <button type="submit" disabled={busy || !draft.trim()} aria-label="Send"><Icon name="play" size={14} /></button>
                 </form>
-              </div>
-            )}
-
-            {/* VIEW 4: AUDIO SYNTHESIZER */}
-            {view === "music" && (
-              <div className="gb__view gb__view--music">
-                <div className="gb__nowPlaying">
-                  <span className="gb__trackNum">TRACK {trackIdx + 1} / {TRACKS.length}</span>
-                  <h4>{currentTrack.title}</h4>
-                  <p>{currentTrack.kind}</p>
-                </div>
-
-                {/* Bouncing Visualizer */}
-                <div className="gb__visualizer" aria-hidden="true">
-                  {Array.from({ length: 9 }).map((_, i) => (
-                    <span
-                      key={i}
-                      className={`gb__vBar ${isPlaying ? "is-dancing" : ""}`}
-                      style={{ animationDelay: `${(i % 5) * 0.15}s` }}
-                    />
-                  ))}
-                </div>
-
-                <div className="gb__audioControls">
-                  <button className="gb__soundBtn" onClick={prevTrack}>◀ PREV</button>
+              </>
+            ) : (
+              <div className="gb__rows" ref={list}>
+                {rows.map((r, i) => (
                   <button
-                    className={`gb__soundBtn ${isPlaying ? "is-active" : ""}`}
-                    onClick={() => setSoundState(!isPlaying)}
-                  >
-                    {isPlaying ? "❚❚ PAUSE" : "▶ PLAY"}
-                  </button>
-                  <button className="gb__soundBtn" onClick={nextTrack}>NEXT ▶</button>
-                </div>
-
-                <div className="gb__volumeRow">
-                  <span>VOL:</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={volume}
-                    onChange={(e) => {
-                      const v = Number(e.target.value);
-                      setVolume(v);
-                      audio?.setVolume(v / 100);
+                    key={r.key} type="button" tabIndex={-1} className={`gb__row ${i === sel ? "is-sel" : ""} ${r.dim ? "is-dim" : ""}`}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && setSel(i)}
+                    onClick={(e) => {
+                      setSel(i);
+                      if (r.bar !== undefined) {
+                        const b = e.currentTarget.querySelector(".gb__bar")!.getBoundingClientRect();
+                        if (e.clientX) audio.setVolume(Math.round(((e.clientX - b.left) / b.width) * 10) / 10);
+                        audio.sfx("move");
+                      } else if (r.go) { if (view !== "home") audio.sfx("select"); r.go(); }
                     }}
-                    className="gb__volSlider"
-                  />
-                  <span>{volume}%</span>
-                </div>
-              </div>
-            )}
-
-            {/* VIEW 5: TIME & ATMOSPHERE */}
-            {view === "world" && (
-              <div className="gb__view gb__view--world">
-                <div className="gb__worldCard">
-                  <span className="gb__worldTitle">METROPOLIS CYCLE</span>
-                  <div className="gb__worldMode">
-                    <span>{isDay ? "☀️ DAYLIGHT" : "🌙 NIGHTFALL"}</span>
-                    <button
-                      className="gb__soundBtn is-active"
-                      onClick={() => {
-                        onToggleDay();
-                        audio?.playSelect();
-                      }}
-                    >
-                      SWITCH TO {isDay ? "NIGHT" : "DAY"}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="gb__worldStats">
-                  <div>
-                    <span>CURRENT DISTRICT</span>
-                    <strong>{district}</strong>
-                  </div>
-                  <div>
-                    <span>EXPERIMENTS FOUND</span>
-                    <strong>{found.length} / {discoveries.length}</strong>
-                  </div>
-                </div>
-
-                <p className="gb__hint">Press [T] anytime in game to toggle lighting.</p>
+                  >
+                    <span>{r.label}</span>
+                    {r.bar !== undefined ? <span className="gb__bar" aria-label={`${Math.round(r.bar * 100)} percent`}>{Array.from({ length: 10 }, (_, k) => <i key={k} className={k < Math.round(r.bar! * 10) ? "is-full" : ""} />)}</span>
+                      : r.on ? <span className="gb__eq" aria-label="Playing"><i /><i /><i /></span>
+                      : r.value ? <small>{r.value}</small> : null}
+                  </button>
+                ))}
               </div>
             )}
           </div>
         </div>
-
-        {/* Embossed Classic Game Boy Typography */}
-        <div className="gb__logoLockup">
-          <span className="gb__logoMain">GAME BOY</span>
-          <span className="gb__logoSub">SPIDER-MAN EDITION</span>
-        </div>
-
-        {/* Classic Game Boy Lower Physical Controls */}
-        <div className="gb__controls">
-          {/* Directional D-PAD (Cross with Center Dimple) */}
-          <div className="gb__dpad">
-            <button
-              className="gb__dpBtn gb__dpUp"
-              onClick={() => {
-                audio?.playBeep();
-                if (view === "works") setSelectedWorkIdx((i) => (i - 1 + works.length) % works.length);
-                else prevTrack();
-              }}
-              aria-label="Up"
-            >
-              ▲
-            </button>
-            <button
-              className="gb__dpBtn gb__dpLeft"
-              onClick={() => cycleView(-1)}
-              aria-label="Left"
-            >
-              ◀
-            </button>
-            <div className="gb__dpCenter" />
-            <button
-              className="gb__dpBtn gb__dpRight"
-              onClick={() => cycleView(1)}
-              aria-label="Right"
-            >
-              ▶
-            </button>
-            <button
-              className="gb__dpBtn gb__dpDown"
-              onClick={() => {
-                audio?.playBeep();
-                if (view === "works") setSelectedWorkIdx((i) => (i + 1) % works.length);
-                else nextTrack();
-              }}
-              aria-label="Down"
-            >
-              ▼
-            </button>
+        <p className="gb__name" aria-hidden="true">GAME BOY</p>
+        <div className="gb__keys">
+          <div className="gb__pad">
+            {key("up", "gb__up", "Up")}{key("left", "gb__left", "Left")}<i aria-hidden="true" />{key("right", "gb__right", "Right")}{key("down", "gb__down", "Down")}
           </div>
-
-          {/* Angled Oval SELECT and START Pill Buttons */}
-          <div className="gb__selectStart">
-            <div className="gb__pillWrap">
-              <button
-                className="gb__pillBtn"
-                onClick={() => cycleView(1)}
-                aria-label="Select"
-              />
-              <span className="gb__pillLabel">SELECT</span>
-            </div>
-            <div className="gb__pillWrap">
-              <button
-                className="gb__pillBtn"
-                onClick={handleActionA}
-                aria-label="Start"
-              />
-              <span className="gb__pillLabel">START</span>
-            </div>
-          </div>
-
-          {/* Angled Round B & A Action Buttons */}
-          <div className="gb__actionButtons">
-            <div className="gb__roundWrap">
-              <button
-                className="gb__roundBtn gb__roundBtn--b"
-                onClick={onClose}
-                aria-label="B Button (Close)"
-              >
-                B
-              </button>
-              <span className="gb__btnLabel">B</span>
-            </div>
-            <div className="gb__roundWrap">
-              <button
-                className="gb__roundBtn gb__roundBtn--a"
-                onClick={handleActionA}
-                aria-label="A Button (Action)"
-              >
-                A
-              </button>
-              <span className="gb__btnLabel">A</span>
-            </div>
-          </div>
+          <div className="gb__ab">{key("b", "gb__b", "Back", "B")}{key("a", "gb__a", "Choose", "A")}</div>
         </div>
-
-        {/* Diagonal Speaker Grille Slits on Bottom Right */}
-        <div className="gb__speakerGrille" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
-      </aside>
-    </div>
+        <div className="gb__foot" aria-hidden="true"><i /><i /><i /><i /><i /></div>
+        <button type="button" className="cty-x" onClick={onClose} aria-label="Put the Game Boy away"><Icon name="close" size={16} /></button>
+      </div>
+    </Modal>
   );
 }

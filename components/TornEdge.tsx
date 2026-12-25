@@ -5,7 +5,7 @@ import { useId } from "react";
 /*
   A torn-paper top edge.
 
-  The device Process introduced and the page now uses at more than one seam:
+  A device the site uses at more than one seam:
   a shape filled in the colour of the section ABOVE, laid over the top of the
   section below, so the two read as one sheet torn across rather than two
   blocks butted together.

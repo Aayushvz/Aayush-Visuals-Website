@@ -650,6 +650,13 @@
   width: min(100%, 660px);
   aspect-ratio: 20.4 / 9;
   container: ticket / inline-size;
+  transition: opacity 0.3s ease;
+}
+.tkPile[data-paper="wait"] { opacity: 0; }
+.tkPile[data-paper="plain"] .tk__stock {
+  -webkit-mask: none;
+  mask: none;
+  background: var(--paper);
 }
 .tk {
   position: absolute;

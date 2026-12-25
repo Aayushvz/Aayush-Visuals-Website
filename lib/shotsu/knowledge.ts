@@ -784,12 +784,12 @@ export const FACTS: Topic[] = [
   {
     id: "playground",
     name: "his side projects",
-    keys: ["playground", "side project", "side projects", "experiment", "experiments", "for fun", "personal project", "personal projects", "cricket game", "design premier league", "dpl", "lotus pond", "frog", "pond", "invoice", "invoice generator", "contract generator", "contract tool", "free tool", "free tools", "mini game", "minigame"],
+    keys: ["playground", "side project", "side projects", "experiment", "experiments", "for fun", "personal project", "personal projects", "cricket game", "design premier league", "dpl", "lotus pond", "frog", "pond", "invoice", "invoice generator", "contract generator", "contract tool", "free tool", "free tools", "mini game", "minigame", "pixel city", "arcade"],
     a: {
       main: [
-        "He makes small things for the fun of it. There's [a cricket game](/cricket) where you face one over, [a pixel pond](/frog) with a frog and nothing to do, and two tools for freelancers: an invoice maker and [a contract generator](/contract). They're all free.",
+        "He makes small things for the fun of it. The biggest is [a pixel city](/playground) you can walk around, with seven games behind its doors. There's also [a cricket game](/cricket) where you face one over, [a pixel pond](/frog) with a frog and nothing to do, and two tools for freelancers: an invoice maker and [a contract generator](/contract). They're all free.",
       ],
-      link: "Try [the cricket game](/cricket), [the pond](/frog) or [the contract tool](/contract).",
+      link: "Try [the city](/playground), [the cricket game](/cricket), [the pond](/frog) or [the contract tool](/contract).",
     },
     next: ["What games does he play?", "What does he do for fun?"],
   },
