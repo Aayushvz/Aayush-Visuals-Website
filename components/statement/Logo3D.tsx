@@ -30,10 +30,14 @@ export default function Logo3D({ id, phase = 0, onReady }: { id: string; phase?:
         if (!e.isIntersecting) return;
         near.disconnect();
         /* all four tiles come near together; build one a frame */
-        line = line.then(breathe).then(() => {
+        line = line.then(breathe).then(async () => {
           if (gone) return;
           try {
-            tile = logoStudio().add(el, id, phase, still, () => ready.current?.());
+            const studio = logoStudio(Math.round(el.offsetWidth * Math.min(2, window.devicePixelRatio || 1)));
+            await breathe();
+            const model = await studio.model(id);
+            if (gone) return;
+            tile = studio.add(el, model, id, phase, still, () => ready.current?.());
             tile.show(shown);
           } catch {
             /* no graphics context to be had: the flat icon stays */

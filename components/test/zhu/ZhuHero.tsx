@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import LogoMark from "@/components/LogoMark";
@@ -26,6 +26,10 @@ import { viewH } from "@/lib/viewport";
 
 const loadScene = () => import("./Scene");
 const Scene = dynamic(loadScene, { ssr: false });
+/* Draws nothing. It is there for the server: a part that is rendered there
+   gets its files listed in the head of the page, so three.js is on its way
+   while the page is still being read instead of once React is up. */
+const SceneAhead = dynamic(() => import("./Scene").then((m) => ({ default: m.Ahead })));
 
 /* the tagline's role word, cycling quietly through the others */
 const ROLE_WORDS = [
@@ -195,9 +199,19 @@ export default function ZhuHero({ embedded = false }: { embedded?: boolean }) {
   }, []);
 
   useEffect(() => {
-    const webgl = hasWebGL();
-    setGl(webgl);
-    if (!webgl) shown();
+    /* Asking holds the page still while the graphics process answers, so not
+       before the loader has been painted. A timer as well: a hidden tab has
+       no frames */
+    let asked = false;
+    const ask = () => {
+      if (asked) return;
+      asked = true;
+      const webgl = hasWebGL();
+      setGl(webgl);
+      if (!webgl) shown();
+    };
+    const frame = requestAnimationFrame(() => window.setTimeout(ask, 0));
+    const late = window.setTimeout(ask, 250);
     setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     /* the intro waits for the site preloader, if there is one */
     const w = window as Window & { __preloaderDone?: boolean };
@@ -206,6 +220,9 @@ export default function ZhuHero({ embedded = false }: { embedded?: boolean }) {
     window.addEventListener("preloader:done", go);
     const failsafe = window.setTimeout(go, 7500);
     return () => {
+      asked = true;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(late);
       window.removeEventListener("preloader:done", go);
       window.clearTimeout(failsafe);
       (window as Window & { __zhReady?: boolean }).__zhReady = false;
@@ -237,6 +254,9 @@ export default function ZhuHero({ embedded = false }: { embedded?: boolean }) {
 
         {/* poster: the backdrop's palette in CSS, under the canvas */}
         <div className="zh-poster" aria-hidden />
+        <Suspense fallback={null}>
+          <SceneAhead />
+        </Suspense>
         {gl && <Scene reduced={reduced} entered={entered} scroll={scroll} onShown={shown} live={live} />}
         {gl === false && (
           <div className="zh-fallback" aria-hidden>

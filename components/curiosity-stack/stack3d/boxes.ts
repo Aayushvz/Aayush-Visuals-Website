@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { breathe } from "@/lib/three/warm";
+import { pacer } from "@/lib/three/warm";
 import { makeLabels, type Label, type Labels } from "./labels";
 import * as T from "./textures";
 
@@ -233,8 +233,13 @@ function rivet(m: THREE.Material, r: number, x: number, y: number, z: number, fa
   return o;
 }
 
+/* A box is hundreds of small parts, and it is made while someone scrolls
+   towards it. Each `yield` is a place where the making may be put down for a
+   frame (makeBoxes) */
+type Making = Generator<void, Box>;
+
 /* ── 0 · MUSIC ─────────────────────────────────────────────────── */
-function music(k: Kit): Box {
+function* music(k: Kit): Making {
   const [w, h, d] = [3.02, 0.72, 1.8];
   const occ = makeOcc();
   const g = new THREE.Group();
@@ -246,15 +251,20 @@ function music(k: Kit): Box {
   const metalDark = nickel(occ, 0.42, "#8f8c88");
   const seam = 0.47;
 
+  yield;
   g.add(mesh(rbox(w, seam, d, 0.055), vinyl, 0, seam / 2, 0));
+  yield;
   g.add(mesh(rbox(w, h - seam, d, 0.055), vinyl, 0, (h + seam) / 2, 0));
   /* the aluminium valance where lid meets body */
+  yield;
   g.add(mesh(rbox(w + 0.022, 0.034, d + 0.022, 0.008, 2), metal, 0, seam - 0.004, 0));
+  yield;
   g.add(mesh(rbox(w + 0.026, 0.006, d + 0.026, 0.002, 1), metalDark, 0, seam - 0.002, 0));
 
   /* pressed corners, three rivets each */
   const c = 0.19;
   const o = 0.012;
+  yield;
   for (const sx of [-1, 1])
     for (const sz of [-1, 1])
       for (const sy of [0, 1]) {
@@ -268,6 +278,7 @@ function music(k: Kit): Box {
       }
 
   /* two draw latches across the seam */
+  yield;
   for (const x of [-0.98, 0.98]) {
     const l = new THREE.Group();
     l.position.set(x, seam, d / 2);
@@ -304,7 +315,9 @@ function music(k: Kit): Box {
   s.lineTo(-hw, -hh + 0.02);
   s.quadraticCurveTo(-hw, -hh, -hw + 0.02, -hh);
   const strap = mesh(new THREE.ExtrudeGeometry(s, { steps: 40, extrudePath: path, curveSegments: 6 }), rubber, 0, h, 0);
+  yield;
   g.add(strap);
+  yield;
   for (const x of [-0.5, 0.5]) {
     g.add(mesh(rbox(0.2, 0.05, 0.23, 0.02), metal, x, h + 0.02, 0));
     for (const z of [-0.07, 0.07]) g.add(rivet(metalDark, 0.016, x + Math.sign(x) * 0.055, h + 0.045, z, "y"));
@@ -312,6 +325,7 @@ function music(k: Kit): Box {
 
   const t = decal(k.labels.music, 1.24, occ, { color: "#f6f3ec", metalness: 1, roughness: 0.3, normalScale: new THREE.Vector2(1.3, 1.3), envMapIntensity: 1.7 });
   t.position.set(0, seam / 2 - 0.004, d / 2 + 0.003);
+  yield;
   g.add(t);
   return { group: g, w, h, d, occ };
 }
@@ -333,7 +347,7 @@ function spinePatch(w: number, h: number, bulge: number, t0: number, t1: number,
   return g;
 }
 
-function books(k: Kit): Box {
+function* books(k: Kit): Making {
   const [w, h, d] = [2.94, 0.64, 1.84];
   const occ = makeOcc();
   const g = new THREE.Group();
@@ -343,15 +357,20 @@ function books(k: Kit): Box {
   const paper = finish(new THREE.MeshStandardMaterial(surf(k.pages, "#f3e8d0", 0.9)), { occ });
   const b = 0.062; // board thickness
 
+  yield;
   g.add(mesh(rbox(w, b, d - 0.08, 0.02), cloth, 0, b / 2, -0.04));
+  yield;
   g.add(mesh(rbox(w, b, d - 0.08, 0.02), cloth, 0, h - b / 2, -0.04));
   /* the block sits back from the boards on three sides */
+  yield;
   g.add(mesh(rbox(w - 0.12, h - b * 2, d - 0.14, 0.012, 2), paper, 0, h / 2, -0.01));
 
   /* spine: cloth over a hollow back, standing a little proud of the joint */
   const spine = mesh(spinePatch(w, h, 0.085, 0, 1, true), clothSpine, 0, 0, d / 2 - 0.085);
+  yield;
   g.add(spine);
   const capShape = new THREE.Shape();
+  yield;
   for (let i = 0; i <= 24; i++) {
     const t = i / 24;
     const z = 0.085 * Math.pow(Math.sin(Math.PI * t), 0.62);
@@ -361,6 +380,7 @@ function books(k: Kit): Box {
   capShape.lineTo(-0.03, h);
   capShape.lineTo(-0.03, 0);
   const cap = new THREE.ShapeGeometry(capShape);
+  yield;
   for (const sx of [-1, 1]) {
     const c = mesh(cap, clothSpine, sx * (w / 2), 0, d / 2 - 0.085);
     c.rotation.y = -Math.PI / 2;
@@ -368,6 +388,7 @@ function books(k: Kit): Box {
   }
   /* head and tail bands, striped silk in green and cream */
   const band = finish(new THREE.MeshStandardMaterial({ color: "#c9b48a", roughness: 0.9 }), { occ });
+  yield;
   for (const sx of [-1, 1]) g.add(mesh(rbox(0.03, h - b * 2 - 0.04, 0.05, 0.014), band, sx * (w / 2 - 0.05), h / 2, d / 2 - 0.115));
 
   /* foil: thin rules near each end, the title between them */
@@ -386,13 +407,16 @@ function books(k: Kit): Box {
   const tw = 1.86;
   const th = tw / k.labels.books.aspect / h;
   wrap(k.labels.books, 0, tw, 0.5 - th / 2, 0.5 + th / 2, false);
+  yield;
   for (const x of [-1.24, 1.24]) wrap(k.labels.rules, x, 0.062, 0.03, 0.97, true);
+  yield;
   for (const x of [-1.02, 1.02]) wrap(k.labels.rules, x, 0.03, 0.03, 0.97, true);
 
   /* the ribbon marker, hanging out of the tail */
   const silk = finish(new THREE.MeshStandardMaterial({ color: "#8f1f26", roughness: 0.55, side: THREE.DoubleSide }), { occ });
   const rb = new THREE.PlaneGeometry(0.1, 1, 1, 18);
   const rp = rb.attributes.position;
+  yield;
   for (let i = 0; i < rp.count; i++) {
     const t = 0.5 - rp.getY(i);
     const a = Math.min(1, t * 2.4);
@@ -400,12 +424,13 @@ function books(k: Kit): Box {
     rp.setXYZ(i, w / 2 - 0.16 + a * 0.19 + Math.sin(t * 5) * 0.012, h * 0.42 - fall * 0.52 + (fall ? 0 : 0), 0.3 + rp.getX(i) + t * 0.05);
   }
   rb.computeVertexNormals();
+  yield;
   g.add(mesh(rb, silk));
   return { group: g, w, h, d, occ };
 }
 
 /* ── 2 · MOVIES ────────────────────────────────────────────────── */
-function movies(k: Kit): Box {
+function* movies(k: Kit): Making {
   const [w, h, d] = [3.14, 0.7, 1.88];
   const occ = makeOcc();
   const g = new THREE.Group();
@@ -417,11 +442,14 @@ function movies(k: Kit): Box {
   const lid = 0.52;
 
   /* a telescoping case: the lid slides down over the base */
+  yield;
   g.add(mesh(rbox(w - 0.05, h - 0.1, d - 0.05, 0.03), boardLow, 0, (h - 0.1) / 2, 0));
+  yield;
   g.add(mesh(rbox(w, lid, d, 0.034), board, 0, h - lid / 2, 0));
 
   /* tinplate corners folded over the lid */
   const c = 0.24;
+  yield;
   for (const sx of [-1, 1])
     for (const sz of [-1, 1]) {
       const x = sx * (w / 2 - c / 2 + 0.008);
@@ -441,6 +469,7 @@ function movies(k: Kit): Box {
   const web = finish(new THREE.MeshStandardMaterial(surf(k.web, "#c2b08a", 1)), { occ });
   const sw = 0.17;
   const t = 0.02;
+  yield;
   for (const sx of [-1, 1]) {
     const x = sx * 0.98;
     g.add(mesh(rbox(sw, h + t * 1.6, t, 0.007, 2), web, x, h / 2, d / 2 + t / 2));
@@ -461,12 +490,13 @@ function movies(k: Kit): Box {
 
   const l = decal(k.labels.movies, 1.5, occ, { color: "#efe6d6", roughness: 0.92, normalScale: new THREE.Vector2(0.5, 0.5) });
   l.position.set(0, h - lid / 2 - 0.006, d / 2 + 0.003);
+  yield;
   g.add(l);
   return { group: g, w, h, d, occ };
 }
 
 /* ── 3 · GAMES ─────────────────────────────────────────────────── */
-function games(k: Kit): Box {
+function* games(k: Kit): Making {
   const [w, h, d] = [3.2, 0.64, 1.92];
   const occ = makeOcc();
   const g = new THREE.Group();
@@ -478,23 +508,31 @@ function games(k: Kit): Box {
   const gap = finish(new THREE.MeshStandardMaterial({ color: "#0a1838", roughness: 0.9 }), { occ });
   const split = 0.3;
 
+  yield;
   g.add(mesh(rbox(w, split, d, 0.05, 4), plastic, 0, split / 2, 0));
+  yield;
   g.add(mesh(rbox(w, h - split - 0.014, d, 0.05, 4), plastic, 0, (h + split + 0.014) / 2, 0));
   /* a tongue closes the joint to a hairline: the shells roll in to it,
      they do not stand apart */
+  yield;
   g.add(mesh(rbox(w - 0.022, 0.13, d - 0.022, 0.07, 4), deep, 0, split + 0.007, 0));
+  yield;
   g.add(mesh(rbox(w - 0.016, 0.01, d - 0.016, 0.004, 1), gap, 0, split + 0.007, 0));
 
   /* a recessed bay for the name, like the label well on a cartridge */
   const bay = 1.5;
   const bx = -0.62;
+  yield;
   g.add(mesh(rbox(bay, 0.4, 0.02, 0.05, 4), plastic, bx, h / 2, d / 2 - 0.001));
+  yield;
   g.add(mesh(rbox(bay - 0.06, 0.34, 0.012, 0.04, 4), deep, bx, h / 2, d / 2 + 0.0045));
 
   /* thumb ribs */
+  yield;
   for (let i = 0; i < 9; i++) g.add(mesh(rbox(0.042, 0.42, 0.05, 0.02, 3), plastic, 0.72 + i * 0.086, h / 2, d / 2 + 0.004));
 
   /* a cartridge slot in each side, with its dust door */
+  yield;
   for (const sx of [-1, 1]) {
     g.add(mesh(rbox(0.012, 0.2, 1.06, 0.006, 2), plastic, sx * (w / 2 + 0.001), h / 2 + 0.0, 0));
     g.add(mesh(rbox(0.012, 0.13, 0.98, 0.006, 2), gap, sx * (w / 2 + 0.004), h / 2, 0));
@@ -503,12 +541,13 @@ function games(k: Kit): Box {
 
   const l = decal(k.labels.games, 1.12, occ, { color: "#f4f2ea", roughness: 0.55, normalScale: new THREE.Vector2(0.7, 0.7) });
   l.position.set(bx, h / 2, d / 2 + 0.0135);
+  yield;
   g.add(l);
   return { group: g, w, h, d, occ };
 }
 
 /* ── 4 · PLAYGROUND ────────────────────────────────────────────── */
-function playground(k: Kit): Box {
+function* playground(k: Kit): Making {
   const [w, h, d] = [3.36, 0.8, 1.98];
   const occ = makeOcc();
   const g = new THREE.Group();
@@ -529,19 +568,26 @@ function playground(k: Kit): Box {
   const steel = nickel(occ, 0.28);
   const dark = finish(new THREE.MeshStandardMaterial({ color: "#161414", roughness: 0.75 }), { occ });
 
+  yield;
   g.add(mesh(rbox(w - 0.1, 0.07, d - 0.1, 0.02), dark, 0, 0.035, 0)); // rubber foot
+  yield;
   g.add(mesh(rbox(w, h - 0.05, d, 0.05, 4), red, 0, (h + 0.05) / 2, 0));
 
   /* the drawer: a dark reveal, then its front standing in it */
   const dw = 3.12;
   const dh = 0.54;
   const dy = 0.4;
+  yield;
   g.add(mesh(rbox(dw + 0.03, dh + 0.03, 0.014, 0.012, 2), dark, 0, dy, d / 2 - 0.001));
+  yield;
   g.add(mesh(rbox(dw, dh, 0.05, 0.016), redFace, 0, dy, d / 2 + 0.01));
   /* full-width extruded pull along the top of the drawer */
   const pullY = dy + dh / 2 - 0.045;
+  yield;
   g.add(mesh(rbox(dw, 0.085, 0.045, 0.01), alu, 0, pullY, d / 2 + 0.045));
+  yield;
   g.add(mesh(rbox(dw, 0.02, 0.085, 0.009), alu, 0, pullY + 0.034, d / 2 + 0.055));
+  yield;
   g.add(mesh(rbox(dw - 0.02, 0.008, 0.05, 0.003, 1), dark, 0, pullY - 0.02, d / 2 + 0.046));
 
   /* tubular key lock */
@@ -553,9 +599,11 @@ function playground(k: Kit): Box {
     return c;
   };
   lock.add(cyl(0.062, 0.022, steel, 0.008), cyl(0.044, 0.02, alu, 0.014), cyl(0.026, 0.012, dark, 0.02), cyl(0.014, 0.014, steel, 0.021));
+  yield;
   g.add(lock);
 
   /* chrome drop handles on both ends */
+  yield;
   for (const sx of [-1, 1]) {
     for (const z of [-0.4, 0.4]) {
       g.add(mesh(rbox(0.03, 0.16, 0.13, 0.014), steel, sx * (w / 2 + 0.012), 0.5, z));
@@ -577,6 +625,7 @@ function playground(k: Kit): Box {
 
   const l = decal(k.labels.playground, 1.72, occ, { color: "#fbf7ef", roughness: 0.3, clearcoat: 0.6, normalScale: new THREE.Vector2(0.5, 0.5) });
   l.position.set(-0.56, dy - 0.055, d / 2 + 0.0375);
+  yield;
   g.add(l);
   return { group: g, w, h, d, occ };
 }
@@ -584,9 +633,15 @@ function playground(k: Kit): Box {
 /** top of the stack first, matching the overlay order */
 export async function makeBoxes(k: Kit): Promise<Box[]> {
   const out: Box[] = [];
+  const turn = pacer(4);
   for (const make of [music, books, movies, games, playground]) {
-    await breathe();
-    out.push(make(k));
+    const making = make(k);
+    let step = making.next();
+    while (!step.done) {
+      await turn();
+      step = making.next();
+    }
+    out.push(step.value);
   }
   return out;
 }

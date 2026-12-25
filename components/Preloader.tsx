@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { lockScroll } from "@/lib/scrollLock";
 import { markOutline } from "@/components/test/zhu/markGeometry";
-import { SEEN_KEY, SILENT_ROUTES, type Sides } from "@/lib/ascii/shared";
+import { SEEN_KEY, SILENT_ROUTES, type Show, type Sides } from "@/lib/ascii/shared";
 
 /*
   Full-screen entrance preloader, mounted once in the root layout so it runs
@@ -27,11 +27,13 @@ import { SEEN_KEY, SILENT_ROUTES, type Sides } from "@/lib/ascii/shared";
     dark  - deep indigo, lilac-white words, a white logo
 
   The light look has ASCII sides: bright characters that roll in from the
-  edges and clear out again just before the lift. An inline script starts
-  them, in a worker, while the page is still being parsed (lib/ascii/inline.ts),
-  so they and the first word are up from the first paint; this component only
-  tells them when the words start and when to go. Two versions to compare,
+  edges and clear out again just before the lift. Two versions to compare,
   ?ascii=tide / scripts (or ?ascii=off), at /test/loader.
+
+  An inline script plays all of that while the page is still being parsed and
+  this component is still on its way (lib/ascii/inline.ts; timings in
+  lib/ascii/shared.ts). What is left to do here is the ending: once the run is
+  over and the page is up, clear the sides and lift the sheet.
 
   Everything else that moves is opacity and transform on WAAPI, so it runs on the
   compositor while the page underneath is still hydrating.
@@ -55,26 +57,16 @@ const NAMES = [
   "aayush",
 ];
 
-/* timing, ms */
-const FIRST_HOLD = 240;
-const STEP = 105;
-const LAST_HOLD = 260;
-const FADE = 48;
-/* the hero gets this long past the words to report ready before we open */
+/* timing, ms. The hero gets this long past the run, and past the page being
+   up, to report ready before we open */
 const READY_GRACE = 1500;
-const MARK_IN = 280;
-const MARK_HOLD = 90;
 /* the ASCII sides start clearing this long before the sheet moves; the lift
    eases in slowly, so they are gone by the time it is really travelling */
-const SIDES_LEAD = 240;
-const LIFT = 680;
-/* seen once already in this tab: the logo alone, and straight in */
-const AGAIN_IN = 240;
-const AGAIN_HOLD = 90;
+const SIDES_LEAD = 180;
+const LIFT = 600;
 const REDUCED_HOLD = 700;
 const REDUCED_FADE = 300;
 
-const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const EASE_INOUT = "cubic-bezier(0.76, 0, 0.24, 1)";
 
 /* the slash-and-dot, flat, from the same measured outline as the 3D mark */
@@ -104,7 +96,6 @@ export default function Preloader() {
   const pathname = usePathname();
   const [done, setDone] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const markRef = useRef<HTMLDivElement>(null);
   /* the look: light unless ?ldr=dark (read once, client side) */
   const [light, setLight] = useState(true);
   useEffect(() => {
@@ -121,10 +112,10 @@ export default function Preloader() {
     const root = rootRef.current;
     if (!root) return;
 
-    const W = window as Window & { __preloaderDone?: boolean; __zhReady?: boolean; __ldrSides?: Sides };
+    const W = window as Window & { __preloaderDone?: boolean; __zhReady?: boolean; __ldrSides?: Sides; __ldrShow?: Show };
     const unlockScroll = lockScroll();
     const timers: number[] = [];
-    const anims: Animation[] = [];
+    let sheet: Animation | null = null;
     /* already running, unless this visit does not have them */
     const sides = W.__ldrSides;
     let announced = false;
@@ -156,63 +147,30 @@ export default function Preloader() {
     /* the site must never stay locked behind this overlay */
     timers.push(window.setTimeout(finish, 8000));
 
-    const words = Array.from(root.querySelectorAll<HTMLElement>(".ldr__name"));
-    const holdOf = (i: number) => (i === 0 ? FIRST_HOLD : i === words.length - 1 ? LAST_HOLD : STEP);
-
-    const asked = new URLSearchParams(window.location.search).get("ascii");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let again = false;
-    try {
-      /* asking for one of the versions by name always plays it in full */
-      again = asked === null && sessionStorage.getItem(SEEN_KEY) === "1";
-    } catch {
-      /* storage blocked: treat it as a first visit */
-    }
-    let run = 0;
-    const beats = words.map((_, i) => {
-      const b = run;
-      run += holdOf(i);
-      return b;
-    });
-
     if (reduced) {
       root.classList.add("ldr--static");
+      let again = false;
+      try {
+        again = sessionStorage.getItem(SEEN_KEY) === "1";
+      } catch {
+        /* storage blocked: treat it as a first visit */
+      }
+      /* the name has been up since the first paint, and that counts */
+      const up = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? performance.now();
+      const left = again ? 0 : Math.max(0, up + REDUCED_HOLD - performance.now());
       timers.push(
         window.setTimeout(() => {
           announce();
           root.classList.add("ldr--fade");
-        }, again ? 0 : REDUCED_HOLD),
-        window.setTimeout(finish, (again ? 0 : REDUCED_HOLD) + REDUCED_FADE),
+        }, left),
+        window.setTimeout(finish, left + REDUCED_FADE),
       );
       return () => {
         timers.forEach(clearTimeout);
         unlockScroll();
       };
     }
-
-    /* the words: each fades and lifts in, holds, and fades and lifts out */
-    let t = 0;
-    /* there by now, unless the page got here before its first paint */
-    if (!again) document.documentElement.classList.add("ldr-words");
-    if (!again) words.forEach((w, i) => {
-      const hold = holdOf(i);
-      const f = Math.min(0.3, FADE / hold);
-      anims.push(
-        w.animate(
-          [
-            /* the first word is on screen already (globals.css) */
-            i === 0
-              ? { opacity: 1, transform: "translateY(0)" }
-              : { opacity: 0, transform: "translateY(0.12em)", easing: EASE },
-            { opacity: 1, transform: "translateY(0)", offset: f },
-            { opacity: 1, transform: "translateY(0)", offset: 1 - f, easing: "ease-in" },
-            { opacity: 0, transform: "translateY(-0.12em)" },
-          ],
-          { duration: hold, delay: t, fill: "both" },
-        ),
-      );
-      t += hold;
-    });
 
     /* the sheet lifts away */
     const lift = () => {
@@ -221,13 +179,12 @@ export default function Preloader() {
       /* the page is theirs from here; no need to wait for the sheet to land */
       unlockScroll();
       root.style.pointerEvents = "none";
-      const a = root.animate([{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }], {
+      sheet = root.animate([{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }], {
         duration: LIFT,
         easing: EASE_INOUT,
         fill: "forwards",
       });
-      anims.push(a);
-      a.onfinish = finish;
+      sheet.onfinish = finish;
       /* a background tab can stall the animation clock; the timer can't be */
       timers.push(window.setTimeout(finish, LIFT + 60));
     };
@@ -253,49 +210,23 @@ export default function Preloader() {
       timers.push(window.setTimeout(go, READY_GRACE));
     };
 
-    /* after the words: the logo, then the lift */
-    const showMark = () => {
-      const m = markRef.current;
-      if (m)
-        anims.push(
-          m.animate(
-            [
-              { opacity: 0, transform: "scale(0.9)" },
-              { opacity: 1, transform: "scale(1)" },
-            ],
-            { duration: again ? AGAIN_IN : MARK_IN, easing: EASE, fill: "both" },
-          ),
-        );
-      timers.push(window.setTimeout(liftWhenReady, again ? AGAIN_IN + AGAIN_HOLD : MARK_IN + MARK_HOLD));
-    };
-
-    /* The browser starts the words on its first free frame, which on a busy
-       load can be most of a second after this line. So the logo and the ASCII
-       sides count from when the first word really started, not from now;
-       otherwise they run ahead and the logo lands on top of a name. */
+    /* The run is usually long over. A background tab never starts it at all,
+       so don't wait on it for ever */
     let begun = false;
-    const begin = (at: number) => {
+    const begin = () => {
       if (begun || finished) return;
       begun = true;
-      sides?.sync(performance.timeOrigin + at, beats);
-      timers.push(window.setTimeout(showMark, Math.max(0, t - (performance.now() - at))));
+      liftWhenReady();
     };
-    if (again) begin(performance.now());
-    else {
-      anims[0].ready.then(
-        (a) => begin(typeof a.startTime === "number" ? a.startTime : performance.now()),
-        () => {}, // cancelled: the loader was taken down
-      );
-      /* a background tab never starts it at all */
-      timers.push(window.setTimeout(() => begin(performance.now()), 1500));
-    }
+    (W.__ldrShow?.end ?? Promise.resolve()).then(begin);
+    timers.push(window.setTimeout(begin, 2600));
 
     /* the sides are left running: they were started once, by the page, and
        only finish() ends them */
     return () => {
       finished = true;
       timers.forEach(clearTimeout);
-      anims.forEach((a) => a.cancel());
+      sheet?.cancel();
       unlockScroll();
     };
   }, [silent]);
@@ -318,7 +249,7 @@ export default function Preloader() {
             {n}
           </span>
         ))}
-        <div ref={markRef} className="ldr__mark">
+        <div className="ldr__mark">
           <Mark gradient={light} />
         </div>
       </div>

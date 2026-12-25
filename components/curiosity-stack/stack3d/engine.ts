@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { breathe, compileOffscreen, quietShaders, warmPMREM } from "@/lib/three/warm";
+import { breathe, compileOffscreen, pacer, quietShaders, warmPMREM } from "@/lib/three/warm";
 import { makeBoxes, makeKit, type Box } from "./boxes";
 
 /*
@@ -311,10 +311,22 @@ export class StackEngine {
       if (m) for (const x of [m].flat()) for (const v of Object.values(x)) if (v instanceof THREE.Texture) all.add(v);
     });
     try {
-      await Promise.all([
-        this.renderer.compileAsync(this.scene, this.camera),
-        compileOffscreen(this.renderer, [this.depth]),
-      ]);
+      /* one kind of surface at a time. What makes two kinds is the material,
+         whether it takes shadows and what its geometry carries */
+      const kinds = new Map<string, THREE.Mesh>();
+      this.scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        for (const x of [m.material].flat()) kinds.set([x.uuid, m.receiveShadow, Object.keys(m.geometry.attributes)].join(), m);
+      });
+      const turn = pacer(4);
+      const jobs = [compileOffscreen(this.renderer, [this.depth])];
+      for (const m of kinds.values()) {
+        await turn();
+        if (this.dead) return;
+        jobs.push(this.renderer.compileAsync(m, this.camera, this.scene).then(() => {}));
+      }
+      await Promise.all(jobs);
     } catch {
       /* it will compile on first use instead */
     }

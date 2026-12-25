@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Navbar from "@/components/Navbar";
 import MobileNav from "@/components/MobileNav";
 import Cursor from "@/components/Cursor";
@@ -17,6 +18,14 @@ import {
   DeferredGallery,
   DeferredFooter,
 } from "@/components/HomeDeferred";
+
+/*
+  Each section under the hero in a boundary of its own. Their markup is in the
+  page either way; what this changes is that React brings the hero to life
+  first and them afterwards, one by one, rather than everything in one go
+  before anything can start.
+*/
+const Later = ({ children }: { children: React.ReactNode }) => <Suspense fallback={null}>{children}</Suspense>;
 
 export default function Home() {
   return (
@@ -51,19 +60,37 @@ export default function Home() {
               Statement panel (next sibling, pulled up 100vh) rises over the
               pinned About as one solid rectangular layer. */}
           <div className="aboutStage">
-            <About />
+            <Later>
+              <About />
+            </Later>
           </div>
-          <Statement />
-          <DeferredServices />
-          <ProjectsSection />
-          <CuriosityStackSection />
+          <Later>
+            <Statement />
+          </Later>
+          <Later>
+            <DeferredServices />
+          </Later>
+          <Later>
+            <ProjectsSection />
+          </Later>
+          <Later>
+            <CuriosityStackSection />
+          </Later>
           {/* the side projects: every live playground experiment, as a
               sideways row of cards */}
-          <HomeLab />
-          <DeferredGallery />
-          <HomeContact />
+          <Later>
+            <HomeLab />
+          </Later>
+          <Later>
+            <DeferredGallery />
+          </Later>
+          <Later>
+            <HomeContact />
+          </Later>
         </main>
-        <DeferredFooter />
+        <Later>
+          <DeferredFooter />
+        </Later>
       </div>
     </>
   );

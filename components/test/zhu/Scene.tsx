@@ -65,7 +65,7 @@ function CameraRig({ scroll }: { scroll: React.MutableRefObject<ScrollState> }) 
   The load gate. The first frames after mount are wrong - the Lightformer
   environment and shaders are still compiling, so the satin reads flat and
   pale, and the name is not painted yet. Once the name is in, wait a few
-  rendered frames, then report ready: the canvas fades in over the CSS
+  rendered frames (the environment draws on its first four), then report ready: the canvas fades in over the CSS
   poster and the intro starts from there.
 */
 function ReadyGate({ armed, onReady }: { armed: boolean; onReady: () => void }) {
@@ -73,7 +73,7 @@ function ReadyGate({ armed, onReady }: { armed: boolean; onReady: () => void }) 
   const done = useRef(false);
   useFrame(() => {
     if (!armed || done.current) return;
-    if (++frames.current >= 8) {
+    if (++frames.current >= 5) {
       done.current = true;
       onReady();
     }
@@ -159,10 +159,13 @@ function Content({
       <NameType fontSize={fontSize} maxWidth={maxWidth} scroll={scroll} onReady={nameIn} entered={entered && ready} />
       <Mark scale={markScale} reduced={reduced} entered={entered && ready} scroll={scroll} warmWhen={named} onWarm={warmed} />
       <ReadyGate armed={named && warm} onReady={allIn} />
-      <Roles scroll={scroll} />
+      {ready && <Roles scroll={scroll} />}
     </>
   );
 }
+
+/** see SceneAhead in ZhuHero.tsx */
+export const Ahead = () => null;
 
 export default function Scene({
   reduced,

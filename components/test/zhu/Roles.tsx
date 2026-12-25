@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { breathe } from "@/lib/three/warm";
 import { ORBIT, RISE, restViewport, smooth, type ScrollState } from "./scroll";
 
 /*
@@ -63,23 +64,51 @@ const ROLES = [
 
 export default function Roles({ scroll }: { scroll: React.MutableRefObject<ScrollState> }) {
   const viewport = restViewport(useThree((s) => s.size));
-  const [family, setFamily] = useState<string | null>(null);
+  const { gl, camera, scene } = useThree();
+  const group = useRef<THREE.Group>(null);
+  const [painted, setPainted] = useState<ReturnType<typeof paintRole>[] | null>(null);
   const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
 
+  /* This mounts once the hero is up. One label at a time, so neither the
+     hero's opening nor a scroll that starts straight away is held up */
   useEffect(() => {
     let alive = true;
-    document.fonts.ready.then(() => {
-      if (!alive) return;
-      const v = getComputedStyle(document.documentElement).getPropertyValue("--font-aeonik").trim();
-      setFamily(v || "system-ui, sans-serif");
-    });
+    const made: ReturnType<typeof paintRole>[] = [];
+    (async () => {
+      await document.fonts.ready;
+      const family = getComputedStyle(document.documentElement).getPropertyValue("--font-aeonik").trim() || "system-ui, sans-serif";
+      for (const r of ROLES) {
+        await breathe();
+        if (!alive) return;
+        made.push(paintRole(r.lines, r.align, family));
+      }
+      setPainted(made);
+    })();
     return () => {
       alive = false;
+      made.forEach((p) => p.tex.dispose());
     };
   }, []);
 
-  const painted = useMemo(() => (family ? ROLES.map((r) => paintRole(r.lines, r.align, family)) : null), [family]);
-  useEffect(() => () => painted?.forEach((p) => p.tex.dispose()), [painted]);
+  /* and on the graphics card before they are first seen, half way down */
+  useEffect(() => {
+    if (!painted || !group.current) return;
+    let alive = true;
+    (async () => {
+      try {
+        await gl.compileAsync(group.current!, camera, scene);
+      } catch {
+        /* it compiles on first sight instead */
+      }
+      for (const p of painted) {
+        await breathe();
+        if (alive) gl.initTexture(p.tex);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [painted, gl, camera, scene]);
 
   /* narrower frames pull the roles in, as the reference does */
   const aspect = viewport.width / viewport.height;
@@ -102,7 +131,7 @@ export default function Roles({ scroll }: { scroll: React.MutableRefObject<Scrol
   const yOf = (r: (typeof ROLES)[number]) => (tall ? (r.align === "right" ? RISE - 1.05 : RISE + 0.6) : r.y);
 
   return (
-    <>
+    <group ref={group}>
       {ROLES.map((r, i) => (
         <mesh
           key={r.lines.join(" ")}
@@ -123,6 +152,6 @@ export default function Roles({ scroll }: { scroll: React.MutableRefObject<Scrol
           />
         </mesh>
       ))}
-    </>
+    </group>
   );
 }
