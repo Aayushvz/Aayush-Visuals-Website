@@ -32,8 +32,8 @@ export const LAYERS: Layer[] = [
 
 /* The rest of the way up is made of these. They are fetched later: the trail
    once the page is quiet, the summit once the trail has been reached. */
-export const TRAIL = ["far", "trail-1", "trail-2", "trail-3", "tent"];
-export const SUMMIT = ["summit"];
+export const TRAIL = ["trail-1", "trail-2", "trail-3", "tent"];
+export const SUMMIT = ["summit", "person"];
 
 /* the height of the eye's own level on the screen */
 export const LEVEL = 0.66;

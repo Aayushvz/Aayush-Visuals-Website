@@ -6,7 +6,7 @@ import { CAMPS } from "./camps.ts";
 import { RIDGE } from "./ridge.ts";
 
 const at = path(KEYS);
-const parts = ["x", "y", "z", "veil", "name", "sun", "sunx", "rise", "side", "cloud", "top", "night"] as const;
+const parts = ["x", "y", "z", "veil", "name", "sea", "sun", "sunx", "rise", "side", "cloud", "top", "night"] as const;
 
 test("the keys are in order", () => {
   KEYS.slice(1).forEach((k, i) => assert.ok(k.at > KEYS[i].at));
@@ -78,9 +78,9 @@ test("the light starts and ends as the hours say, and stays a colour on the way"
 
 /* as measured on the page: a laptop, a phone, and a phone on its side */
 const PAGES: Record<string, Marks> = {
-  laptop: { ledge: [[2.04, 2.7], [3.52, 4.18], [5, 5.66]], camps: Array.from({ length: 7 }, (_, i) => [6.9 + i, 7.42 + i] as [number, number]), cover: [15.06, 21.6], say: [22, 22.6] },
-  phone: { ledge: [[1.54, 2.4], [2.55, 3.5], [3.6, 5.1]], camps: Array.from({ length: 7 }, (_, i) => [6.17 + i * 0.94, 6.6 + i * 0.94] as [number, number]), cover: [13.9, 24.4], say: [24.9, 25.6] },
-  side: { ledge: [[1.6, 3.2], [3.4, 5.2], [5.4, 7.7]], camps: Array.from({ length: 7 }, (_, i) => [8.8 + i * 1.3, 9.3 + i * 1.3] as [number, number]), cover: [18.4, 32.1], say: [32.6, 33.3] },
+  laptop: { ledge: [[2.04, 2.7], [3.52, 4.18]], camps: Array.from({ length: 7 }, (_, i) => [5.3 + i * 1.04, 6 + i * 1.04] as [number, number]), cover: [13.8, 20.9], say: [21.3, 21.9] },
+  phone: { ledge: [[1.54, 2.4], [2.6, 4.1]], camps: Array.from({ length: 7 }, (_, i) => [5.17 + i, 5.75 + i] as [number, number]), cover: [13.4, 19.8], say: [20.2, 20.9] },
+  side: { ledge: [[1.6, 3.2], [3.4, 5.7]], camps: Array.from({ length: 7 }, (_, i) => [8.8 + i * 1.3, 9.3 + i * 1.3] as [number, number]), cover: [18.4, 32.1], say: [32.6, 33.3] },
 };
 
 for (const [name, m] of Object.entries(PAGES)) {

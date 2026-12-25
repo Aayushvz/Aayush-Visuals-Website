@@ -1,8 +1,8 @@
 import DotPortrait from "./DotPortrait";
 import { FORMATION } from "../story";
 
-/* Who he is, how it began, and the facts: three groups of words that stand in
-   the morning mist, one after another. */
+/* Who he is, and the facts: two groups of words over the morning's sea of
+   cloud, one after the other. */
 
 const FACTS = [
   ["Based in", "India"],
@@ -30,28 +30,6 @@ export default function Ledge() {
           </div>
           <div className="ledge__dots" data-word>
             <DotPortrait src="/about/portrait.webp" label="Portrait of Aayush Raj, drawn in dots" />
-          </div>
-        </div>
-      </div>
-
-      <div className="ledge__stop" data-stop="ledge">
-        <div className="ledge__in ledge__in--began">
-          <figure className="ledge__photo" data-word>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/about/collage-portrait.webp" alt="Aayush Raj at work" loading="lazy" decoding="async" />
-          </figure>
-          <div>
-            <blockquote className="ledge__quote" data-word>
-              &ldquo;I came to design through code, and I never really left
-              either one.&rdquo;
-            </blockquote>
-            <p className="ledge__text" data-word>
-              I started in computer science, which meant I learned how software
-              gets built before I learned how it should look. That order turned
-              out to be the useful one. Every interface I draw is one I already
-              know how to make, and every system I hand over is one an engineer
-              can actually pick up.
-            </p>
           </div>
         </div>
       </div>

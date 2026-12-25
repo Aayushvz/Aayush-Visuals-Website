@@ -35,7 +35,7 @@ export type Climb = {
   /* where things are on the page, whenever that has been measured */
   marks: (m: Marks) => void;
   /* fetch the pictures of what comes next */
-  load: (what: "trail" | "summit") => void;
+  load: (what: "ledge" | "trail" | "summit") => void;
   /* the pointer, from -1 to 1 across the screen */
   lean: (x: number) => void;
   see: (on: boolean) => void;
@@ -43,10 +43,10 @@ export type Climb = {
 };
 
 type Options = {
-  /* the half-size pictures, and a smaller canvas */
+  /* the half-size pictures for the opening, and a smaller canvas */
   small: boolean;
   font: string;
-  /* the land alone, on nothing: how scripts/climb-art/poster.mjs takes the
+  /* the land alone, on nothing: how scripts/climb-art/first.mjs takes the
      picture that stands in until this is running */
   bare?: boolean;
   onReady: () => void;
@@ -155,13 +155,17 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     set();
     const m = pen.measureText("aayush");
     const pad = Math.ceil(size * 0.06);
-    const up = Math.ceil(m.actualBoundingBoxAscent);
+    const up = Math.ceil(Math.max(m.actualBoundingBoxAscent, size * 0.8));
     const down = Math.ceil(m.actualBoundingBoxDescent);
     c.width = Math.ceil(m.actualBoundingBoxRight + m.actualBoundingBoxLeft) + pad * 2;
     c.height = up + down + pad * 2;
     set();
     pen.fillStyle = "#fff";
     pen.fillText("aayush", pad + m.actualBoundingBoxLeft, pad + up);
+    /* and what the page is, small, on the shoulder of it (as .climb__about) */
+    pen.font = `500 ${size * 0.2}px ${font}`;
+    if ("letterSpacing" in pen) pen.letterSpacing = `${-0.045 * size * 0.2}px`;
+    pen.fillText("about", pad + m.actualBoundingBoxLeft + size * 0.03, pad + up - size * 0.63);
     gl.bindTexture(gl.TEXTURE_2D, word.tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, c);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -210,9 +214,9 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     pics.set(id, { tex, since: time, wide: w, tall: h });
   };
   /* the small kind of file first, then the one every browser reads */
-  const fetchPart = (src: string) => {
+  const fetchPart = (src: string, half = small) => {
     const order = rank++;
-    return bring(["avif", "webp"].map((kind) => `${ART}${src}${small ? "-s" : ""}.${kind}`)).then((pic) => {
+    return bring(["avif", "webp"].map((kind) => `${ART}${src}${half ? "-s" : ""}.${kind}`)).then((pic) => {
       if (gone) return pic?.close();
       /* one that never came is left out; the mist lies where it would be */
       if (pic) soon(order, () => unpack(src, pic), () => !!join.use);
@@ -259,14 +263,30 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
 
   /* ---- what the later sections are made of ---- */
   const asked = new Set<string>();
-  const load = (what: "trail" | "summit") => {
+  /* the clouds of the journey, which are also those of the ledge, the trail and the summit */
+  const clouds_ = () => {
+    program(SEA, (p) => { later.sea = p; });
+    const order = rank++;
+    void bring([CLOUD]).then((pic) => {
+      if (!pic || gone) return pic?.close();
+      soon(order, () => {
+        /* as in the journey: no smaller copies, or its rows would run into each other */
+        const tex = texture(gl.CLAMP_TO_EDGE, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, pic);
+        pics.set("cloud", { tex, since: time, wide: pic.width, tall: pic.height });
+        pic.close();
+      });
+    });
+  };
+  const load = (what: "ledge" | "trail" | "summit") => {
     if (asked.has(what) || gone) return;
     asked.add(what);
+    if (what === "ledge") return clouds_();
     if (what === "trail") {
       program(TENT, (p) => { later.tent = p; });
       program(FLAG, (p) => { later.flag = p; });
       program(FEET, (p) => { later.feet = p; tread(); }, FEET_AT);
-      TRAIL.forEach((src) => void fetchPart(src));
+      TRAIL.forEach((src) => void fetchPart(src, false));
       const order = rank++;
       void bring([`${ART}logos.webp`]).then((pic) => {
         if (!pic || gone) return pic?.close();
@@ -292,21 +312,9 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
         });
       });
     } else {
-      program(SEA, (p) => { later.sea = p; });
       program(SCARF, (p) => { later.scarf = p; });
       program(FLOOR, (p) => { later.floor = p; });
-      SUMMIT.forEach((src) => void fetchPart(src));
-      const order = rank++;
-      void bring([CLOUD]).then((pic) => {
-        if (!pic || gone) return pic?.close();
-        soon(order, () => {
-          /* as in the journey: no smaller copies, or its rows would run into each other */
-          const tex = texture(gl.CLAMP_TO_EDGE, gl.LINEAR);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, pic);
-          pics.set("cloud", { tex, since: time, wide: pic.width, tall: pic.height });
-          pic.close();
-        });
-      });
+      SUMMIT.forEach((src) => void fetchPart(src, false));
     }
   };
 
@@ -391,6 +399,31 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     sky.f("stars", stars);
     if (!bare) put(sky, 0.5, 0, 1, 1);
   };
+  /* the sea of cloud, or the half of it that is behind (0) or in front (1);
+     from how far down the screen, as there is none of it above that */
+  const bank = (l: Light, front: number, lift: number, slide: number, sun: [number, number], fade = 1, from = 0, gold = l.lit) => {
+    const sea = later.sea;
+    const cloud = pics.get("cloud");
+    if (!sea || !cloud || fade <= 0) return;
+    sea.use();
+    sea.v3("wall", l.air);
+    sea.v3("paint", l.shade);
+    sea.v3("gold", gold);
+    sea.f("screen", screen.wide, screen.tall);
+    /* it has to be the very same cloud as in the journey, so the same clock */
+    sea.f("t", performance.now() / 1000);
+    sea.i("pic", 0);
+    sea.f("slide", slide);
+    sea.f("lift", lift);
+    sea.f("front", front);
+    sea.f("fade", fade * sincePut("cloud"));
+    sea.f("sun", (sun[0] * screen.wide) / screen.tall, 1 - sun[1]);
+    gl.bindTexture(gl.TEXTURE_2D, cloud.tex);
+    put(sea, 0.5, from, 1, 1 - from);
+  };
+  /* the clouds on top of the mist when it closes, and when it opens again */
+  const crest = (l: Light, shut: number) =>
+    bank(l, 1, shut * 0.85 - 0.42, 3.1, [0.3, 0.1], ease((shut - 0.02) / 0.25) * (1 - ease((shut - 0.78) / 0.3)));
   const begin = () => {
     gl.viewport(0, 0, cv.width, cv.height);
     gl.disable(gl.BLEND);
@@ -432,23 +465,9 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     begin();
     heaven(l, [0.06, 0.635 - (s.sun + 0.05) * 1.15], Math.min(1.2, 0.80 + sunk), 0.25, 0.052);
     blend();
-    const far = pics.get("far");
-    if (far && a > 0.7) {
-      const w = 3.0;
-      const h = w * (far.tall / far.wide);
-      picture(l, far.tex, 0.46, 0.5, sincePut("far"));
-      put(land, 0.5 + (-0.21 * a - 0.25 * w + sway * 0.002) / a, 0.955 - h + sunk, w / a, h);
-    }
-    /* the mist of the valley we came from, further down at every camp */
-    dress(mist, l);
-    mist.i("noise", 1);
-    mist.f("near", 1.2);
-    mist.f("seed", 0.6);
-    mist.f("full", 0);
-    mist.f("flat_", 0);
-    mist.f("thick", 0.9);
-    put(mist, 0.5, 0.76 + sunk, 1, 0.4);
-
+    /* the sea of cloud we came up through, further down at every camp */
+    const under = -0.30 - sunk * 1.5;
+    bank(l, 0, under, 1.4 + sway * 0.02, [0.06, 0.2], 1, 0.3, [0.99, 0.985, 0.975]);
     const third = RIDGE.tall / 3;
     let have = 1;
     for (let i = 0; i < 3; i++) {
@@ -518,14 +537,15 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     /* on an upright screen the words come up over a bank of bright mist */
     if (tall) {
       const pale = { ...l, air: l.air.map((v) => v * 0.35 + 0.65), lit: [1, 1, 1] };
-      fog(pale, 0.24, 0.97 * (1 - ease((s.cloud - 0.24) / 0.4)), 1.5, 0, 0.2);
-      fog(pale, 0.56, 1 - ease((s.cloud - 0.24) / 0.4), 1.5, 0, 0.6);
+      fog(pale, 0.20, 0.97 * (1 - ease((s.cloud - 0.24) / 0.4)), 1.5, 0, 0.2);
+      fog(pale, 0.50, 1 - ease((s.cloud - 0.24) / 0.4), 1.5, 0, 0.6);
     }
     /* the mist we climb out of, or that waits for the pictures */
     const shut = Math.max(s.veil, (1 - clear) * 1.2);
     if (shut > 0) {
       const y = 1 - shut * 0.96;
       fog(l, y - 0.12, Math.min(1, shut * 3), 1.6, ease((shut - 0.95) / 0.2));
+      crest(l, shut);
     }
     /* and the cloud coming down */
     if (s.cloud > 0) {
@@ -557,47 +577,35 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     heaven(l, [sunX, sunY], 0.72, 0.75 * (1 - night * 0.8), 0.0755, ease((night - 0.25) / 0.6));
     blend();
     if (s.cloud > 0) { fog(l, -0.1, 1, 1.5, 1); return; }
-    const cloud = pics.get("cloud");
-    const sea = later.sea;
-    /* it has to be the very same cloud as in the journey, so the same clock */
-    const clock = performance.now() / 1000;
-    const bank = (front: number) => {
-      if (!sea || !cloud) return;
-      sea.use();
-      sea.v3("wall", l.air);
-      sea.v3("paint", l.shade);
-      sea.v3("gold", l.lit);
-      sea.f("screen", screen.wide, screen.tall);
-      sea.f("t", clock);
-      sea.i("pic", 0);
-      sea.f("slide", CAMPS.length);
-      sea.f("lift", lift);
-      sea.f("front", front);
-      sea.f("fade", 1);
-      sea.f("sun", sunX * a, 1 - sunY);
-      gl.bindTexture(gl.TEXTURE_2D, cloud.tex);
-      put(sea, 0.5, 0, 1, 1);
-    };
-    bank(0);
+    bank(l, 0, lift, CAMPS.length, [sunX, sunY]);
     const rock = pics.get("summit");
     if (rock && s.top > 0) {
-      const h = tall ? 0.70 : 0.80;
+      const h = tall ? 0.72 : 0.80;
       const w = h * (rock.wide / rock.tall);
-      const y = 0.33 + (1 - s.top) * 0.95;
-      const mid = (tall ? 0.56 : 0.645) - ((908 / 1700 - 0.5) * w) / a + (sway * 0.004) / a;
+      const y = (tall ? 0.335 : 0.265) + (1 - s.top) * 0.95;
+      const mid = (tall ? 0.56 : 0.645) - ((900 / 1700 - 0.5) * w) / a + (sway * 0.004) / a;
       const show = sincePut("summit");
       picture(l, rock.tex, 0.04, 0.06, show, 0.30 * (1 - night));
       put(land, mid, y, w / a, h);
-      if (later.scarf) {
-        /* round the neck of whoever stands there, blowing to the right */
-        dress(later.scarf, l);
-        later.scarf.v3("tint", [0.86, 0.22, 0.13]);
-        later.scarf.f("fade", show);
-        const u = h / 900;
-        put(later.scarf, mid + (((908 - 850 + 5 + 27) * u) / a), y + (212 + 5 - 100) * u, (58 * u) / a, 26 * u);
+      /* and somebody on it (scripts/climb-art/person.py): a metre of them is
+         this much of the screen, and the picture is 1.92 by 1.08 metres */
+      const him = pics.get("person");
+      if (him) {
+        const m = 0.121;
+        const x = mid + (((900 - 850) / 900) * h) / a;
+        const foot = y + ((283 + 4) / 900) * h;
+        picture(l, him.tex, 0.05, 0.05, sincePut("person"));
+        put(land, x + (0.02 * m) / a, foot - 1.86 * m, (1.08 * m) / a, 1.92 * m);
+        if (later.scarf) {
+          /* round the neck, its ends blowing to the right */
+          dress(later.scarf, l);
+          later.scarf.v3("tint", [0.92, 0.25, 0.14]);
+          later.scarf.f("fade", sincePut("person"));
+          put(later.scarf, x + (0.20 * m) / a, foot - 1.605 * m, (0.60 * m) / a, 0.20 * m);
+        }
       }
     }
-    bank(1);
+    bank(l, 1, lift, CAMPS.length, [sunX, sunY]);
     /* night, from below, down to the colour of the page that follows */
     if (later.floor && night > 0) {
       later.floor.use();
@@ -616,7 +624,7 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     /* on an upright screen the great peak stands in the middle */
     const turn = a < 1.25 ? -0.36 * Math.min(1, (1.25 - a) / 0.6) : 0;
     /* while there are words over them the mountains are fainter still */
-    const away = ease((s.veil - 0.62) / 0.24) * 0.7;
+    const away = ease((s.z - 0.62) / 0.36) * 0.42;
     const wake01 = 1 - (1 - dawn) ** 3;
     const camX = s.x + sway * 0.012;
     /* the pictures are 2.4 screens' heights wide: a wider screen comes closer */
@@ -631,7 +639,7 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     const sunX = 0.5 + (turn * 0.6 + s.sunx) / a;
     const sunY = 0.635 - (s.sun + 0.05 * wake01) * 1.15;
     const glow = 1 - day * 0.55;
-    heaven(l, [sunX, sunY], 0.64, glow * (1 - away * 1.5), 0.052);
+    heaven(l, [sunX, sunY], 0.64, glow * (1 - away * 0.5), 0.052);
     blend();
 
     if (s.name < 1 && !bare) {
@@ -679,8 +687,13 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
       }
     };
     for (const part of LAYERS) if (!part.over) part_(part);
+    /* the clouds come up into the valley, and we are over them */
+    const lift = -1.5 + s.sea * 1.25;
+    const shows = ease(s.sea / 0.35);
+    bank(l, 0, lift, at * 0.5, [sunX, sunY], shows);
 
-    /* the morning mist that fills the valley, in the page's own cream */
+    bank(l, 1, lift, at * 0.5, [sunX, sunY], shows);
+    /* the mist that closes over it before the camera leaves */
     if (s.veil > 0) {
       const y = 1 - s.veil * 0.92;
       fog(l, y, Math.min(1, s.veil * 2.2), 1.5, ease((s.veil - 1) / 0.18));
@@ -688,6 +701,7 @@ export function climb(cv: HTMLCanvasElement, { small, font, bare = false, onRead
     if (s.z > 0.85) for (const part of LAYERS) if (part.over) part_(part);
     /* and it closes over those too before the camera leaves */
     if (s.veil > 0.9) fog(l, -0.2, ease((s.veil - 0.9) / 0.2), 1.5, ease((s.veil - 1) / 0.18));
+    if (s.veil > 0.3) crest(l, s.veil);
   };
 
   /* ---- the loop ---- */

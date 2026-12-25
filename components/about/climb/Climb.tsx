@@ -102,7 +102,7 @@ export default function Climb({ children }: { children: ReactNode }) {
       if (jump || covered(at)) words(at);
       if (at > marks.ledge[0][0]) engine?.load("trail");
       if (at > marks.camps[2][0]) engine?.load("summit");
-      over(at < 0.95 || at > marks.cover[1] - 0.1);
+      over(at < 0.95 || at > marks.cover[1] + 0.34);
     };
     const lean = (e: PointerEvent) => { if (e.pointerType === "mouse") engine?.lean((e.clientX / window.innerWidth) * 2 - 1); };
     const io = new IntersectionObserver(([e]) => { here = e.isIntersecting; look(); });
@@ -125,6 +125,7 @@ export default function Climb({ children }: { children: ReactNode }) {
         onReady: () => {
           box.classList.add("climb--live");
           say(stops, place());
+          engine?.load("ledge");
           quiet = whenQuiet(() => engine?.load("trail"), 1200);
         },
         onFrame: words,
@@ -164,7 +165,7 @@ export default function Climb({ children }: { children: ReactNode }) {
     <div className="climb" ref={root}>
       <div className="climb__view" ref={view} data-surface="glass" aria-hidden>
         <div className="climb__first">
-          <span className="climb__name">aayush</span>
+          <span className="climb__name">aayush<span className="climb__about">about</span></span>
           <picture>
             <source media="(max-aspect-ratio: 5/4)" srcSet="/about/climb/first-tall.webp" />
             <img className="climb__land" src="/about/climb/first-wide.webp" alt="" fetchPriority="high" decoding="async" />

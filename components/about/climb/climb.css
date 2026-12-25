@@ -30,11 +30,11 @@
 .climb__name {
   --line: 50.5vh;
   position: absolute;
-  left: 50%;
+  left: calc(50% - 0.02em);
   top: 0;
   translate: -50% 0;
   font-weight: 500;
-  font-size: min(24.1vw, 56vh);
+  font-size: min(25.17vw, 56vh);
   line-height: 0;
   letter-spacing: -0.055em;
   white-space: nowrap;
@@ -49,10 +49,23 @@
   display: inline-block;
   height: var(--line);
 }
+.climb__about {
+  position: absolute;
+  left: 0.15em;
+  top: 0;
+  font-size: 0.2em;
+  letter-spacing: -0.045em;
+  color: #e6def2;
+}
+.climb__about::before {
+  content: "";
+  display: inline-block;
+  height: calc(var(--line) - 3.15em);
+}
 @media (max-aspect-ratio: 5/4) {
   .climb__name {
     --line: 32.5vh;
-    font-size: 27vw;
+    font-size: 28.19vw;
   }
 }
 .climb__land {
@@ -85,7 +98,7 @@
   white-space: nowrap;
 }
 
-/* ---- the ledge: words in the morning mist, dark on its cream ---- */
+/* ---- the ledge: words in the morning light, over the clouds ---- */
 .ledge,
 .trail,
 .summit {
@@ -125,31 +138,13 @@
 }
 .ledge__dots { aspect-ratio: 900 / 741; }
 .ledge__dots canvas { display: block; width: 100%; height: 100%; }
-.ledge__photo { margin: 0; }
-.ledge__photo img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: 10px;
-  /* the sun is on the left */
-  box-shadow: 22px 26px 50px -18px rgba(70, 60, 96, 0.42);
-}
-.ledge__quote {
-  margin: 0;
-  font-size: clamp(30px, 3.3vw, 56px);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
-}
 .ledge__facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 34px 24px;
   margin: 0;
 }
-.ledge__facts dt { font-size: 17px; line-height: 1.3; color: #57534c; }
+.ledge__facts dt { font-size: 17px; line-height: 1.3; color: #3f3b38; }
 .ledge__facts dd {
   margin: 6px 0 0;
   font-size: clamp(34px, 4.3vw, 72px);
@@ -281,7 +276,7 @@ html:not(.climb-on) .summit {
 @media (max-aspect-ratio: 999/1000) {
   .climb-on .trail { padding: 60vh 0 84vh; }
   .climb-on .trail__head { position: sticky; top: 62vh; height: 0; }
-  .climb-on .trail__stop { height: 94vh; padding-top: 18vh; padding-bottom: 0; box-sizing: border-box; }
+  .climb-on .trail__stop { height: 100vh; padding-top: 8vh; padding-bottom: 0; box-sizing: border-box; }
   .climb-on .trail__stop:first-child { height: 146vh; padding-top: 70vh; }
   .climb-on .trail__in { position: sticky; top: 55vh; }
   .trail__in .trail__role { margin-top: 0.45em; }
@@ -303,18 +298,15 @@ html:not(.climb-on) .summit {
 }
 
 @media (max-width: 899px) {
-  .ledge__photo { margin-bottom: 34px; }
   .ledge__dots { max-width: 440px; margin: 30px auto 0; }
 }
 @media (min-width: 900px) {
-  .ledge__in--who,
-  .ledge__in--began {
+  .ledge__in--who {
     display: grid;
     align-items: center;
     column-gap: clamp(40px, 6vw, 110px);
   }
   .ledge__in--who { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
-  .ledge__in--began { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
   .ledge__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(30px, 6.4vh, 64px) 40px; }
   .ledge__studies { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
 }
@@ -336,7 +328,6 @@ html:not(.climb-on) .summit {
     height: 82vh;
   }
   .climb-on .ledge__dots { width: 100%; max-width: 78vh; justify-self: end; }
-  .climb-on .ledge__photo { max-width: 100vh; }
 
   .climb-on .trail { padding: 70vh 0 92vh; }
   .climb-on .trail__head {
@@ -348,10 +339,10 @@ html:not(.climb-on) .summit {
   }
   .climb-on .trail__title { font-size: clamp(44px, min(9.6vh, 5.8vw), 104px); }
   .climb-on .trail__stop {
-    height: 100vh;
-    padding: 18vh var(--inset) 0;
+    height: 104vh;
+    padding: 6vh var(--inset) 0;
   }
-  .climb-on .trail__stop:first-child { padding-top: 18vh; }
+  .climb-on .trail__stop:first-child { padding-top: 6vh; }
   .climb-on .trail__in {
     position: sticky;
     /* as far as the rock, which keeps to the right by the height of the screen */

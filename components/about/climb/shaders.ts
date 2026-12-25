@@ -27,9 +27,15 @@ void main(){
   c=mix(c,mix(low,lit,.6),glow*.62*exp(-dot(d*vec2(.75,1.5),d*vec2(.75,1.5))/.09));
   /* thin cloud, high up, lit from below */
   vec2 q=vec2(at.x*a*.34+time*.0016,at.y*1.5);
-  float n=texture(noise,q).r*.62+texture(noise,q*vec2(2.7,2.2)+vec2(-time*.0011,.3)).r*.38;
-  float w=smoothstep(.50,.80,n)*smoothstep(.02,.22,at.y)*smoothstep(level,level*.45,at.y);
-  c=mix(c,mix(low,lit,.45),w*.42);
+  vec2 q2=q*vec2(2.7,2.2)+vec2(-time*.0011,.3), to=normalize(sun-at+.0001)*vec2(.010,.022);
+  float n=texture(noise,q).r*.62+texture(noise,q2).r*.38, n2=texture(noise,q+to).r*.62+texture(noise,q2+to*2.4).r*.38;
+  float w=smoothstep(.47,.80,n)*smoothstep(.0,.20,at.y)*smoothstep(level,level*.45,at.y);
+  /* the side towards the sun is lit, the other is in its own shade */
+  float side=clamp(.5+(n-n2)*5.,0.,1.);
+  c=mix(c,mix(mix(top,low,.62),mix(low,lit,.75),side),w*(.34+.30*side));
+  /* light coming out of the sun, through what is in its way */
+  float turn=atan(d.y,d.x), ray=texture(noise,vec2(turn*.48+.62,time*.0035)).r*.5+texture(noise,vec2(turn*1.05-time*.004,.4)).r*.5;
+  c+=lit*glow*glow*.19*smoothstep(.36,.80,ray)*exp(-r*r/.34)*smoothstep(disc*.6,disc*3.6,r);
   float ball=smoothstep(disc,disc*.955,r);
   c=mix(c,vec3(1.),glow*.35*exp(-r*r/.006)); c=mix(c,mix(lit,vec3(1.),.72),ball*min(1.,glow*1.4));
   /* the first stars, each keeping its own time */
@@ -135,19 +141,26 @@ void main(){
   o=c*fade;
 }`;
 
-/* the scarf of whoever stands on the summit: two ends of it in the wind */
+/* the scarf of whoever stands on the summit: wound round the neck, and two
+   ends of it in the wind. The quad is .60 by .20 of a metre, the neck .10 in. */
 export const SCARF = HEAD + `
 uniform vec3 tint; uniform float fade; in vec2 uv; out vec4 o;
 void main(){
-  vec4 c=vec4(0.);
+  vec4 c=vec4(0.); float one=fwidth(uv.y)*1.2;
   for(int i=0;i<2;i++){
-    float f=float(i), s=uv.x/(1.-f*.22), t=time*(1.+f*.13)+f*1.9;
-    float a1=s*6.2-t*4.6, a2=s*12.-t*7.1, hold=pow(clamp(s,0.,1.),.8);
-    float y=.34+f*.10+(.13*sin(a1)+.05*sin(a2))*hold+.10*s*(1.+f);
-    float bend=(.13*6.2*cos(a1)+.05*12.*cos(a2))*hold, half_=.085+.03*s, e=fwidth(uv.y)*1.2;
-    float k=smoothstep(half_+e,half_-e,abs(uv.y-y))*smoothstep(1.,.985,s)*step(0.,s);
-    c=mix(c,vec4(tint*(shade*.45+lit*clamp(.62+bend*.55,.08,1.15)),1.),k);
+    float f=float(i), s=(uv.x-.27)/(.73-f*.17), t=time*(1.+f*.13)+f*1.9, w=clamp(s,0.,1.);
+    float a1=w*6.2-t*4.4, a2=w*12.-t*6.9, hold=pow(w,.8);
+    float y=.50+f*.05+(.13*sin(a1)+.05*sin(a2))*hold-.10*w*(1.-f*2.2);
+    float bend=(.13*6.2*cos(a1)+.05*12.*cos(a2))*hold, half_=.115+.045*w;
+    float k=smoothstep(half_+one,half_-one,abs(uv.y-y))*smoothstep(1.,.985,s+.02*sin(uv.y*70.))*step(0.,s);
+    float light=clamp(.62+bend*.55,.10,1.2);
+    vec3 v=tint*(shade*.55+lit*light)+tint*tint*lit*.25*smoothstep(0.,-.8,bend);
+    c=mix(c,vec4(v*(1.-.10*step(.5,fract(w*9.))*step(.78,w)),1.),k);
   }
+  /* the part round the neck, in its folds */
+  vec2 q=vec2((uv.x-.168)*3.,uv.y-.50-.06*(uv.x-.168)*3.); float d=length(vec2(max(abs(q.x)-.27,0.),q.y))-.17;
+  float folds=.5+.5*sin(q.y*30.+q.x*9.+1.2*sin(q.x*7.));
+  c=mix(c,vec4(tint*(shade*.62+lit*(.16+.30*folds+.75*smoothstep(-.05,.45,q.x)*smoothstep(.2,-.15,q.y))),1.),smoothstep(one,-one,d));
   o=c*fade;
 }`;
 

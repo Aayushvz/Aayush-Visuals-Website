@@ -1,7 +1,8 @@
 /*
   How words come and go on the climb: up from a little below as the camera
-  comes to rest, the title first and then each block after it, and away with
-  the page once it moves on.
+  comes to rest, the title first and then each block after it. They go where
+  they stand, before the page takes them along: so they never travel over
+  whatever stands above them, and one is gone before the next one comes.
 */
 import type { Span } from "./path.ts";
 
@@ -10,8 +11,8 @@ const ease = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * 
 /* how much of it can be seen, and how many pixels under its place it is */
 export function word(at: number, [from, to]: Span, order: number): [number, number] {
   const come = ease((at - from + 0.2 - Math.min(order, 4) * 0.035) / 0.2);
-  const go = ease((at - to + 0.03) / 0.12);
-  return [come * (1 - go), (1 - come) * 48];
+  const go = ease((at - to + 0.15 - Math.min(order, 4) * 0.008) / 0.11);
+  return [come * (1 - go), (1 - come) * 48 - go * 14];
 }
 
 export type Stop = { span: Span; words: HTMLElement[]; was: string };
@@ -38,13 +39,13 @@ export function stopsIn(box: HTMLElement, y: number, h: number): (Stop & { act: 
 export function say(stops: Stop[], at: number) {
   for (const s of stops) {
     /* most of them are nowhere near */
-    const off = at < s.span[0] - 0.3 ? "before" : at > s.span[1] + 0.3 ? "after" : at > s.span[0] + 0.2 && at < s.span[1] ? "still" : "";
+    const off = at < s.span[0] - 0.3 ? "before" : at > s.span[1] + 0.3 ? "after" : at > s.span[0] + 0.2 && at < s.span[1] - 0.16 ? "still" : "";
     if (off && off === s.was) continue;
     s.was = off;
     s.words.forEach((el, i) => {
       const [k, down] = word(at, s.span, i);
       el.style.opacity = k.toFixed(3);
-      el.style.transform = down > 0.05 && k > 0 ? `translate3d(0, ${down.toFixed(1)}px, 0)` : "";
+      el.style.transform = Math.abs(down) > 0.05 && k > 0 ? `translate3d(0, ${down.toFixed(1)}px, 0)` : "";
       el.style.visibility = k > 0.001 ? "" : "hidden";
     });
   }

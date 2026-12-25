@@ -11,10 +11,10 @@ export type Hour = { top: string; low: string; air: string; lit: string; shade: 
 
 export const HOURS = {
   sunrise: { top: "#5a54c4", low: "#ffb296", air: "#e89eb2", lit: "#ffcfb0", shade: "#8482d6" },
-  early: { top: "#8ea2e8", low: "#ffdcb8", air: "#fbd3c4", lit: "#ffe9d0", shade: "#9aa4e2" },
-  morning: { top: "#dfe3ee", low: "#f5f2ec", air: "#f5f2ec", lit: "#fff6ea", shade: "#b9bfd6" },
+  early: { top: "#7f97ea", low: "#ffd2ac", air: "#f6c4bd", lit: "#ffe2c4", shade: "#8f97de" },
+  morning: { top: "#9dbcf2", low: "#ffe9d2", air: "#f8dcd0", lit: "#fff4e4", shade: "#97a3de" },
   /* the mist thinning: nearly white, on its way from cream to blue */
-  clear: { top: "#a9c6ec", low: "#eef3f7", air: "#f0f3f6", lit: "#fff9ef", shade: "#9fb0d6" },
+  clear: { top: "#8fb8ee", low: "#eaf1f7", air: "#e9eef6", lit: "#fff9ef", shade: "#93a8d8" },
   midday: { top: "#5f9ae8", low: "#d6eaf8", air: "#c3dbf0", lit: "#f6ecdb", shade: "#7594d4" },
   cloud: { top: "#f8c6ba", low: "#f8c6ba", air: "#f8c6ba", lit: "#fff1ea", shade: "#d79aa0" },
   /* the sky of the last card of the journey, as sky.ts mixes it */

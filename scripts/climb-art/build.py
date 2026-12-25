@@ -8,8 +8,9 @@ import os
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-from scipy.ndimage import distance_transform_edt, gaussian_filter, gaussian_filter1d
-from terrain import _rain, _sun, carve, crag, face, fbm, forest, grid, light, look, noise, pick, pick2, rough
+from scipy.ndimage import distance_transform_edt, gaussian_filter, zoom
+from person import person
+from terrain import _rain, _rivers, _sun, carve, crag, face, fbm, forest, grid, light, look, noise, pick, pick2, rough
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../../public/about/climb")
@@ -135,27 +136,40 @@ def frame():
 def far():
     """the same land from further west, which nobody will know it by"""
     slice_(kept("valley", valley), "far", 3.0, 8.8, (0.30, 0.66), 56, 2400, eye=(2.6, 0.5, 0.95), fov=88)
+    # nothing on the page draws it: it is only what peaks() is made of
+    os.replace(os.path.join(OUT, "far.webp"), os.path.join(KEEP, "far.webp"))
+    for f in ("far.avif", "far-s.avif", "far-s.webp"): os.remove(os.path.join(OUT, f))
 
 
 # ---- the trail up the mountain -------------------------------------------------
 
+FROM = 1.5  # which part of the flank is ours
 # where each camp is: across, and up the slope, in heights of the screen
 CAMPS = [(0.66, 0.46), (0.98, 1.04), (0.62, 1.62), (1.0, 2.20), (0.66, 2.78), (1.0, 3.36), (0.72, 3.94)]
-PER, PITCH, SLOPE, CELL = 860, 18, 1.05, 1 / 560
+PER, PITCH, SLOPE, CELL = 860, 18, 1.05, 1 / 840
 
 
 def trail_land():
+    """a flank of the mountain, cut by its own water like the peaks of the valley, with ledges in it for the camps"""
     wide, high = int(1.5 / CELL), int(4.5 / CELL)
+    n = 600; x, y = grid(n, 4.5); q = x + 0.16 * fbm(x * 1.1, y * 1.1, 3, 3)
+    h = SLOPE * y + 0.05 * fbm(x * 1.3, y * 1.3, 30, 4) + (1 - np.abs(noise(q * 1.5 + 0.25 * y, y * 0.55, 21))) ** 2 * 0.30 + (1 - np.abs(noise(q * 3.4 - 0.3 * y, y * 1.1, 22))) ** 2 * 0.09
+    h = h.astype(np.float64); _rivers(h, np.full((n, n), 0.0022), 4.5 / n, 46, 0.055, 0.45, 1.75, 4)
+    # only the shapes are kept, not how far down it was worn: the way up is as steep everywhere
+    c = 4.5 / n; h = h - gaussian_filter(h, 0.17 / c, mode="nearest"); h = h / np.sqrt(gaussian_filter(h * h, 0.34 / c, mode="nearest") + 1e-4) * 0.056
+    h = SLOPE * y + 0.17 * np.tanh(h / 0.17) + 0.10 * noise(x * 0.9, y * 0.7, 25)
+    h = zoom(h, high / n, order=3)[:high, int(FROM / CELL) : int(FROM / CELL) + wide].astype(np.float32)
     y, x = np.mgrid[0:high, 0:wide].astype(np.float32) * CELL
-    edge = 0.30 + 0.13 * fbm(y * 1.1, y * 0 + 0.5, 9, 3) + 0.05 * fbm(x * 0 + 2.5, y * 4.2, 11, 3)
-    q = x + 0.12 * fbm(x * 1.4, y * 1.4, 3, 3)
-    h = SLOPE * y + (1 - np.abs(noise(q * 2.3 + 0.35 * y, y * 0.75, 21))) ** 2 * 0.20 + (1 - np.abs(noise(q * 5.2 + 0.5 * y, y * 1.7, 22))) ** 2 * 0.08 + 0.05 * fbm(x * 3, y * 3, 30, 4)
-    h = h - 0.16 * np.clip((edge + 0.16 - x) / 0.16, 0, None) ** 1.6
-    steep = np.clip(np.hypot(*np.gradient(gaussian_filter(h - SLOPE * y, 6), CELL)), 0, 1)
-    h = h + steep * 0.05 * (crag(x * 7, y * 7, 40) - 0.5) + 0.010 * fbm(x * 14, y * 14, 45, 3)
+    edge = 0.30 + 0.13 * fbm(y * 1.1, y * 0 + 0.5, 9, 3) + 0.05 * fbm(x * 0 + 2.5, y * 4.2, 11, 3) + 0.016 * fbm(x * 0 + 1.5, y * 17, 12, 2)
+    # it turns away round the corner on the left
+    h = h - 0.20 * np.clip((edge + 0.20 - x) / 0.20, 0, None) ** 1.8
+    steep = np.clip((np.hypot(*np.gradient(gaussian_filter(h, 9), CELL)) - 1.15) / 0.9, 0, 1)
+    # beds of harder rock stand out as ledges, broken across by cracks
+    bed = h + 0.10 * x + 0.05 * fbm(x * 1.7, y * 1.7, 41, 3); f = bed * 9.5 % 1.0; h = h + steep * 0.020 * (np.clip(f / 0.72, 0, 1) ** 1.6 - f)
+    h = h + steep * (0.034 * (crag(x * 6.5, y * 6.5, 40, 4) - 0.5) + 0.006 * fbm(x * 15, y * 15, 45, 3)) + (1 - steep) * 0.004 * fbm(x * 7, y * 7, 46, 3)
     sq = np.pad((h / CELL).astype(np.float64) * 0.01, ((0, 0), (0, high - wide)), mode="edge")
-    _rain(sq, int(high * wide * 0.10), 7, 2, 0.0006, 4.0, 0.3, 0.3, 0.02, 0.12)
-    h = (sq[:, :wide] * 100 * CELL).astype(np.float32)
+    _rain(sq, int(high * wide * 0.12), 7, 2, 0.0006, 4.0, 0.3, 0.3, 0.02, 0.12)
+    h = (sq[:, :wide] * 100 * CELL).astype(np.float32); del sq
     # from camp to camp in hairpins
     way = [(1.25, -0.05)]
     for i, (a, b) in enumerate(CAMPS):
@@ -169,42 +183,43 @@ def trail_land():
         for a, b in zip(way[:-1], way[1:]): cut += [a * 0.75 + b * 0.25, a * 0.25 + b * 0.75]
         way = np.array(cut + [way[-1]])
     pts = np.concatenate([a + (b - a) * np.linspace(0, 1, max(2, int(np.hypot(*(b - a)) / CELL / 1.5)))[:, None] for a, b in zip(way[:-1], way[1:])])
-    ix = np.clip((pts / CELL).astype(int), 0, [wide - 1, high - 1]); soft = gaussian_filter(h, 6)
-    level = gaussian_filter(soft[np.clip(ix[:, 1] - 10, 0, None), ix[:, 0]], 40)
+    ix = np.clip((pts / CELL).astype(int), 0, [wide - 1, high - 1]); soft = gaussian_filter(h, 6); broad = gaussian_filter(h, 50)
+    level = gaussian_filter(soft[np.clip(ix[:, 1] - 15, 0, None), ix[:, 0]], 60)
     off = np.ones((high, wide), bool); hold = np.zeros((high, wide), np.float32); off[ix[:, 1], ix[:, 0]] = False; hold[ix[:, 1], ix[:, 0]] = level
     d, (iy, jx) = distance_transform_edt(off, return_indices=True); d = d * CELL + 0.006 * fbm(x * 18, y * 18, 77, 3)
     ease = lambda t: t * t * (3 - 2 * t)
     path = ease(np.clip((0.044 - d) / 0.030, 0, 1)); h = h * (1 - path) + hold[iy, jx] * path
     worn = np.clip((0.0125 - d) / 0.006, 0, 1); flat = np.zeros_like(h); feet = []
     for a, b in CAMPS:
-        k = ease(np.clip((0.165 - np.hypot((x - a) / 1.35, y - b) - 0.02 * fbm(x * 6, y * 6, 78, 3)) / 0.075, 0, 1)); z = float(soft[int((b - 0.075) / CELL), int(a / CELL)])
+        k = ease(np.clip((0.165 - np.hypot((x - a) / 1.35, y - b) - 0.02 * fbm(x * 6, y * 6, 78, 3)) / 0.075, 0, 1)); z = float(broad[int((b - 0.03) / CELL), int(a / CELL)])
         h = h * (1 - k) + (z + 0.03 * (y - b) + 0.004 * fbm(x * 9, y * 9, 79, 3)) * k; flat = np.maximum(flat, k); feet.append((a, b, z))
     level = gaussian_filter(h, 2)[ix[:, 1], ix[:, 0]]
-    slope = np.hypot(*np.gradient(gaussian_filter(h, 3), CELL)); hollow = gaussian_filter(h, 14) - h
-    snow = np.maximum(np.clip((1.50 + 0.46 * fbm(x * 5, y * 5, 12, 4) + 0.10 * y - slope + hollow * 16) / 0.2, 0, 1), np.maximum(flat, path) * np.clip((1.9 - slope) / 0.4, 0, 1))
-    rock = np.clip((slope - 1.0) / 0.5, 0, 1) * (1 - 0.85 * snow)
-    fine = h + rock * (0.0050 * crag(x * 42, y * 42, 60, 3) + 0.0030 * noise(x * 3, (h + 0.12 * x) * 70, 61)) - worn * 0.0045
-    gy, gx = np.gradient(fine, CELL); l = np.sqrt(gx * gx + gy * gy + 1); az, el = np.radians(205), np.radians(42)
-    see = _sun(np.pad(fine, ((0, 0), (0, high - wide)), mode="edge").astype(np.float32), CELL, np.cos(az), np.sin(az), np.tan(el), 0.03)[:, :wide]
+    slope = np.hypot(*np.gradient(gaussian_filter(h, 4), CELL)); hollow = np.clip(gaussian_filter(h, 24) - h, -0.012, 0.03)
+    # snow lies where it can: thick in the gullies and on ledges, blown off the ribs, fallen from the walls
+    snow = np.clip((1.62 + 0.34 * fbm(x * 2.6, y * 2.6, 12, 4) + 0.10 * fbm(x * 14, y * 14, 13, 2) + 0.05 * y - slope + hollow * 26) / 0.34, 0, 1)
+    flat = np.maximum(flat, path); snow = np.maximum(snow, flat * np.clip((1.9 - slope) / 0.4, 0, 1)); snow = snow * snow * (3 - 2 * snow)
+    rock = np.clip((slope - 0.9) / 0.5, 0, 1) * (1 - 0.9 * snow)
+    drift = snow * (0.0016 * fbm(x * 9 + y * 3, y * 26, 71, 3) + 0.0006 * noise(x * 40 + y * 12, y * 120, 72))
+    fine = gaussian_filter(h, 2.2) * snow + h * (1 - snow) + drift + rock * (0.0042 * crag(x * 34, y * 34, 60, 3) + 0.0024 * noise(x * 3, (h + 0.12 * x) * 60, 61)) - worn * 0.0045
+    gy, gx = np.gradient(fine, CELL); l = np.sqrt(gx * gx + gy * gy + 1); az, el = np.radians(202), np.radians(33)
+    see = _sun(np.pad(gaussian_filter(fine, 1), ((0, 0), (0, high - wide)), mode="edge").astype(np.float32), CELL, np.cos(az), np.sin(az), np.tan(el), 0.05)[:, :wide]
     sun = np.clip((-gx * np.cos(el) * np.cos(az) - gy * np.cos(el) * np.sin(az) + np.sin(el)) / l, 0, 1) * see
     sky = 1 - 0.40 * worn
-    for r in (2, 6, 18, 50): sky = sky * np.clip(1 - np.clip(gaussian_filter(fine, r) - fine, 0, None) / (r * CELL), 0.3, 1)
-    return dict(h=h, solid=(x > edge - 0.04).astype(np.float32), sun=sun, sky=sky, kind=np.clip(0.5 + 0.5 * snow, 0, 1) * (1 - 0.2 * worn), steep=np.clip((slope - 1.35) / 1.2, 0, 1), feet=np.array(feet), way=np.stack([pts[:, 0], pts[:, 1], level], 1))
+    for r in (3, 9, 27, 75): sky = sky * np.clip(1 - np.clip(gaussian_filter(fine, r) - fine, 0, None) / (r * CELL) * 0.95, 0.35, 1)
+    return dict(h=h, solid=(x > edge - 0.04).astype(np.float32), sun=sun, sky=sky, kind=np.clip(0.5 + 0.5 * snow, 0, 1) * (1 - 0.2 * worn), steep=np.clip((slope - 1.6) / 1.6, 0, 1), feet=np.array(feet), way=np.stack([pts[:, 0], pts[:, 1], level], 1))
 
 
 def trail():
-    g = kept("trail-4", trail_land); w = 1290; cp, sp = np.cos(np.radians(PITCH)), np.sin(np.radians(PITCH))
+    g = kept("trail-5", trail_land); w = 1290; cp, sp = np.cos(np.radians(PITCH)), np.sin(np.radians(PITCH))
     t = int((SLOPE * cp + sp) * 4.35 * PER) // 6 * 6
     where = face(g["h"], g["solid"], CELL, w * 2, t * 2, PER * 2, PITCH); on = half(where[..., 0])
-    sun, sky, kind, steep = [half(pick2(g[m].astype(np.float32), where)) / np.maximum(on, 0.01) for m in ("sun", "sky", "kind", "steep")]
-    # where it is steep, one row of the ground is stretched over many of the picture: no streaks from that
-    pull = np.clip(steep * 1.5 + 0.12, 0, 1); sun, sky, kind = [m * (1 - pull) + gaussian_filter1d(m, 1.7, axis=1) * pull for m in (sun, sky, kind)]
-    # a wall is seen from the front, so what it is made of is drawn from the front as well
-    yy, xx = np.mgrid[0:t, 0:w].astype(np.float32) / PER
-    wall = np.clip(steep * 1.3, 0, 1); crack = crag(xx * 16, yy * 9 + xx * 3, 91, 4); seam = noise(xx * 5, (yy + 0.22 * xx) * 48, 92)
-    sun = sun * (1 - wall * np.clip(0.95 - crack * 1.05 - 0.25 * seam, 0, 0.8)); sky = sky * (1 - wall * np.clip(0.75 - crack * 0.95 - 0.2 * seam, 0, 0.6))
-    kind = kind * (1 - wall) + wall * 0.5
-    grit = crag(xx * 30 + 5, yy * 22, 95, 3); sun = sun * (1 - pull * 0.5 * np.clip(0.9 - grit * 1.2, 0, 1)); sky = 0.24 + 0.76 * sky
+    sun, sky, kind, steep = [half(pick2(g[m].astype(np.float32), where)) / np.maximum(on, 0.01) for m in ("sun", "sky", "kind", "steep")]; sun = sun * 0.88  # snow in full sun is not quite white
+    # where it is steep, one row of the ground is stretched over several of the picture: no streaks from that
+    sun, sky, kind = [m * (1 - 0.7 * steep) + gaussian_filter(m, (0.6, 1.3)) * 0.7 * steep for m in (sun, sky, kind)]
+    # and a wall is seen from the front, so its finest cracks are drawn from the front as well
+    yy, xx = np.mgrid[0:t, 0:w].astype(np.float32) / PER; bare = np.clip(2 - 2 * kind, 0, 1) * np.clip(steep * 1.6, 0, 1)
+    crack = crag(xx * 26, yy * 13 + xx * 4, 91, 3); seam = noise(xx * 4, (yy + 0.10 * xx) * 60, 92)
+    k = bare * np.clip(0.62 - crack * 0.8 - 0.14 * seam, 0, 0.5); sun = sun * (1 - k); sky = 0.16 + 0.84 * sky * (1 - 0.7 * k)
     third = t // 3
     for i in range(3): save(f"trail-{i + 1}", *[m[t - (i + 1) * third : t - i * third] for m in (sun, sky, kind, on)], q=44)
     camps = [[round(float(a), 4), round(float(z * cp + (b - 0.02) * sp), 4)] for a, b, z in g["feet"]]
@@ -224,39 +239,31 @@ def summit_land():
     h = 1.0 - d * 0.95 - 0.16 * np.sqrt(d) + (1 - np.abs(noise(x * 2.2 + y, y * 2.0, 5))) ** 2 * 0.16 * np.clip(d * 3, 0, 1) + 0.04 * fbm(x * 5, y * 5, 6, 4) * np.clip(d * 5, 0.1, 1)
     h = h + 0.045 * (crag(x * 6, y * 6, 7) - 0.5) * np.clip(d * 7, 0.05, 1)
     q = (h / (size / n)).astype(np.float64) * 0.01; _rain(q, int(n * n * 0.1), 3, 2, 0.0006, 4.0, 0.3, 0.3, 0.02, 0.12); h = (q * 100 * size / n).astype(np.float32)
+    # the very top is worn down to a place somebody can stand on
+    near = np.hypot((x - 1.55) / 0.052, (y - 1.35) / 0.052); level = float(np.median(h[(near > 0.92) & (near < 1.08)])); over = np.clip(h - level, 0, None)
+    h = h - over + 0.10 * over / (1 + over * 9) + np.exp(-near**2 * 0.7) * (0.004 * crag(x * 30, y * 30, 8, 2) + 0.003)
     slope = np.hypot(*np.gradient(gaussian_filter(h, 3), size / n))
     snow = np.clip((1.15 + 0.4 * fbm(x * 5, y * 5, 12, 4) - slope + 14 * (gaussian_filter(h, 14) - h)) / 0.2, 0, 1)
     fine = h + (1 - snow) * (0.006 * crag(x * 22, y * 22, 60, 3) + 0.003 * noise(x * 3, (h + 0.12 * x) * 60, 61))
-    sun, sky = light(fine, size, np.radians(172), np.radians(16))
+    sun, sky = light(fine, size, np.radians(4), np.radians(19))
     return dict(top=h, sun=sun, sky=sky, kind=(0.5 + 0.5 * snow).astype(np.float32))
 
 
-def figure(k):
-    """somebody with a backpack, from behind, looking out: a shape and a lit edge. About 100k by 130k, feet at the bottom."""
-    im = Image.new("L", (100 * k, 130 * k), 0); d = ImageDraw.Draw(im); p = lambda *v: [(a * k, b * k) for a, b in v]
-    d.polygon(p((38, 76), (49, 76), (48, 100), (46, 126), (37, 126), (38, 100)), 255); d.polygon(p((50, 76), (62, 76), (64, 100), (66, 126), (57, 126), (54, 100)), 255)
-    d.rounded_rectangle([34 * k, 121 * k, 47 * k, 129 * k], 3 * k, 255); d.rounded_rectangle([56 * k, 121 * k, 69 * k, 129 * k], 3 * k, 255)
-    d.polygon(p((34, 40), (41, 34), (59, 34), (66, 40), (65, 80), (35, 80)), 255)  # jacket
-    d.line(p((36, 42), (29, 60), (34, 75)), 255, 8 * k, joint="curve"); d.line(p((64, 42), (72, 59), (80, 70)), 255, 8 * k, joint="curve")
-    d.line(p((81, 62), (86, 128)), 255, int(2.2 * k))  # a walking stick
-    d.ellipse([41 * k, 12 * k, 59 * k, 33 * k], 255); d.pieslice([39 * k, 8 * k, 61 * k, 32 * k], 180, 360, 255); d.rectangle([46 * k, 28 * k, 54 * k, 38 * k], 255)
-    body = np.asarray(im.filter(ImageFilter.GaussianBlur(k * 0.8)), np.float32) / 255; body = np.clip((body - 0.5) * 4 + 0.5, 0, 1)
-    pk = Image.new("L", im.size, 0); d = ImageDraw.Draw(pk); d.rounded_rectangle([37 * k, 37 * k, 63 * k, 74 * k], 8 * k, 255); d.rounded_rectangle([40 * k, 30 * k, 60 * k, 40 * k], 5 * k, 200)
-    pack = np.asarray(pk.filter(ImageFilter.GaussianBlur(k)), np.float32) / 255
-    rim = np.clip(body - np.roll(body, 3 * k, 1), 0, 1) + 0.7 * np.clip(pack - np.roll(pack, 2 * k, 1), 0, 1)
-    return body, np.clip(gaussian_filter(rim, k * 0.7) * 1.5, 0, 1), 0.30 + 0.22 * pack
-
-
 def summit():
-    g = kept("summit", summit_land); size, w, t = 3.0, 1700, 900
+    g = kept("summit-3", summit_land); size, w, t = 3.0, 1700, 900
     where = look(g["top"], size, w * 2, t * 2, (1.5, 0.12, 0.93), 0.31, 62, 0.25, 1.75); on = half((where[..., 0] > 0).astype(np.float32))
     sun, sky, kind = [half(pick(g[m], where)) / np.maximum(on, 0.01) for m in ("sun", "sky", "kind")]
-    top = np.argmax(on > 0.5, 0); top[on.max(0) < 0.5] = t; x = int(np.argmin(gaussian_filter(top.astype(float), 6))); foot = int(top[x]) + 5
-    body, rim, soft = [half(m) for m in figure(2)]; bh, bw = body.shape; y0, x0 = foot - bh + 2, x - bw // 2
-    print("stands at", x, foot, "of", w, t)
-    for m, v in ((sun, rim), (sky, soft), (kind, body * 0 + 0.36), (on, None)):
-        cut = m[y0 : y0 + bh, x0 : x0 + bw]; cut[:] = np.maximum(cut, body) if v is None else cut * (1 - body) + v * body
+    top = np.argmax(on > 0.5, 0); top[on.max(0) < 0.5] = t; x = 900; foot = int(np.max(top[x - 24 : x + 30])) + 3; print(top[840:970:8])
+    print("the place to stand is", x, foot, "of", w, t)
+    # with the shade of whoever stands on it (person.py), who is a picture of his own
+    yy, xx = np.mgrid[0:t, 0:w].astype(np.float32)
+    dark = np.exp(-(((xx - x + 6) / 46) ** 2 + ((yy - foot - 7) / 11) ** 2)); sun, sky = sun * (1 - 0.9 * dark), sky * (1 - 0.55 * dark)
     save("summit", sun, sky, kind, on, q=60)
+
+
+def person_():
+    sun, sky, kind, on = person(2); t, w = on.shape[0] // 2 * 2, on.shape[1] // 2 * 2
+    save("person", *[m[:t, :w] for m in (sun, sky, kind, on)], q=66)
 
 
 def tent():
@@ -285,7 +292,8 @@ def half2(a, k):
 def peaks():
     """three far peaks for the journey's sky, light over shape, put under its seven rows of cloud"""
     d = os.path.join(HERE, "../../public/about/journey"); rows = np.asarray(Image.open(os.path.join(HERE, "../journey-art/sky.webp")).convert("L"), np.float32)[: 7 * 512]
-    a = np.asarray(Image.open(os.path.join(OUT, "far.webp")).convert("L"), np.float32) / 255; n = a.shape[0] // 4; sun, sky, kind, on = [a[i * n : (i + 1) * n] for i in range(4)]
+    if not os.path.exists(os.path.join(KEEP, "far.webp")): far()
+    a = np.asarray(Image.open(os.path.join(KEEP, "far.webp")).convert("L"), np.float32) / 255; n = a.shape[0] // 4; sun, sky, kind, on = [a[i * n : (i + 1) * n] for i in range(4)]
     tone = np.clip(sun * 0.75 + sky * 0.25, 0, 1) * (0.72 + 0.28 * np.clip(kind * 2 - 1, 0, 1)); light_, shape = np.zeros((256, 2048), np.float32), np.zeros((256, 2048), np.float32)
     # each peak on its own: from where in the picture, how wide it comes out, where its middle stands
     for x0, x1, wide, mid in ((0.40, 0.60, 560, 320), (0.635, 0.86, 900, 1080), (0.865, 1.0, 460, 1790)):
@@ -306,6 +314,6 @@ def logos():
     out.convert("RGB").save(os.path.join(OUT, "logos.webp"), quality=80, method=6); print("logos", os.path.getsize(os.path.join(OUT, "logos.webp")) // 1024, "KB")
 
 
-PARTS = dict(logos=logos, peaks=peaks, opening=opening, frame=frame, far=far, trail=trail, summit=summit, tent=tent)
+PARTS = dict(logos=logos, peaks=peaks, opening=opening, frame=frame, far=far, trail=trail, summit=summit, person=person_, tent=tent)
 if __name__ == "__main__":
     for p in sys.argv[1:] or PARTS: PARTS[p]()
