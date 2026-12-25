@@ -6889,7 +6889,7 @@ html.ldr-again .ldr__name {
 .cstackSection::before { min-height: 12.5vh; }
 /* here the names are above the pile, and they clear the navbar too */
 @media (max-width: 900px) {
-  .cstackSection::before { min-height: calc(82px + 23vw); }
+  .cstackSection::before { min-height: calc(82px + 25.5vw); }
 }
 
 /* Immersive Studio Environment: Spotlight Glow, Architectural Drafting Grid & Edge Vignettes */

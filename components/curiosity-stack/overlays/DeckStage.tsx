@@ -155,7 +155,7 @@ export default function DeckStage() {
           <h3>{track.title}</h3>
           <p className="dkNow__by">{track.artist}</p>
           <p className="dkNow__on">
-            {track.album !== track.artist && track.album !== track.title ? `${track.album}, ` : ""}
+            {track.plays ? `${track.plays}, ` : track.album !== track.artist && track.album !== track.title ? `${track.album}, ` : ""}
             {track.year}
           </p>
 

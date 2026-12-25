@@ -1,7 +1,8 @@
-import { pickTrack, searchUrl } from "@/lib/covers/providers";
+import { pickTrack, searchUrl, songUrl } from "@/lib/covers/providers";
 
 /*
-  Song lookup for the music overlay. GET /api/track?q=<artist title>
+  Song lookup for the music overlay. GET /api/track?id=<Apple song id>, or
+  ?q=<artist title> where there is none.
 
   Returns { track: { preview, art, url, album, year } } or { track: null }.
   Same guard rails as /api/cover: capped query, short upstream timeout,
@@ -24,10 +25,12 @@ const answer = (track: unknown, cacheSeconds: number) =>
   });
 
 export async function GET(request: Request) {
-  const query = (new URL(request.url).searchParams.get("q") ?? "").trim();
-  if (!query || query.length > MAX_QUERY) return answer(null, 60);
+  const params = new URL(request.url).searchParams;
+  const id = params.get("id") ?? "";
+  const query = (params.get("q") ?? "").trim();
+  if (!/^\d{1,12}$/.test(id) && (!query || query.length > MAX_QUERY)) return answer(null, 60);
 
-  const target = searchUrl("music", query);
+  const target = songUrl(id) ?? searchUrl("music", query);
   if (!target) return answer(null, 3600);
 
   try {

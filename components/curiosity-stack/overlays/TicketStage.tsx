@@ -20,6 +20,7 @@ const STOCK = [
   { paper: "#cfdfc6", ink: "#1c4a34" },
   { paper: "#f2cf86", ink: "#6a2f0b" },
   { paper: "#c9d9e4", ink: "#1b3657" },
+  { paper: "#f1d3a2", ink: "#8a2a12" },
 ];
 
 /* how the pile lies: nothing in a real one is square */
@@ -65,9 +66,12 @@ function setTitle(title: string, want = title.length <= 13 ? 1 : title.length > 
   return best;
 }
 
+/* a line's length in letters; the broad ones count for more than one */
+const lengthOf = (l: string) => [...l].reduce((n, c) => n + (c === "M" || c === "W" ? 1.4 : c === "A" ? 1.18 : c === "I" || c === " " ? 0.7 : 1), 0);
+
 /* the type is as big as the space allows: `w` by `h`, in the ticket's own units */
 const sizeOf = (lines: string[], w: number, h: number, max: number) =>
-  Math.min(w / (Math.max(...lines.map((l) => l.length)) * 0.5), h / (lines.length * 0.9), max);
+  Math.min(w / (Math.max(...lines.map(lengthOf)) * 0.5), h / (lines.length * 0.9), max);
 
 /** stood on end there is room to stack the words; take whichever reads biggest */
 function stackTitle(title: string): string[] {

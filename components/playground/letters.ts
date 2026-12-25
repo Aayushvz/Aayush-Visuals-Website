@@ -1,5 +1,4 @@
 /* written by scripts/city-art/title.py, with the picture */
-export const SHEET = { w: 468, h: 82 };
 /** a letter, where it is in the sheet, how wide, and where it stands in the word */
 export const LETTERS: [letter: string, from: number, w: number, x: number][] = [
   ["e", 0, 45, -2],
@@ -14,5 +13,3 @@ export const LETTERS: [letter: string, from: number, w: number, x: number][] = [
   ["t", 390, 35, 280],
   ["s", 425, 43, 303],
 ];
-/** how wide the word is, and its first and second half when it stands in two rows */
-export const WIDE = { all: 334, first: 165, second: 167 };

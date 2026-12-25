@@ -19,22 +19,22 @@
   linear-gradient(180deg, rgba(76, 24, 190, 0.78), rgba(112, 40, 214, 0.34) 42%, rgba(255, 61, 139, 0.42) 100%); }
 
 /* --u is one pixel of the drawing, on the screen. The word is 334 of them
-   wide and 80 high (letters.ts) */
-.ttl { --u: calc(min((100vw - 20px - 2 * var(--side)) / 334, 48svh / 80)); --side: clamp(20px, 5vw, 96px); }
+   wide and 82 high (scripts/city-art/title.py) */
+.ttl { --u: calc(min((100vw - 20px - 2 * var(--side)) / 334, 48svh / 82)); --side: clamp(20px, 5vw, 96px); }
 .ttl__mid { place-self: center; width: calc(var(--u) * 334); padding-top: 62px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: clamp(14px, 3.4svh, 34px) 24px; }
-.ttl__word { grid-column: 1 / -1; position: relative; margin: 0; width: calc(var(--u) * 334); height: calc(var(--u) * 80); }
+.ttl__word { grid-column: 1 / -1; position: relative; margin: 0; width: calc(var(--u) * 334); height: calc(var(--u) * 82); }
 
 /* a letter: the shade it throws, and the building coming up out of the ground.
    The sheet's four rows are the shade, the building, the same later in the
    evening, and all its lights on */
-.ttl__letter { position: absolute; top: 0; left: calc(var(--u) * var(--x)); width: calc(var(--u) * var(--w)); height: calc(var(--u) * 80); overflow: hidden; }
-.ttl__letter::before, .ttl__letter i { content: ""; position: absolute; inset: 0; background: url("/playground/city/letters.webp") calc(var(--u) * var(--from) * -1) 0 / calc(var(--u) * 468) calc(var(--u) * 320) no-repeat; image-rendering: pixelated; }
+.ttl__letter { position: absolute; top: 0; left: calc(var(--u) * var(--x)); width: calc(var(--u) * var(--w)); height: calc(var(--u) * 82); overflow: hidden; }
+.ttl__letter::before, .ttl__letter i { content: ""; position: absolute; inset: 0; background: url("/playground/city/letters.webp") calc(var(--u) * var(--from) * -1) 0 / calc(var(--u) * 468) calc(var(--u) * 328) no-repeat; image-rendering: pixelated; }
 .ttl__letter::before { opacity: 0; }
-.ttl__letter i { background-position-y: calc(var(--u) * -80); transform: translateY(100%); }
+.ttl__letter i { background-position-y: calc(var(--u) * -82); transform: translateY(100%); }
 .ttl.is-up .ttl__letter::before { opacity: 1; transition: opacity 0.3s calc(var(--i) * 55ms + 0.2s); }
 .ttl.is-up .ttl__letter i { transform: none; animation: ttl-rise 0.72s calc(var(--i) * 55ms) cubic-bezier(0.2, 1.24, 0.36, 1) backwards, ttl-home calc(5s + var(--i) * 0.7s) calc(var(--i) * -1.3s) steps(1) infinite; }
 @keyframes ttl-rise { from { transform: translateY(100%); } }
-@keyframes ttl-home { 50% { background-position-y: calc(var(--u) * -160); } }
+@keyframes ttl-home { 50% { background-position-y: calc(var(--u) * -164); } }
 
 /* he has tied his line to the word */
 .ttl__swing { position: absolute; left: calc(var(--u) * 196); top: calc(var(--u) * 58); height: calc(var(--u) * 10 + clamp(14px, 6svh, 64px)); width: 2px; background: #fff; transform-origin: 50% 0; opacity: 0; animation: ttl-swing 2.3s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
@@ -61,7 +61,7 @@
   .ttl .ttl__play:hover { background: #ffe583; }
   .ttl .ttl__sound:hover { background: #6c33de; }
   /* everybody in it puts the light on */
-  .ttl.is-up .ttl__letter:hover i { animation: none; background-position-y: calc(var(--u) * -240); }
+  .ttl.is-up .ttl__letter:hover i { animation: none; background-position-y: calc(var(--u) * -246); }
 }
 
 .ttl.is-leaving { pointer-events: none; }
@@ -73,16 +73,16 @@
 /* taller than wide: the word in two rows at the top, what to do at the foot,
    and the square between them */
 @media (max-aspect-ratio: 1/1) {
-  .ttl { --side: clamp(14px, 4.4vw, 44px); --u: calc(min((100vw - 20px - 2 * var(--side)) / 169, 44svh / 142)); }
+  .ttl { --side: clamp(14px, 4.4vw, 44px); --u: calc(min((100vw - 20px - 2 * var(--side)) / 169, 44svh / 144)); }
   .ttl__shade { background:
     linear-gradient(0deg, rgba(38, 8, 92, 0.86), rgba(38, 8, 92, 0.5) 20%, transparent 40%),
     linear-gradient(180deg, rgba(76, 24, 190, 0.78), rgba(112, 40, 214, 0.34) 42%, rgba(255, 61, 139, 0.42) 100%); }
   .ttl__mid { place-self: stretch; width: auto; padding: 88px var(--side) calc(var(--side) + 8px); grid-template: auto 1fr / 1fr; gap: 0; align-content: space-between; }
-  .ttl__word { width: calc(var(--u) * 169); height: calc(var(--u) * 142); justify-self: center; }
+  .ttl__word { width: calc(var(--u) * 169); height: calc(var(--u) * 144); justify-self: center; }
   .ttl__letter { left: calc(var(--u) * var(--x2)); top: calc(var(--u) * 62 * var(--row)); }
   .ttl__mid p { align-self: end; margin-bottom: 20px; }
   .ttl__play { flex: 1; }
-  .ttl__swing { left: calc(var(--u) * 101); top: calc(var(--u) * 118); height: calc(var(--u) * 10 + clamp(4px, (100svh - 520px) * 0.28, 96px)); --big: clamp(2, 3, 3); }
+  .ttl__swing { left: calc(var(--u) * 101); top: calc(var(--u) * 118); height: calc(var(--u) * 10 + clamp(4px, (100svh - 600px) * 0.34, 96px)); --big: 3; }
 }
 @media (min-width: 700px) and (max-aspect-ratio: 1/1) {
   .ttl__mid p { font-size: 22px; }

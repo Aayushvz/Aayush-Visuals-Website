@@ -855,21 +855,21 @@ export const FACTS: Topic[] = [
   {
     id: "music",
     name: "his music",
-    keys: ["music", "song", "songs", "playlist", "listen", "listens", "listening", "artist", "artists", "band", "bands", "album", "albums", "singer", "spotify", "daft punk", "tame impala", "tycho", "toto", "fleetwood mac", "soundtrack", "vinyl"],
+    keys: ["music", "song", "songs", "playlist", "listen", "listens", "listening", "artist", "artists", "band", "bands", "album", "albums", "singer", "spotify", "the weeknd", "weeknd", "kanye", "kanye west", "adele", "seedhe maut", "justin bieber", "bieber", "post malone", "rap", "hip hop", "daft punk", "soundtrack", "vinyl"],
     a: {
-      main: "Tame Impala, Daft Punk, Tycho, Bonobo and Fleetwood Mac are all in his box, along with \"Africa\" by Toto and Christopher Cross's \"Sailing\". You can play previews on the record player near the end of [the homepage](/).",
-      pick: "Put on \"Sailing\" by Christopher Cross if it's late, or anything by Daft Punk if it isn't. Both are in his record box near the end of [the homepage](/), and you can listen right there.",
+      main: "The Weeknd, Kanye West, Adele, Seedhe Maut, Justin Bieber and Post Malone. \"Cry For Me\", \"All of the Lights\", \"Set Fire to the Rain\", \"Raat Ki Rani\", \"Baby\" and \"Sunflower\" are all in his box. You can play previews on the record player near the end of [the homepage](/).",
+      pick: "Put on \"Raat Ki Rani\" by Seedhe Maut if it's late, or \"All of the Lights\" if it isn't. Both are in his record box near the end of [the homepage](/), and you can listen right there.",
     },
     next: ["What films does he like?", "What books does he like?"],
   },
   {
     id: "movies",
     name: "his films",
-    keys: ["movie", "movies", "film", "films", "cinema", "watch", "watches", "watching", "director", "interstellar", "blade runner", "spider verse", "spiderverse", "grand budapest", "wes anderson", "nolan", "netflix", "tv show", "tv shows", "series", "actor", "actress", "bollywood", "hollywood"],
+    keys: ["movie", "movies", "film", "films", "cinema", "watch", "watches", "watching", "director", "blade runner", "shawshank", "ramayana", "amazing spider man", "avengers", "iron man", "interstellar", "nolan", "netflix", "tv show", "tv shows", "series", "actor", "actress", "bollywood", "hollywood"],
     a: {
-      main: "Five on his list: Blade Runner 2049, Spider-Man: Into the Spider-Verse, Interstellar, Her and The Grand Budapest Hotel. Read as a designer's list, it makes sense. Every one of them is about how a world looks.",
-      pick: "Tonight? Spider-Man: Into the Spider-Verse if you want to feel good, Her if you want to feel something, and Blade Runner 2049 if the screen is big and the lights are off. All three are in his box on [the homepage](/).",
-      why: "He watches like a designer: the light in Blade Runner, the halftone dots in Spider-Verse, the symmetry in Grand Budapest.",
+      main: "Six on his list: The Amazing Spider-Man, The Shawshank Redemption, Iron Man, The Avengers, Blade Runner 2049 and Ramayana. Each one is a ticket in his box on [the homepage](/).",
+      pick: "Tonight? The Avengers if you've got company, The Shawshank Redemption if you want to feel something, and Blade Runner 2049 if the screen is big and the lights are off. All three are in his box on [the homepage](/).",
+      why: "Half the box is superheroes, and you'll find Spider-Man on this site more than once.",
     },
     next: ["What games does he play?", "What music does he like?"],
   },
@@ -887,10 +887,10 @@ export const FACTS: Topic[] = [
   {
     id: "games",
     name: "his games",
-    keys: ["game", "games", "gaming", "gamer", "play", "plays", "video game", "video games", "playstation", "ps5", "xbox", "nintendo", "zelda", "elden ring", "hades", "monument valley", "spider man", "spiderman", "marvel", "skins", "valorant", "bgmi", "pubg", "minecraft", "gta", "free fire", "fortnite", "esports"],
+    keys: ["game", "games", "gaming", "gamer", "play", "plays", "video game", "video games", "playstation", "ps5", "xbox", "nintendo", "zelda", "elden ring", "vice city", "san andreas", "detroit", "become human", "red dead", "rdr", "valo", "spider man", "spiderman", "marvel", "skins", "valorant", "bgmi", "pubg", "minecraft", "gta", "free fire", "fortnite", "esports"],
     a: {
-      main: "Marvel's Spider-Man, Breath of the Wild, Hades, Elden Ring and Monument Valley are on his Game Boy, near the end of [the homepage](/). Games are also how he got into design: he sold thumbnails to pay for skins.",
-      pick: "From his Game Boy: Monument Valley if you've got an evening, Hades if you've got a week, Elden Ring if you've got nobody waiting for you. Or play the one [he made](/cricket). It takes six balls.",
+      main: "GTA VI, GTA V, Vice City, San Andreas, BGMI, Valorant, Detroit: Become Human and Red Dead Redemption are on his Game Boy, near the end of [the homepage](/). Games are also how he got into design: he sold thumbnails to pay for skins.",
+      pick: "From his Game Boy: Detroit: Become Human if you've got an evening, Red Dead Redemption if you've got a month, BGMI if you've got three friends. Or play the one [he made](/cricket). It takes six balls.",
       why: "Partly fun, partly study. A good game teaches you its rules without a manual, and that's what an interface is trying to do.",
     },
     next: ["Has he made any games?", "How did he start?"],

@@ -4,7 +4,8 @@ own typeface, set small and without greys.
 
     python scripts/city-art/title.py            (from the project's folder)
 
-writes public/playground/city/letters.webp and components/playground/letters.ts.
+writes public/playground/city/letters.webp and components/playground/letters.ts;
+start-screen.css has the size of the word and of the sheet in it.
 The sheet has four rows: the shade each building throws, the building, the
 same with other people home, and with every light on.
 """
@@ -102,16 +103,12 @@ used = np.concatenate([np.concatenate([f[..., 3] for f in fr], 1) for fr in cell
 ys = np.where(used)[0]; y0, y1 = ys[0], ys[-1] + 1; tall = int(y1 - y0)
 sheet = np.concatenate([np.concatenate([fr[r][y0:y1] for fr in cells], 1) for r in range(4)], 0)
 Image.fromarray(sheet).save("public/playground/city/letters.webp", lossless=True, method=6, quality=100)
-six = meta[6][2]
 Path("components/playground/letters.ts").write_text(
     "/* written by scripts/city-art/title.py, with the picture */\n"
-    f"export const SHEET = {{ w: {at}, h: {tall} }};\n"
     "/** a letter, where it is in the sheet, how wide, and where it stands in the word */\n"
     "export const LETTERS: [letter: string, from: number, w: number, x: number][] = [\n"
-    + "".join(f'  ["{c}", {a}, {w}, {px}],\n' for c, (a, w, px) in zip(WORD, meta)) + "];\n"
-    f"/** how wide the word is, and its first and second half when it stands in two rows */\n"
-    f"export const WIDE = {{ all: {wide}, first: {six - TRACK + PAD}, second: {wide - six - PAD} }};\n", encoding="utf8", newline="\n")
-print("sheet", at, tall * 4, "word", wide, tall, WALLS and Path("public/playground/city/letters.webp").stat().st_size, "bytes")
+    + "".join(f'  ["{c}", {a}, {w}, {px}],\n' for c, (a, w, px) in zip(WORD, meta)) + "];\n", encoding="utf8", newline="\n")
+print("sheet", at, tall * 4, "word", wide, tall, Path("public/playground/city/letters.webp").stat().st_size, "bytes")
 
 if __import__("sys").argv[1:]:
     o = Image.new("RGBA", (wide + 40, tall + 20), (92, 40, 170, 255))
