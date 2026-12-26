@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import PageLink from "./PageLink";
 import useSurfaceTone from "./useSurfaceTone";
@@ -62,6 +62,10 @@ export default function MobileNav({
      desktop bar does; the expanded sheet stays dark on purpose */
   const tone = useSurfaceTone(barRef);
   const [open, setOpen] = useState(false);
+  const router = useRouter();
+  useEffect(() => {
+    if (open) [...ALL_LINKS.map((l) => l.href), "/contact"].forEach((h) => router.prefetch(h));
+  }, [open, router]);
 
   const renderBar = (isOpen: boolean) => (
     <div className="mobileNav__bar">

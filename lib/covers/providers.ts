@@ -52,6 +52,10 @@ export function searchUrl(
   return `https://api.rawg.io/api/games?key=${keys.rawg}&search=${q}&page_size=1`;
 }
 
+/** one exact song, by Apple's own number for it */
+export const songUrl = (id: string): string | null =>
+  /^\d{1,12}$/.test(id) ? `https://itunes.apple.com/lookup?id=${id}` : null;
+
 /*
   iTunes hands back a 100px thumbnail. The same path serves any size, so
   asking for 600 costs nothing extra and stops the sleeve looking like a

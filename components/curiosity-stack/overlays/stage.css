@@ -16,6 +16,8 @@
   container: stage / inline-size;
   pointer-events: none;
 }
+/* on a short screen the middle of what the navbar leaves free is a little higher */
+@media (max-height: 780px) { .stagePanel { top: 47%; } }
 .stagePanel__frame {
   position: relative;
   pointer-events: auto;
@@ -334,7 +336,8 @@
 .csoStage .dkKeys button:disabled { opacity: 0.45; cursor: default; }
 
 /* the records, stood along the ledge and overlapping */
-.dkLedge { --ledge-drop: 0.2255; margin-top: clamp(20px, 3.6cqi, 34px); }
+/* its own measure: the shelf hangs by its own width, not the panel's */
+.dkLedge { container-type: inline-size; --ledge-drop: 0.2255; margin-top: clamp(20px, 3.6cqi, 34px); }
 .dkLedge .ledge__row {
   --s: clamp(84px, 15.2cqi, 118px);
   display: grid;

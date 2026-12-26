@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import PageLink from "./PageLink";
 import useSurfaceTone from "./useSurfaceTone";
 import LogoMark from "./LogoMark";
+import { saving, whenQuiet } from "@/lib/ahead";
 
 /*
   Glass pill navbar, route-aware: HOME, ABOUT and WORKS are real pages (the
@@ -42,6 +43,17 @@ export default function Navbar() {
     included, since the panels that matter most here (the hero, the Skills
     scene) paint with a gradient and have no background-color at all.
   */
+  /* the main pages, ready before they are asked for: one at a time, long after
+     this one has settled. A phone fetches them as its menu opens instead */
+  const router = useRouter();
+  useEffect(() => {
+    if (saving() || !window.matchMedia("(hover: hover)").matches) return;
+    const stops = ["/about", "/work", "/playground", "/contact"]
+      .filter((h) => h !== pathname)
+      .map((h, i) => whenQuiet(() => router.prefetch(h), 3500 + i * 1500));
+    return () => stops.forEach((stop) => stop());
+  }, [pathname, router]);
+
   const isCurrent = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href;
 

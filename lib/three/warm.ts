@@ -12,8 +12,14 @@ import * as THREE from "three";
   reflections, which is by far the slowest to link, and the shadow pass.
 */
 
-/** release builds don't read shader logs back; that read alone blocks */
+/**
+  Release builds don't read shader logs back; that read alone blocks. And
+  three looks up the sharpest filtering when the first texture goes up, which
+  waits for everything the driver has been given by then; asked while it is
+  still idle, it is free.
+*/
 export function quietShaders(r: THREE.WebGLRenderer) {
+  r.capabilities.getMaxAnisotropy();
   if (process.env.NODE_ENV === "production") r.debug.checkShaderErrors = false;
 }
 
@@ -26,6 +32,17 @@ export const breathe = () =>
       setTimeout(done, 0);
     });
   });
+
+/** for long loops: `await turn()` in them lets the page draw every few ms */
+export function pacer(budget = 5) {
+  let from = performance.now();
+  return () => {
+    if (performance.now() - from < budget) return undefined;
+    return breathe().then(() => {
+      from = performance.now();
+    });
+  };
+}
 
 /**
   Compile these materials as they will be used when drawing to a target.

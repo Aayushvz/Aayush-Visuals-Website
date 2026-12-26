@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { breathe } from "@/lib/three/warm";
+import { breathe, pacer } from "@/lib/three/warm";
 
 /*
   Lettering, put on each box the way that box would really carry it:
@@ -39,6 +39,7 @@ async function build(h: number, draw: Draw, relief: number, soften: number): Pro
   ctx.strokeStyle = "#fff";
   draw(ctx, W, h);
   const src = ctx.getImageData(0, 0, W, h);
+  const turn = pacer();
 
   /* relief from a softened copy of the artwork */
   const b = document.createElement("canvas");
@@ -52,6 +53,7 @@ async function build(h: number, draw: Draw, relief: number, soften: number): Pro
   const px = out.data;
   const s = relief / 255;
   for (let y = 0; y < h; y++) {
+    if (y % 16 === 0) await turn();
     const up = (y > 0 ? -W : 0) * 4 + 3;
     const down = (y < h - 1 ? W : 0) * 4 + 3;
     for (let x = 0; x < W; x++) {
@@ -65,6 +67,7 @@ async function build(h: number, draw: Draw, relief: number, soften: number): Pro
       px[k + 3] = 255;
     }
   }
+  await turn();
   bx.filter = "none";
   bx.putImageData(out, 0, 0);
 

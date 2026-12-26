@@ -118,26 +118,6 @@ export default function CuriosityStackSection() {
   }, [near, stage]);
 
   /*
-    The section is held on screen for a stretch of scroll (see .cstackHold).
-    One that is taller than the window is held by its foot instead of its
-    head, so nothing in it is ever out of reach.
-  */
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    const place = () =>
-      section.style.setProperty("--pin-top", `${Math.min(0, viewH() - section.offsetHeight)}px`);
-    place();
-    const ro = new ResizeObserver(place);
-    ro.observe(section);
-    window.addEventListener("resize", place);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", place);
-    };
-  }, []);
-
-  /*
     Where the stack goes when a scene opens: the centre of the left 42%
     of the container, scaled to fit that column. Pure arithmetic on
     offset metrics, so a stack already mid-transform is never measured
@@ -175,7 +155,7 @@ export default function CuriosityStackSection() {
       lastOpened.current = activeOverlay;
       const r = section.getBoundingClientRect();
       const hold = holdRef.current;
-      if (hold && (r.top < Math.min(0, viewH() - r.height) - 1 || r.bottom > viewH() + 1)) {
+      if (hold && (r.top < -1 || r.bottom > viewH() + 1)) {
         /* to the middle of the hold, so there is room to scroll either way
            before the scene starts to leave */
         const h = hold.getBoundingClientRect();

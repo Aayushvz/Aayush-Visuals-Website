@@ -15,11 +15,13 @@ import type { TrackInfo } from "@/lib/covers/providers";
 
 export const tracks = MUSIC_ARCHIVE.currentRotation;
 
+const askFor = (t: MusicTrack) => (t.appleId ? `id=${t.appleId}` : `q=${encodeURIComponent(`${t.artist} ${t.title}`)}`);
+
 /* one lookup per song per page load */
 const infoCache = new Map<string, TrackInfo | null>();
 
 function useTrackInfo(track: MusicTrack) {
-  const key = `${track.artist} ${track.title}`;
+  const key = askFor(track);
   const [info, setInfo] = useState<TrackInfo | null | undefined>(() => infoCache.get(key));
 
   useEffect(() => {
@@ -29,7 +31,7 @@ function useTrackInfo(track: MusicTrack) {
     }
     setInfo(undefined);
     const ac = new AbortController();
-    fetch(`/api/track?q=${encodeURIComponent(key)}`, { signal: ac.signal })
+    fetch(`/api/track?${key}`, { signal: ac.signal })
       .then((r) => {
         /* a failed request is not an answer — do not cache it */
         if (!r.ok) throw new Error(String(r.status));
@@ -55,11 +57,11 @@ function useCrateArt() {
   useEffect(() => {
     let live = true;
     tracks.forEach((t) => {
-      const key = `${t.artist} ${t.title}`;
+      const key = askFor(t);
       const done = (i: TrackInfo | null | undefined) =>
         live && setArt((a) => ({ ...a, [t.id]: i?.art ?? null }));
       if (infoCache.has(key)) return done(infoCache.get(key));
-      fetch(`/api/track?q=${encodeURIComponent(key)}`)
+      fetch(`/api/track?${key}`)
         .then((r) => {
         /* a failed request is not an answer — do not cache it */
         if (!r.ok) throw new Error(String(r.status));

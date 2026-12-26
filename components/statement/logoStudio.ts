@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
-import { quietShaders } from "@/lib/three/warm";
+import { pacer, quietShaders } from "@/lib/three/warm";
 
 /*
   The Statement panel's tool logos as solid objects: each logo's own SVG
@@ -48,10 +48,13 @@ const BEVEL = 0.025;
 
 type Part = { geo: THREE.ExtrudeGeometry; color: string };
 
-function build(svg: string): Part[] {
+/* a few ms at a time: it happens while someone is scrolling towards it */
+async function build(svg: string): Promise<Part[]> {
+  const turn = pacer(4);
   const data = new SVGLoader().parse(svg);
   /* sample every shape, flipping y (SVG is y-down) */
   const flat: { pts: THREE.Vector2[]; holes: THREE.Vector2[][]; color: string }[] = [];
+  await turn();
   data.paths.forEach((path) => {
     const fill = (path.userData?.style as { fill?: string } | undefined)?.fill;
     if (!fill || fill === "none") return;
@@ -70,7 +73,9 @@ function build(svg: string): Part[] {
   const centre = box.getCenter(new THREE.Vector2());
   const max = Math.max(size.x, size.y) || 1;
 
-  return flat.map((f, i) => {
+  const parts: Part[] = [];
+  for (const [i, f] of flat.entries()) {
+    await turn();
     const shape = new THREE.Shape(f.pts);
     f.holes.forEach((h) => shape.holes.push(new THREE.Path(h)));
     const geo = new THREE.ExtrudeGeometry(shape, {
@@ -86,8 +91,9 @@ function build(svg: string): Part[] {
     geo.translate(-centre.x, -centre.y, -(max * DEPTH) / 2 + i * max * 0.002);
     geo.scale(1 / max, 1 / max, 1 / max);
     geo.computeVertexNormals();
-    return { geo, color: f.color };
-  });
+    parts.push({ geo, color: f.color });
+  }
+  return parts;
 }
 
 
@@ -102,18 +108,23 @@ class LogoStudio {
   private start = performance.now();
   private ready: Promise<unknown> | null = null;
   private warm = false;
+  private w = 0;
+  private h = 0;
 
-  constructor() {
+  /* made for one size to begin with. Changing it later has to wait for the
+     graphics process, which by then is busy with the page */
+  constructor(px: number) {
     this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
     this.r.toneMapping = THREE.NoToneMapping;
+    this.r.setSize(px, px, false);
     quietShaders(this.r);
     this.cam.position.z = 2.7;
   }
 
-  private model(id: string): Model {
+  async model(id: string): Promise<Model> {
     const scene = new THREE.Scene();
     const group = new THREE.Group();
-    for (const p of build(SVGS[id])) {
+    for (const p of await build(SVGS[id])) {
       group.add(new THREE.Mesh(p.geo, new THREE.MeshPhysicalMaterial({ color: p.color, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 })));
     }
     const key = new THREE.DirectionalLight("#ffffff", 1.9);
@@ -124,8 +135,8 @@ class LogoStudio {
     return { group, scene };
   }
 
-  add(canvas: HTMLCanvasElement, id: string, phase: number, still: boolean, onReady?: () => void) {
-    const t: Tile = { canvas, model: this.model(id), id, phase, still, visible: false, drawn: false, w: 0, h: 0, onReady };
+  add(canvas: HTMLCanvasElement, model: Model, id: string, phase: number, still: boolean, onReady?: () => void) {
+    const t: Tile = { canvas, model, id, phase, still, visible: false, drawn: false, w: 0, h: 0, onReady };
     this.tiles.add(t);
     /* every logo is the same material, so the first one's shader is all of them */
     this.ready ??= this.r.compileAsync(t.model.scene, this.cam).catch(() => {}).then(() => {
@@ -184,9 +195,13 @@ class LogoStudio {
       g.position.y = Math.sin(k * 0.8) * 0.035;
     }
     const el = this.r.domElement;
-    /* resizing throws the drawing buffer away, so only when it must */
-    if (el.width !== t.w || el.height !== t.h) {
-      this.r.setSize(t.w, t.h, false);
+    /* resizing throws the drawing buffer away, so it only ever grows, and a
+       smaller logo is drawn in the corner of it */
+    if (el.width < t.w || el.height < t.h) this.r.setSize(Math.max(el.width, t.w), Math.max(el.height, t.h), false);
+    if (t.w !== this.w || t.h !== this.h) {
+      this.w = t.w;
+      this.h = t.h;
+      this.r.setViewport(0, 0, t.w, t.h);
       this.cam.aspect = t.w / t.h;
       this.cam.updateProjectionMatrix();
     }
@@ -198,7 +213,7 @@ class LogoStudio {
     const c = t.canvas.getContext("2d");
     if (!c) return;
     c.globalCompositeOperation = "copy";
-    c.drawImage(el, 0, 0);
+    c.drawImage(el, 0, el.height - t.h, t.w, t.h, 0, 0, t.w, t.h);
     if (!t.drawn) {
       t.drawn = true;
       t.onReady?.();
@@ -214,4 +229,4 @@ class LogoStudio {
 }
 
 let studio: LogoStudio | null = null;
-export const logoStudio = () => (studio ??= new LogoStudio());
+export const logoStudio = (px: number) => (studio ??= new LogoStudio(px));

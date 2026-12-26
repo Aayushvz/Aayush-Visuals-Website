@@ -36,7 +36,7 @@ export default function HandheldStage() {
   const maxScroll = useRef(0);
   const blip = useBlip();
 
-  const rows = useMemo(() => menuRows(games.map((g) => g.title)), [games]);
+  const rows = useMemo(() => menuRows(games.map((g) => g.short ?? g.title)), [games]);
   const g = openGame === null ? null : games[openGame];
 
   useEffect(() => {

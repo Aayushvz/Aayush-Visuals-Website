@@ -132,7 +132,7 @@ def relief(m, name):
     print(p.name, im.size, p.stat().st_size // 1024, "KB")
 
 
-tall = block([["Daft Punk"], ["Tycho", record], ["Interstellar"], ["Tame Impala"]], 1000, 44, "left")
-block([["Elden Ring"], [pad, "Hades"], ["Dieter Rams"], ["Leica M", camera]], 1000, 44, "right", tall)
+tall = block([["The Weeknd"], ["Adele", record], ["Blade Runner"], ["Seedhe Maut"]], 1000, 44, "left")
+block([["San Andreas"], [pad, "Valorant"], ["Dieter Rams"], ["Leica M", camera]], 1000, 44, "right", tall)
 # a phone has no wall beside the boxes, only above them
-block([["Interstellar", reel], [record, "Daft Punk"]], 1000, 40, "top")
+block([["Vice City", reel], [record, "The Weeknd"]], 1000, 40, "top")

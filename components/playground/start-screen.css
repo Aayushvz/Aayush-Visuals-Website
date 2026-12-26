@@ -13,55 +13,116 @@
 .ttl__still img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: pixelated; }
 .ttl.is-ready .ttl__still { opacity: 0; }
 
-/* violet from above, pink along the ground, dark only where the words are */
+/* violet from above, pink along the ground, darker under the words */
 .ttl__shade { position: absolute; inset: 0; z-index: -2; background:
-  radial-gradient(75% 62% at 50% 56%, rgba(38, 8, 92, 0.62), transparent 78%),
+  radial-gradient(52% 34% at 50% 76%, rgba(38, 8, 92, 0.72), transparent),
   linear-gradient(180deg, rgba(76, 24, 190, 0.78), rgba(112, 40, 214, 0.34) 42%, rgba(255, 61, 139, 0.42) 100%); }
 
-/* he hangs by his feet from somewhere above the frame */
-.ttl__swing { position: absolute; z-index: -1; left: 83%; top: -30px; height: 59%; width: 2px; background: linear-gradient(rgba(255, 255, 255, 0.2), #fff); transform-origin: 50% 0; animation: ttl-swing 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
-.ttl__swing img { position: absolute; top: calc(100% - 8px); left: 50%; width: calc(23px * var(--big, 4)); height: auto; max-width: none; translate: -34% 0; scale: 1 -1; image-rendering: pixelated; }
-@keyframes ttl-swing { from { transform: rotate(13deg); } to { transform: rotate(-11deg); } }
+/* --u is one pixel of the drawing, on the screen. The word is 334 of them
+   wide and 82 high (scripts/city-art/title.py) */
+.ttl { --u: calc(min((100vw - 20px - 2 * var(--side)) / 334, 46svh / 82)); --side: clamp(20px, 5vw, 96px); }
+.ttl__mid { place-self: center; width: calc(var(--u) * 334); padding-top: 52px; display: grid; justify-items: center; }
+.ttl__word { position: relative; margin: 0; width: calc(var(--u) * 334); height: calc(var(--u) * 82); }
 
-.ttl__mid { place-self: center; display: grid; justify-items: center; text-align: center; padding: 70px 20px 0; }
-.ttl h1 { margin: 0; font-size: clamp(60px, 16.2vw, 330px); line-height: 0.86; font-weight: 700; letter-spacing: -0.055em; padding-right: 0.055em; }
-.ttl__mid p { margin: clamp(18px, 2.2vw, 34px) 0 clamp(22px, 2.6vw, 40px); font-size: clamp(17px, 1.45vw, 24px); line-height: 1.4; max-width: 34ch; text-wrap: balance; }
-.ttl__row { display: flex; align-items: center; gap: 12px; }
-.ttl button { border: 0; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
-.ttl .ttl__play { display: flex; align-items: center; gap: 16px; padding: 0 46px 0 38px; height: clamp(76px, 7vw, 108px); border-radius: 24px; background: #fff; color: #4a18bd; font-size: clamp(30px, 2.9vw, 46px); font-weight: 700; letter-spacing: -0.03em; box-shadow: 0 18px 50px -12px rgba(30, 4, 80, 0.7); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s, color 0.2s; }
-.ttl__play svg { width: 0.82em; height: 0.82em; fill: currentColor; }
-.ttl .ttl__play:active { transform: scale(0.96); }
-.ttl .ttl__play[aria-busy="true"] svg { animation: ttl-wait 0.7s ease-in-out infinite alternate; }
-@keyframes ttl-wait { to { opacity: 0.25; } }
-.ttl .ttl__sound { display: grid; place-items: center; width: clamp(76px, 7vw, 108px); height: clamp(76px, 7vw, 108px); border-radius: 24px; color: #fff; background: rgba(255, 255, 255, 0.16); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); transition: background-color 0.2s; }
-.ttl__sound svg { width: 34%; height: 34%; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ttl__sound .ttl__wave { fill: none; }
+/* a letter: the shade it throws, and the building coming up out of the ground.
+   The sheet's four rows are the shade, the building, the same later in the
+   evening, and all its lights on */
+.ttl__letter { position: absolute; top: 0; left: calc(var(--u) * var(--x)); width: calc(var(--u) * var(--w)); height: calc(var(--u) * 82); overflow: hidden; }
+.ttl__letter::before, .ttl__letter i { content: ""; position: absolute; inset: 0; background: url("/playground/city/letters.webp") calc(var(--u) * var(--from) * -1) 0 / calc(var(--u) * 468) calc(var(--u) * 328) no-repeat; image-rendering: pixelated; }
+.ttl__letter::before { opacity: 0; }
+.ttl__letter i { background-position-y: calc(var(--u) * -82); transform: translateY(100%); }
+.ttl.is-up .ttl__letter::before { opacity: 1; transition: opacity 0.3s calc(var(--i) * 55ms + 0.2s); }
+.ttl.is-up .ttl__letter i { transform: none; animation: ttl-rise 0.72s calc(var(--i) * 55ms) cubic-bezier(0.2, 1.24, 0.36, 1) backwards, ttl-home calc(5s + var(--i) * 0.7s) calc(var(--i) * -1.3s) steps(1) infinite; }
+@keyframes ttl-rise { from { transform: translateY(100%); } }
+@keyframes ttl-home { 50% { background-position-y: calc(var(--u) * -164); } }
+
+/* he has tied his line to the word */
+.ttl__word { z-index: 1; pointer-events: none; }
+.ttl__letter { pointer-events: auto; }
+.ttl__swing { position: absolute; left: calc(var(--u) * 312); top: calc(var(--u) * 58); height: calc(var(--u) * 10 + clamp(14px, 6svh, 64px)); width: 2px; background: #fff; transform-origin: 50% 0; opacity: 0; animation: ttl-swing 2.3s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+.ttl.is-up .ttl__swing { opacity: 1; transition: opacity 0.2s 0.9s; }
+.ttl__swing img { position: absolute; top: calc(100% - 8px); left: 50%; width: calc(23px * var(--big, 3)); height: auto; max-width: none; translate: -34% 0; scale: 1 -1; image-rendering: pixelated; }
+@keyframes ttl-swing { from { transform: rotate(15deg); } to { transform: rotate(-13deg); } }
+
+.ttl__mid p { margin: clamp(14px, 3.4svh, 34px) 0 0; font-size: clamp(15px, 1.55vw, 27px); font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; text-align: center; white-space: nowrap; }
+.ttl__short { display: none; }
+
+.ttl button { border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* A key cut from the same blocks as the letters: a line of ink with its
+   corners left out, light along the top, and a side that it is pressed down
+   on. --p is one of its pixels */
+.ttl__row { --p: 4px; margin-top: clamp(20px, 4.4svh, 44px); }
+.ttl .ttl__go { position: relative; display: flex; align-items: center; justify-content: center; gap: 16px; height: calc(var(--p) * 16); padding: 0 34px calc(var(--p) * 0.5); margin: var(--p) var(--p) calc(var(--p) * 3); font: 600 22px/1 var(--font-primary); letter-spacing: -0.02em; white-space: nowrap; color: #24085c; background: #ffd23f;
+  box-shadow: inset 0 var(--p) #ffec9a, 0 var(--p) #e08a1c, 0 calc(var(--p) * 2) #e08a1c, calc(var(--p) * -1) 0 #24085c, var(--p) 0 #24085c, 0 calc(var(--p) * -1) #24085c, calc(var(--p) * -1) calc(var(--p) * 2) #24085c, var(--p) calc(var(--p) * 2) #24085c, 0 calc(var(--p) * 3) #24085c; }
+.ttl__go svg { width: 27px; height: 27px; fill: currentColor; }
+.ttl .ttl__go:active { transform: translateY(calc(var(--p) * 2)); box-shadow: inset 0 var(--p) #ffec9a, calc(var(--p) * -1) 0 #24085c, var(--p) 0 #24085c, 0 calc(var(--p) * -1) #24085c, 0 var(--p) #24085c; }
+.ttl__go[aria-busy="true"] svg { animation: ttl-nudge 0.5s steps(1) infinite; }
+@keyframes ttl-nudge { 50% { transform: translateX(6px); } }
+.ttl .ttl__sound { position: absolute; right: clamp(16px, 2.2vw, 34px); bottom: clamp(16px, 2.2vw, 34px); width: 54px; height: 54px; background: url("/playground/city/sound.webp") 100% 0 / 200% 100%; image-rendering: pixelated; }
+.ttl .ttl__sound[aria-pressed="true"] { background-position-x: 0; }
+.ttl__sound:active { transform: translateY(3px); }
 .ttl :focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 @media (hover: hover) {
-  .ttl .ttl__play:hover { transform: scale(1.04); background: #ffe14d; color: #2b0a78; }
-  .ttl .ttl__sound:hover { background: rgba(255, 255, 255, 0.28); }
+  .ttl .ttl__go:hover { background: #ffdf6b; }
+  .ttl__go:hover svg { animation: ttl-nudge 0.5s steps(1) infinite; }
+  /* and the whole town puts its lights on */
+  .ttl.is-up:has(.ttl__go:hover) .ttl__letter i { animation: none; background-position-y: calc(var(--u) * -246); }
+  .ttl__sound:hover { filter: brightness(1.25); }
+  /* everybody in it puts the light on */
+  .ttl.is-up .ttl__letter:hover i { animation: none; background-position-y: calc(var(--u) * -246); }
 }
 
 .ttl.is-leaving { pointer-events: none; }
 .ttl.is-leaving .ttl__frame { inset: -48px; border-radius: 0; transition: inset 0.9s cubic-bezier(0.76, 0, 0.24, 1), border-radius 0.9s; }
 .ttl.is-leaving .ttl__shade { opacity: 0; transition: opacity 0.9s; }
-.ttl.is-leaving .ttl__mid { opacity: 0; transform: scale(1.14); transition: transform 0.6s cubic-bezier(0.5, 0, 0.9, 0.4), opacity 0.42s; }
-.ttl.is-leaving .ttl__swing { opacity: 0; transition: opacity 0.35s; }
+.ttl.is-leaving .ttl__letter i { transform: translateY(100%); animation: none; transition: transform 0.4s calc(var(--i) * 22ms) cubic-bezier(0.6, 0, 0.9, 0.5); }
+.ttl.is-leaving .ttl__letter::before, .ttl.is-leaving .ttl__swing, .ttl.is-leaving .ttl__mid p, .ttl.is-leaving .ttl__row { opacity: 0; transition: opacity 0.25s; }
 
-@media (max-width: 760px) {
-  .ttl__swing { left: 72%; height: 26%; --big: 3; }
-  .ttl__mid { padding-top: 90px; }
-  .ttl .ttl__play { padding: 0 40px 0 32px; }
+/* taller than wide: the word at the top, the way in at the foot, and the
+   square between them */
+@media (max-aspect-ratio: 1/1) {
+  .ttl { --side: clamp(14px, 4.4vw, 44px); --u: calc((100vw - 20px - 2 * var(--side)) / 334); }
+  .ttl__shade { background:
+    linear-gradient(0deg, rgba(38, 8, 92, 0.86), rgba(38, 8, 92, 0.5) 20%, transparent 40%),
+    linear-gradient(180deg, rgba(76, 24, 190, 0.78), rgba(112, 40, 214, 0.34) 42%, rgba(255, 61, 139, 0.42) 100%); }
+  .ttl__mid { place-self: stretch; width: auto; padding: 92px var(--side) calc(var(--side) + 6px); grid-template: auto 1fr auto / minmax(0, 1fr); }
+  .ttl__mid p { align-self: end; margin: 0; font-size: clamp(14px, 4.4vw, 30px); }
+  .ttl__long { display: none; }
+  .ttl__short { display: inline; }
+  .ttl__row { width: 100%; margin-top: 18px; display: flex; align-items: center; gap: 10px; }
+  .ttl .ttl__go { flex: 1; min-width: 0; padding-inline: 8px; gap: 12px; font-size: clamp(17px, 5.4vw, 22px); }
+  .ttl__go svg { width: 18px; height: 18px; }
+  .ttl .ttl__sound { position: static; flex: none; width: 72px; height: 72px; }
+  .ttl__swing { left: calc(var(--u) * 196); height: calc(var(--u) * 10 + clamp(60px, 17svh, 220px)); --big: 3; }
 }
-@media (max-height: 520px) {
-  .ttl__swing { height: 62%; left: 86%; --big: 2.4; }
-  .ttl__mid { padding-top: 56px; }
-  .ttl h1 { font-size: min(15vw, 34vh); }
-  .ttl__mid p { margin: 10px 0 14px; font-size: 16px; }
-  .ttl .ttl__play, .ttl .ttl__sound { height: 60px; font-size: 26px; border-radius: 18px; }
-  .ttl .ttl__sound { width: 60px; }
+@media (min-width: 700px) and (max-aspect-ratio: 1/1) {
+  .ttl__row { --p: 5px; margin-top: 26px; }
+  .ttl .ttl__go { font-size: 28px; gap: 20px; }
+  .ttl__go svg { width: 36px; height: 36px; }
+  .ttl .ttl__sound { width: 90px; height: 90px; }
+  .ttl__swing { --big: 5; }
+}
+@media (min-height: 860px) and (min-width: 1200px) {
+  .ttl__row { --p: 5px; }
+  .ttl .ttl__go { font-size: 27px; padding-inline: 42px; gap: 20px; }
+  .ttl__go svg { width: 36px; height: 36px; }
+  .ttl .ttl__sound { width: 72px; height: 72px; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .ttl { --u: calc(min((100vw - 20px - 2 * var(--side)) / 334, 39svh / 82)); }
+  .ttl__mid { padding-top: 58px; }
+  .ttl__mid p { font-size: 15px; margin-top: 10px; }
+  .ttl__long { display: none; }
+  .ttl__short { display: inline; }
+  .ttl__row { --p: 3px; margin-top: 14px; }
+  .ttl .ttl__go { font-size: 17px; padding-inline: 24px; gap: 12px; }
+  .ttl__go svg { width: 18px; height: 18px; }
+  .ttl .ttl__sound { width: 36px; height: 36px; }
+  .ttl__swing { --big: 2; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ttl__swing { animation: none; transform: rotate(6deg); }
-  .ttl.is-leaving * { transition-duration: 0.01s !important; }
+  .ttl.is-up .ttl__letter i, .ttl .ttl__go svg { animation: none; }
+  .ttl.is-leaving * { transition-duration: 0.01s !important; transition-delay: 0s !important; }
 }
