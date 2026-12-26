@@ -4,7 +4,7 @@ import { OG_IMAGE } from "@/lib/site";
 
 /* bare title - the root layout's template appends " - Aayush Raj" */
 const description =
-  "A small pixel city by Aayush Raj (Aayush Visuals). Walk around it, play the games and open the projects behind the doors.";
+  "Experiments by Aayush Raj (Aayush Visuals): the creative things he has been working on, from small games to side projects, all inside one pixel city.";
 
 export const metadata: Metadata = {
   title: "Experiments",

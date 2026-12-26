@@ -7,9 +7,8 @@ import "./start-screen.css";
 /*
   The title, over the living city. The word is part of the town: every letter
   is a building, drawn by scripts/city-art/title.py, and they go up one after
-  another as the page opens. The way in is the cab in the street in front of
-  it (scripts/city-art/taxi.py), which drives off with you. A still of the city holds the place until the
-  real one is drawing behind it.
+  another as the page opens. A still of the city holds the place until the real
+  one is drawing behind it.
 */
 type Props = { ready: boolean; waiting: boolean; leaving: boolean; sound: boolean; onSound: (on: boolean) => void; onPlay: () => void };
 export default function PlaygroundStartScreen({ ready, waiting, leaving, sound, onSound, onPlay }: Props) {
@@ -58,16 +57,21 @@ export default function PlaygroundStartScreen({ ready, waiting, leaving, sound, 
               </span>
             ))}
           </h1>
-          {/* the street the word stands on, with a cab waiting in it */}
-          <div className="ttl__street">
-            <button type="button" className="ttl__cab" aria-label="Play" onClick={onPlay} aria-busy={waiting}>
-              <i />
-            </button>
-          </div>
+          {/* one line at every size; a phone gets a shorter one */}
           <p>
-            Walk around my pixel city. <span>Some doors open games, others open my projects.</span>
+            <span className="ttl__long">This is where I keep my experiments and the creative things I&rsquo;ve been working on.</span>
+            <span className="ttl__short">Where I keep all my creative experiments.</span>
           </p>
-          <button type="button" className="ttl__sound" aria-pressed={sound} aria-label="Sound" onClick={() => onSound(!sound)} />
+          <div className="ttl__row">
+            <button type="button" className="ttl__go" onClick={onPlay} aria-busy={waiting}>
+              See what&rsquo;s inside
+              {/* an arrow, drawn on the same pixels as the letters */}
+              <svg viewBox="0 0 9 9" shapeRendering="crispEdges" aria-hidden="true">
+                <path d="M0 4h9v1H0zM5 1h1v1H5zM6 2h1v1H6zM7 3h1v3H7zM6 6h1v1H6zM5 7h1v1H5z" />
+              </svg>
+            </button>
+            <button type="button" className="ttl__sound" aria-pressed={sound} aria-label="Sound" onClick={() => onSound(!sound)} />
+          </div>
         </div>
       </div>
     </section>
