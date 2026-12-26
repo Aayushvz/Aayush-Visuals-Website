@@ -101,6 +101,7 @@ export class StackEngine {
   private reduced: boolean;
   private env: THREE.Texture | null = null;
   private floorInv = Array.from({ length: 5 }, () => new THREE.Matrix4());
+  private floorRes = new THREE.Vector2(1, 1);
   private floorBox = Array.from({ length: 5 }, () => new THREE.Vector4());
 
   static async create(o: EngineOptions) {
@@ -212,11 +213,12 @@ export class StackEngine {
         uniforms: {
           uInv: { value: this.floorInv },
           uBox: { value: this.floorBox },
+          uRes: { value: this.floorRes },
           uL: { value: new THREE.Vector3(...LIGHT).sub(new THREE.Vector3(0.3, 1.4, 0)).normalize() },
         },
         vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
         fragmentShader: `
-          varying vec3 vW; uniform mat4 uInv[5]; uniform vec4 uBox[5]; uniform vec3 uL;
+          varying vec3 vW; uniform mat4 uInv[5]; uniform vec4 uBox[5]; uniform vec3 uL; uniform vec2 uRes;
           float rectD(vec2 p, vec2 h){ vec2 q = abs(p) - h; return length(max(q,0.)) + min(max(q.x,q.y),0.); }
           void main(){
             float umbra = 0.; float amb = 0.;
@@ -236,6 +238,9 @@ export class StackEngine {
             }
             float a = 1. - (1. - umbra * .3) * (1. - amb * .3);
             a *= 1. - smoothstep(2.6, 5., length(vW.xz * vec2(1., 1.25)));
+            /* and gone by the edge of the canvas, which would show as a line */
+            vec2 e = gl_FragCoord.xy / uRes;
+            a *= smoothstep(0., .13, e.y) * smoothstep(0., .16, e.x) * smoothstep(0., .16, 1. - e.x);
             gl_FragColor = vec4(.17, .115, .07, a);
           }`,
       })
@@ -371,6 +376,7 @@ export class StackEngine {
     const dpr = Math.min(window.devicePixelRatio || 1, this.sharp);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(W, H, false);
+    this.renderer.getDrawingBufferSize(this.floorRes);
     /* the stack is about four units across; let it fill the layout box */
     this.k = f.w / 4.02;
     const D = 24;

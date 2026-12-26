@@ -55,7 +55,9 @@ export default function AnimationBudget() {
           if (wrap) wrap.classList.toggle("anim-idle", !e.isIntersecting);
         }
       },
-      { rootMargin: "24px 0px" }
+      /* all the way up: on a short screen the marker ends up above the top
+         edge, with the footer in full view */
+      { rootMargin: "99999px 0px 24px 0px" }
     );
 
     /* re-scan after route changes: sections are swapped by the App Router
