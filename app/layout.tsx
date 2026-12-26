@@ -19,12 +19,12 @@ import {
   SITE_URL,
   PERSON_NAME,
   BRAND_NAME,
-  ROLE,
   DEFAULT_TITLE,
   DEFAULT_DESCRIPTION,
-  SOCIAL_PROFILES,
   OG_IMAGE,
 } from "@/lib/site";
+import { siteSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -185,7 +185,8 @@ export const metadata: Metadata = {
   authors: [{ name: PERSON_NAME, url: SITE_URL }],
   creator: PERSON_NAME,
   publisher: PERSON_NAME,
-  alternates: { canonical: "/" },
+  /* no canonical here: a page that forgot its own would inherit the
+     homepage's, and ask to be left out of search. Each page sets one. */
   openGraph: {
     type: "website",
     url: SITE_URL,
@@ -228,42 +229,6 @@ export const viewport: Viewport = {
 };
 
 /*
-  Structured data is the highest-leverage piece for ranking on a person's
-  name: it states outright that this site, "Aayush Raj" and "Aayush Visuals"
-  are one entity, and sameAs corroborates that against profiles Google
-  already trusts. alternateName carries the spelling variants people
-  actually type ("Ayush Visuals", "Ayush Raj") without stuffing them into
-  visible copy.
-*/
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Person",
-      "@id": `${SITE_URL}/#person`,
-      name: PERSON_NAME,
-      alternateName: ["Aayush", "Ayush Raj", "Aayush Visuals", "Ayush Visuals"],
-      url: SITE_URL,
-      image: `${SITE_URL}${OG_IMAGE.url}`,
-      jobTitle: ROLE,
-      description: DEFAULT_DESCRIPTION,
-      address: { "@type": "PostalAddress", addressCountry: "IN" },
-      sameAs: SOCIAL_PROFILES,
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
-      url: SITE_URL,
-      name: BRAND_NAME,
-      alternateName: ["Ayush Visuals", "Aayush Raj Portfolio"],
-      description: DEFAULT_DESCRIPTION,
-      inLanguage: "en",
-      publisher: { "@id": `${SITE_URL}/#person` },
-    },
-  ],
-};
-
-/*
   One thing before the first paint, and it is no longer the theme.
 
   This script used to resolve a stored light/dark preference, and project
@@ -303,10 +268,7 @@ export default function RootLayout({
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
         <script dangerouslySetInnerHTML={{ __html: prePaint }} />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <JsonLd graph={siteSchema} />
         <Preloader />
         {/* straight after it, so the loader's sides are in the very first
             paint, before any of the site's own JavaScript has arrived */}

@@ -1,0 +1,164 @@
+/* The hiring page: type and hairlines on cream, nothing that moves by itself. */
+
+.hire {
+  padding: clamp(120px, 20vh, 210px) var(--page-rail-inset) clamp(72px, 12vh, 140px);
+  color: var(--ink);
+}
+
+.hire h1,
+.hire h2,
+.hire h3,
+.hire p,
+.hire dl,
+.hire dd {
+  margin: 0;
+}
+
+.hire__head {
+  display: grid;
+  gap: clamp(28px, 4vw, 56px);
+}
+
+.hire .hire__title {
+  max-width: 11em;
+  font-size: clamp(44px, 8vw, 116px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.hire__dot {
+  color: var(--purple);
+}
+
+.hire__intro {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+  max-width: 36em;
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.5;
+}
+
+.hire__mail {
+  padding: 14px 22px;
+  border-radius: 999px;
+  background: var(--purple);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background var(--dur-hover) var(--ease-quint);
+}
+
+.hire__mail:hover {
+  background: var(--purple-mid);
+}
+
+.hire a:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 3px;
+}
+
+.hire__part {
+  margin-top: clamp(80px, 13vh, 150px);
+}
+
+.hire__part > h2 {
+  font-size: clamp(30px, 4vw, 56px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.hire__part h3,
+.hire__asked dt {
+  font-size: clamp(19px, 1.7vw, 25px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.hire__part p,
+.hire__asked dd {
+  max-width: 38em;
+  font-size: 17px;
+  line-height: 1.55;
+  color: #4a4744;
+  text-wrap: pretty;
+}
+
+.hire__offers,
+.hire__steps {
+  margin: clamp(28px, 4vw, 52px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hire__offer {
+  display: grid;
+  gap: 12px;
+  padding: clamp(22px, 2.6vw, 36px) 0;
+  border-top: 1px solid var(--ink-soft);
+}
+
+.hire .hire__proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-top: 14px;
+}
+
+.hire__proof a {
+  padding: 4px 0;
+  color: var(--purple-mid);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.hire__proof a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.hire__steps {
+  display: grid;
+  gap: 32px clamp(24px, 3vw, 48px);
+}
+
+.hire__steps li {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.hire__asked {
+  display: grid;
+  gap: 36px clamp(32px, 6vw, 96px);
+  margin-top: clamp(28px, 4vw, 52px) !important;
+}
+
+.hire__asked dd {
+  margin-top: 10px !important;
+}
+
+@media (min-width: 700px) {
+  .hire__steps,
+  .hire__asked {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 900px) {
+  .hire__offer {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+@media (min-width: 1200px) {
+  .hire__steps {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

@@ -40,6 +40,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        /* a drawing kept for reference, not a page of the site */
+        source: "/descent-art.html",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
         /* playground and skills were outside this list, so their posters,
            demo videos (~4 MB) and the six Skills images came back as a 304
            round trip on every visit */

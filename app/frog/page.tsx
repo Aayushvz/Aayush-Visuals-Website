@@ -1,25 +1,23 @@
-import type { Metadata } from "next";
 import PondExperience from "@/components/pond/PondExperience";
-import { OG_IMAGE } from "@/lib/site";
+import { pageMeta } from "@/lib/site";
 
 /* bare title - the root layout's template appends " - Aayush Raj" */
 const description =
-  "A hand-drawn pixel-art frog diorama. Catch coding bugs, watch the pond bloom, and let a frog hop the lily pads. No score, no timer, no way to lose. From the playground on Aayush Raj's portfolio.";
+  "A hand-drawn pixel-art pond. Catch coding bugs, watch it bloom and let a frog hop the lily pads. No score, no timer, no way to lose. By Aayush Raj.";
 
-export const metadata: Metadata = {
-  title: "Lotus Pond",
+export const metadata = pageMeta({
+  title: "Lotus Pond, a Pixel Art Frog Diorama",
   description,
-  alternates: { canonical: "/frog" },
-  /* images must be repeated: a child openGraph replaces the parent's rather
-     than merging into it, so omitting this ships the page with no share card */
-  openGraph: {
-    title: "Lotus Pond - Aayush Raj",
-    description,
-    url: "/frog",
-    images: [OG_IMAGE],
-  },
-};
+  path: "/frog",
+});
 
 export default function FrogPage() {
-  return <PondExperience />;
+  return (
+    <>
+      {/* the pond is all canvas, so its name is only here for screen readers
+          and search engines */}
+      <h1 className="srOnly">Lotus Pond</h1>
+      <PondExperience />
+    </>
+  );
 }

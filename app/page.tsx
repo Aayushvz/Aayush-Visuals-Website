@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import MobileNav from "@/components/MobileNav";
 import Cursor from "@/components/Cursor";
@@ -17,6 +18,9 @@ import {
   DeferredGallery,
   DeferredFooter,
 } from "@/components/HomeDeferred";
+
+/* title, description and share card are the root layout's */
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
@@ -42,7 +46,7 @@ export default function Home() {
               crawlers. The hero wordmark is artwork inside a drag canvas
               rather than a heading, so the h1 lives here. */}
           <h1 className="srOnly">
-            Aayush Raj - Product Designer and Design Engineer
+            Aayush Raj (Aayush Visuals) - Product Designer, UI/UX Designer and Design Engineer
           </h1>
           <ZhuHero embedded />
           {/* About rises over the pinned hero (stage pulled up 100vh, higher

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PROJECTS } from "@/components/projects/projectData";
 import CaseStudyPage from "@/components/projects/case/CaseStudyPage";
-import { PERSON_NAME } from "@/lib/site";
+import JsonLd from "@/components/JsonLd";
+import { caseStudySchema } from "@/lib/schema";
+import { pageMeta, snippet } from "@/lib/site";
 
 export async function generateStaticParams() {
   return PROJECTS.map((p) => ({ slug: p.id }));
@@ -17,27 +19,18 @@ export async function generateMetadata({
   const project = PROJECTS.find((p) => p.id === slug);
   if (!project) return {};
 
-  const title = `${project.title} - ${project.category}`;
-  /* the summary can run long; search snippets cut around 160 characters */
-  const description =
-    project.description.length > 160
-      ? `${project.description.slice(0, 157).trimEnd()}…`
-      : project.description;
-
-  return {
-    title,
-    description,
-    alternates: { canonical: `/work/${project.id}` },
-    openGraph: {
-      type: "article",
-      title: `${project.title} - ${PERSON_NAME}`,
-      description,
-      url: `/work/${project.id}`,
-      /* the project's own artwork beats the generic card when a case study
-         link is shared directly */
-      images: [{ url: project.cover, alt: `${project.title} — case study` }],
-    },
-  };
+  /* "Fuzion Branding Case Study", unless that is more than a result can show */
+  const long = `${project.title} - ${project.category} Case Study`;
+  return pageMeta({
+    title: long.length <= 52 ? long : `${project.title} - ${project.category}`,
+    /* the opening paragraph says what it is, for whom, and what he did */
+    description: snippet(project.lead ?? project.description),
+    path: `/work/${project.id}`,
+    type: "article",
+    /* the project's own artwork beats the generic card when a case study
+       link is shared directly */
+    image: { url: project.cover, alt: `${project.title} — case study` },
+  });
 }
 
 export default async function ProjectPage({
@@ -49,5 +42,10 @@ export default async function ProjectPage({
   const project = PROJECTS.find((p) => p.id === slug);
   if (!project) notFound();
 
-  return <CaseStudyPage project={project} />;
+  return (
+    <>
+      <JsonLd graph={caseStudySchema(project)} />
+      <CaseStudyPage project={project} />
+    </>
+  );
 }
