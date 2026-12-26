@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import MobileNav from "@/components/MobileNav";
 import Cursor from "@/components/Cursor";
 import Footer from "@/components/Footer";
+import PageLink from "@/components/PageLink";
 import { flow } from "@/lib/flow";
 import { CONTACT_EMAIL } from "./letter";
 import Postcard from "./Postcard";
@@ -68,8 +69,11 @@ export default function ContactPageClient() {
               together.
             </h1>
             <p className="contactPage__text">
-              I&rsquo;m open to Product Design and UI/UX roles. If your team is hiring,
-              tell me about the role and I will get back to you soon.
+              I&rsquo;m open to Product Design and UI/UX roles, and to{" "}
+              <PageLink href="/hire" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: "4px" }}>
+                freelance projects
+              </PageLink>
+              . Tell me about the role or the project and I will get back to you soon.
             </p>
             <button type="button" className="contactPage__email" onClick={copyEmail} aria-label={`Copy ${CONTACT_EMAIL}`}>
               <span aria-live="polite">{copied ? "Copied" : CONTACT_EMAIL}</span>

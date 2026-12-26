@@ -6,31 +6,23 @@ import { SITE_URL } from "@/lib/site";
   Generated at build time, served at /sitemap.xml. Project pages are derived
   from PROJECTS, so a new case study appears in the sitemap automatically
   rather than needing to be remembered here.
+
+  There is no lastModified: it used to be the build time, which told search
+  engines that every page had changed at every deploy, and a date they find to
+  be wrong is one they stop reading. The covers are listed so that they can be
+  found in image search.
 */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+  const pages = ["", "/hire", "/work", "/about", "/contact", "/playground", "/contract", "/cricket", "/frog"];
 
-  const staticRoutes = [
-    { path: "", priority: 1 },
-    { path: "/work", priority: 0.9 },
-    { path: "/about", priority: 0.8 },
-    { path: "/contact", priority: 0.7 },
-    { path: "/playground", priority: 0.6 },
-    { path: "/cricket", priority: 0.4 },
-    { path: "/frog", priority: 0.4 },
-  ].map(({ path, priority }) => ({
-    url: `${SITE_URL}${path}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority,
-  }));
-
-  const projectRoutes = PROJECTS.map((p) => ({
-    url: `${SITE_URL}/work/${p.id}`,
-    lastModified: now,
-    changeFrequency: "yearly" as const,
-    priority: 0.6,
-  }));
-
-  return [...staticRoutes, ...projectRoutes];
+  return [
+    ...pages.map((path) => ({
+      url: `${SITE_URL}${path}`,
+      ...(path === "/about" ? { images: [`${SITE_URL}/about/portrait.webp`] } : {}),
+    })),
+    ...PROJECTS.map((p) => ({
+      url: `${SITE_URL}/work/${p.id}`,
+      images: [`${SITE_URL}${p.cover}`],
+    })),
+  ];
 }

@@ -1,22 +1,15 @@
-import type { Metadata } from "next";
 import ContactPageClient from "@/components/contact/ContactPageClient";
-import { OG_IMAGE } from "@/lib/site";
+import { pageMeta } from "@/lib/site";
 
 const description =
-  "Get in touch with Aayush Raj (Aayush Visuals), a product designer open to full-time Product Design and UI/UX roles.";
+  "Email or write to Aayush Raj (Aayush Visuals), a product and UI/UX designer in India, about a freelance project or a full-time design role.";
 
-export const metadata: Metadata = {
-  title: "Contact",
+export const metadata = pageMeta({
+  title: "Contact Aayush Raj - Freelance & Full-Time Designer",
+  fullTitle: true,
   description,
-  alternates: { canonical: "/contact" },
-  /* images repeated on purpose — a child openGraph replaces the parent's */
-  openGraph: {
-    title: "Contact - Aayush Raj",
-    description,
-    url: "/contact",
-    images: [OG_IMAGE],
-  },
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return <ContactPageClient />;

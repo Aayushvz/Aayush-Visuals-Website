@@ -82,7 +82,7 @@ const SOCIALS = [
   },
   {
     label: "Email",
-    href: "mailto:aayushrajvz@gmail.com",
+    href: "mailto:aayushvisuals@gmail.com",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <rect x="2" y="4" width="20" height="16" rx="2" />

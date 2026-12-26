@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import PageLink from "./PageLink";
 
 /*
   The contact section at the foot of every page.
@@ -41,8 +42,13 @@ export default function HomeContact() {
             Open to product design roles.
           </h2>
           <p className="hcs__tagline">
-            I&rsquo;m looking for full-time Product Design and UI/UX roles. If your
-            team is hiring, drop me a message and let&rsquo;s talk.
+            I&rsquo;m looking for full-time Product Design and UI/UX roles, and I take on
+            freelance projects too. If your team is hiring, drop me a message. If you have
+            a project, see{" "}
+            <PageLink href="/hire" style={{ color: "#fff", textDecoration: "underline", textUnderlineOffset: "4px" }}>
+              what you can hire me for
+            </PageLink>
+            .
           </p>
 
           <button type="button" className="hcs__copy" onClick={copyEmail}>

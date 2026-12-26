@@ -20,9 +20,9 @@ export default function WorksSection({ works }: { works: WorkItem[] }) {
   return (
     <section className="worksSection" id="work">
       <header className="worksSection__head">
-        <h2 className="worksSection__title" data-reveal>
+        <h1 className="worksSection__title" data-reveal>
           Projects<span className="worksSection__dot">.</span>
-        </h2>
+        </h1>
         <div className="worksSection__intro" data-reveal>
           <span className="worksSection__meta">(2020-26)</span>
           <p className="worksSection__desc">
