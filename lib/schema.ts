@@ -1,3 +1,4 @@
+import type { Article } from "@/app/articles/articles.data";
 import type { Project } from "@/components/projects/projectData";
 import {
   BRAND_ALIASES,
@@ -148,6 +149,54 @@ export const caseStudySchema = (p: Project) => [
     ["Home", "/"],
     ["Projects", "/work"],
     [p.title, `/work/${p.id}`],
+  ]),
+];
+
+export const articlesSchema = (articles: Pick<Article, "slug" | "title" | "date">[], description: string) => [
+  {
+    "@type": "Blog",
+    "@id": `${SITE_URL}/articles#blog`,
+    url: `${SITE_URL}/articles`,
+    name: `Articles by ${PERSON_NAME}`,
+    description,
+    inLanguage: "en",
+    author: { "@id": PERSON_ID },
+    isPartOf: { "@id": SITE_ID },
+    blogPost: articles.map((a) => ({
+      "@type": "BlogPosting",
+      "@id": `${SITE_URL}/articles/${a.slug}#article`,
+      url: abs(`/articles/${a.slug}`),
+      headline: a.title,
+      datePublished: a.date,
+      author: { "@id": PERSON_ID },
+    })),
+  },
+  breadcrumbs([
+    ["Home", "/"],
+    ["Articles", "/articles"],
+  ]),
+];
+
+export const articleSchema = (a: Article, cover: string) => [
+  {
+    "@type": "BlogPosting",
+    "@id": `${SITE_URL}/articles/${a.slug}#article`,
+    url: abs(`/articles/${a.slug}`),
+    mainEntityOfPage: abs(`/articles/${a.slug}`),
+    headline: a.title,
+    description: a.description,
+    image: abs(cover),
+    datePublished: a.date,
+    inLanguage: "en",
+    author: { "@id": PERSON_ID },
+    publisher: { "@id": PERSON_ID },
+    about: { "@id": `${SITE_URL}/work/${a.project}#work` },
+    isPartOf: { "@id": `${SITE_URL}/articles#blog` },
+  },
+  breadcrumbs([
+    ["Home", "/"],
+    ["Articles", "/articles"],
+    [a.title, `/articles/${a.slug}`],
   ]),
 ];
 

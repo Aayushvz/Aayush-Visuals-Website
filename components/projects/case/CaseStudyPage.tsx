@@ -141,7 +141,14 @@ function SectionHead({ no, name }: { no: number; name: string }) {
   );
 }
 
-export default function CaseStudyPage({ project }: { project: Project }) {
+export default function CaseStudyPage({
+  project,
+  article,
+}: {
+  project: Project;
+  /** what he wrote about it, if he did */
+  article?: { title: string; href: string };
+}) {
   /* website captures get browser chrome; see Project.caseFrame */
   const framed = project.caseFrame === "browser";
 
@@ -699,6 +706,12 @@ export default function CaseStudyPage({ project }: { project: Project }) {
                     <h2 className="csMore__title" id="more-work-heading">
                       More work
                     </h2>
+                    {article ? (
+                      <p className="csMore__read">
+                        I also wrote about this project:{" "}
+                        <Link href={article.href}>{article.title}</Link>
+                      </p>
+                    ) : null}
                   </div>
                   <ExtCta href="/work" route count={PROJECTS.length}>
                     All projects

@@ -4748,6 +4748,21 @@
   color: var(--cs-ink);
 }
 
+.csMore__read {
+  max-width: 36em;
+  margin: 18px 0 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--cs-mute);
+}
+
+.csMore__read a {
+  color: var(--cs-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
 @media (max-width: 640px) {
   .csMore__head {
     flex-direction: column;

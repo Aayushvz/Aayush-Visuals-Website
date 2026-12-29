@@ -9,6 +9,8 @@ import {
   Grenze_Gotisch,
 } from "next/font/google";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import Preloader from "@/components/Preloader";
 import { ASCII_BOOT } from "@/lib/ascii/inline";
 import Shotsu from "@/components/shotsu/Shotsu";
@@ -282,6 +284,14 @@ export default function RootLayout({
         <AnimationBudget />
         <ScrollRestore />
         {children}
+        {/* Visits, and how fast the pages are for the people making them. No
+            cookies. Only on Vercel: the scripts they load exist nowhere else. */}
+        {process.env.VERCEL ? (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        ) : null}
       </body>
     </html>
   );
