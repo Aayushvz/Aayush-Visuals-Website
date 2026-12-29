@@ -31,11 +31,17 @@ function isOverlay(el: Element): boolean {
   return false;
 }
 
-export default function useSurfaceTone(
-  ref: RefObject<HTMLElement | null>,
-  rerunKey?: unknown
-) {
-  const [tone, setTone] = useState<"dark" | "light" | "glass">("dark");
+type Tone = "dark" | "light" | "glass";
+
+/* what each page opens on, so the bar is right in the HTML and does not turn
+   from dark to light as the page wakes up */
+function opening(path: string): Tone {
+  if (path === "/" || path === "/about" || path === "/playground") return "glass";
+  return path === "/work" || path.startsWith("/work/") || path === "/hire" ? "light" : "dark";
+}
+
+export default function useSurfaceTone(ref: RefObject<HTMLElement | null>, path: string) {
+  const [tone, setTone] = useState<Tone>(() => opening(path));
 
   useEffect(() => {
     let raf = 0;
@@ -118,7 +124,7 @@ export default function useSurfaceTone(
       clearTimeout(wait);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rerunKey]);
+  }, [path]);
 
   return tone;
 }

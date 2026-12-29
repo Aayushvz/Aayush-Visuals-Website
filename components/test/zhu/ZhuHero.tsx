@@ -4,11 +4,12 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import LogoMark from "@/components/LogoMark";
-import { markOutline } from "./markGeometry";
+import FirstPicture from "./FirstPicture";
 import { smooth } from "./scroll";
 import type { ScrollState } from "./scroll";
 import "./zhu.css";
 import { hasWebGL } from "@/lib/webgl";
+import type { Show } from "@/lib/ascii/shared";
 import { viewH } from "@/lib/viewport";
 
 /*
@@ -20,8 +21,8 @@ import { viewH } from "@/lib/viewport";
   the extruded logo mark that weaves through it and turns to glass on hover.
 
   The canvas is client-only and code-split, so three.js loads here and
-  nowhere else. A CSS gradient poster sits under it while it loads; without
-  WebGL the poster stays and the name + a flat SVG mark are shown instead.
+  nowhere else. Until it is up its opening frame is shown as pictures and type
+  (FirstPicture), so nothing waits for it; without WebGL that is the hero.
 */
 
 const loadScene = () => import("./Scene");
@@ -90,18 +91,6 @@ const NAV = [
   { label: "Contact", href: "/contact" },
 ];
 
-/* the same measured outline as the 3D mark, as a flat SVG for the fallback */
-function FlatMark({ className }: { className?: string }) {
-  const { bar, dot } = markOutline();
-  const pts = bar.map(([x, y]) => `${x.toFixed(4)},${(-y).toFixed(4)}`).join(" ");
-  return (
-    <svg className={className} viewBox="-0.66 -0.52 1.32 1.04" aria-hidden focusable="false">
-      <polygon points={pts} fill="currentColor" />
-      <circle cx={dot.cx} cy={-dot.cy} r={dot.r} fill="currentColor" />
-    </svg>
-  );
-}
-
 /*
   `embedded` is the homepage form: no own nav or logo (the site's Navbar and
   MobileNav are already there), no trailing spacer, a <div> rather than
@@ -133,11 +122,12 @@ export default function ZhuHero({ embedded = false }: { embedded?: boolean }) {
     io.observe(fr);
     return () => io.disconnect();
   }, []);
-  /* tells the site loader the lit scene is up, so it can open onto the
-     mark (the loader ends on this very logo; see Preloader.tsx) */
+  /* the lit scene is up: once it has faded in, what it covers can go */
+  const [covered, setCovered] = useState(false);
   const shown = useCallback(() => {
     (window as Window & { __zhReady?: boolean }).__zhReady = true;
     window.dispatchEvent(new Event("zh:ready"));
+    window.setTimeout(() => setCovered(true), 900);
   }, []);
 
   /*
@@ -168,6 +158,7 @@ export default function ZhuHero({ embedded = false }: { embedded?: boolean }) {
       /* the tagline leaves a little ahead of the name (which fades over
          p 0.2 -> 0.4) */
       tag.current?.style.setProperty("--zh-tag-o", String(1 - smooth(scroll.current.p, 0.08, 0.26)));
+      if (!(window as Window & { __zhReady?: boolean }).__zhReady) fr.style.setProperty("--zh-name-o", String(1 - smooth(scroll.current.p, 0.2, 0.4)));
       const now = performance.now();
       const dt = Math.max(1, now - lastT);
       scroll.current.v = ((window.scrollY - lastY) / dt) * 1000;
@@ -199,19 +190,19 @@ export default function ZhuHero({ embedded = false }: { embedded?: boolean }) {
   }, []);
 
   useEffect(() => {
-    /* Asking holds the page still while the graphics process answers, so not
-       before the loader has been painted. A timer as well: a hidden tab has
-       no frames */
+    /* Asking holds the page still while the graphics process answers, up to a
+       second on a first visit. So not before the loader is on its way: from
+       then on it plays by itself. A timer as well: a hidden tab has no
+       frames */
     let asked = false;
     const ask = () => {
       if (asked) return;
       asked = true;
-      const webgl = hasWebGL();
-      setGl(webgl);
-      if (!webgl) shown();
+      setGl(hasWebGL());
     };
-    const frame = requestAnimationFrame(() => window.setTimeout(ask, 0));
-    const late = window.setTimeout(ask, 250);
+    const show = (window as Window & { __ldrShow?: Show }).__ldrShow;
+    (show?.going ?? Promise.resolve()).then(() => requestAnimationFrame(() => window.setTimeout(ask, 0)));
+    const late = window.setTimeout(ask, 1200);
     setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     /* the intro waits for the site preloader, if there is one */
     const w = window as Window & { __preloaderDone?: boolean };
@@ -221,7 +212,6 @@ export default function ZhuHero({ embedded = false }: { embedded?: boolean }) {
     const failsafe = window.setTimeout(go, 7500);
     return () => {
       asked = true;
-      cancelAnimationFrame(frame);
       window.clearTimeout(late);
       window.removeEventListener("preloader:done", go);
       window.clearTimeout(failsafe);
@@ -252,23 +242,11 @@ export default function ZhuHero({ embedded = false }: { embedded?: boolean }) {
         )}
         <p className="zh-sr">Product designer and design engineer, based in India.</p>
 
-        {/* poster: the backdrop's palette in CSS, under the canvas */}
-        <div className="zh-poster" aria-hidden />
+        <FirstPicture gone={covered} />
         <Suspense fallback={null}>
           <SceneAhead />
         </Suspense>
         {gl && <Scene reduced={reduced} entered={entered} scroll={scroll} onShown={shown} live={live} />}
-        {gl === false && (
-          <div className="zh-fallback" aria-hidden>
-            <span className="zh-fallback__name">
-              aayush
-              <br />
-              visuals
-            </span>
-            <FlatMark className="zh-fallback__mark" />
-          </div>
-        )}
-
         <Tagline reduced={reduced} active={entered} tagRef={tag} />
 
         {!embedded && (

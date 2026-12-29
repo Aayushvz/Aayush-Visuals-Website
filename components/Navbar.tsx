@@ -24,7 +24,7 @@ const navLinks = [
 ];
 
 export default function Navbar() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const ref = useRef<HTMLElement>(null);
   const tone = useSurfaceTone(ref, pathname);
 

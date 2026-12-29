@@ -895,11 +895,6 @@ html.has-cursor .cursorRing {
   transition: opacity 0.6s var(--ease-quint);
 }
 
-@keyframes logoMarquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
 /* ---------- about / impact ---------- */
 
 /* Stage for the About panel: pulls it up over the pinned hero (approved
@@ -2944,10 +2939,6 @@ html.has-cursor .cursorRing {
     display: none;
   }
 
-  .statement__br {
-    display: none;
-  }
-
   .statement__inner {
     width: 100%;
     padding-bottom: 0;
@@ -3220,17 +3211,6 @@ html.has-cursor .cursorRing {
 }
 
 @keyframes aboutEnter {
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
-@keyframes aboutStatusIn {
-  from {
-    opacity: 0;
-    translate: 0 5px;
-  }
   to {
     opacity: 1;
     translate: 0 0;
@@ -3562,14 +3542,6 @@ html.contact-page-active body {
   .aboutParallax__footerWrap {
     bottom: 0;
   }
-}
-
-
-
-@keyframes statusPulse {
-  0%,
-  100% { box-shadow: 0 0 0 0 rgba(126, 224, 138, 0.5); }
-  50% { box-shadow: 0 0 0 4px rgba(126, 224, 138, 0); }
 }
 
 
@@ -4184,12 +4156,6 @@ html.contact-page-active body {
   object-fit: cover;
   display: block;
   user-select: none;
-}
-
-@keyframes heroScrollBob {
-  0%,
-100% { transform: translateY(0); }
-  50% { transform: translateY(8px); }
 }
 
 /* --- tablet / mobile: smaller type, wider cards, shorter pin --- */
@@ -5121,8 +5087,17 @@ html.dpl-page .preloader {
   will-change: transform, opacity;
 }
 
+/* "aayush" and nothing else, 1 KB of Aeonik Medium kept in the stylesheet, so
+   the first word is right in the first paint (see also zhu.css) */
+@font-face {
+  font-family: "Aeonik Word";
+  font-weight: 500;
+  src: url(data:font/woff2;base64,d09GMgABAAAAAANgAA4AAAAABkAAAAMOAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbgSQcKgZgAFQRCAqDOIMCATYCJAMYCw4ABCAFgjIHIBsFBQCO0UvnzEiSMAnhCCbi+Y/79LyXZcWMxyC0YTQZ3wr6uRtCp+MFK1inYteHz7PeD9pMsmI7BNOBKmZh3Ci0Xd2p4/T/burdJmqIZmnAiUX5xoWf0mUTOKMjyBLqRUdYYAFowJTuRB3nZ76siv9QBdYAGkGwCAKWgiWidqXVzRhwV09wYAAGiAcE1E0/zgEOFCgMCofgUPIxYE/EkEF+AkB+A/kPAED68oX8mwVjSKMRFDoesDUzpzdUuBy1BwBG7Uv+YnG9jGoFHI6yLiivJKCLpYHBXV7qfFDVIp/a1L7kSSfR9Ec/oIBGfYMtGjQYgQ0aARuMfLDGoTDUTMabaGo8QETPsy0bsiars0KBuxaSYCBgCliDKfgEXwDGv4eIeisMjR46WAL/eoW8ethcZK5bEMIXtHjkzbtXc7kTBkHcOYbHfow76IsTvaTnuvhlr9BLVqDcK9Vmp7D8KZl74Eypy/WCzE2tW/gtT7y9/3SJ0/kcw6sWIBoZXuxV0gI1xz7TTUhHW4fQeejYOZ4nwvKDfkndvl3dGYnnwzNUkmisK62Tmq1z/aKOpcTda7DIqyc3q41ST/uD4MAVCxcliqEBYdFFlWUCNrPjpBkK27CK3Krs/PLWGtp2ySbLqDNi2b6w4sS0hFt+ivOf2UK5qKhMjEsu7wzLUk9pYWrMie/j4tb7jbxzji2QtXl3p8anlatDc4yzOkkDPB70rPIzSnXtUv3TDKzKqsnKLWmv6zMhq16XLRv/oc7n2bmQCT3VfuOu5d+lAShQsJ5xj64Ds/9xNP0Rfhf5lAD8ObcN6ZuRRM5KrwIzFKBg9J90YP6iQOIGCHiqadtQ3yEI6FykNIugTkFMM6AQMNVKrgOb2x4hYKadDcZegCNwg1CoNigDGAxavAlrRmewFHZdU0bhCk7UxrHyV8hGIrHzp+ag46+SRM9fNT01HQ09tQn0xvEXTiuCv0TxEqQroCdxMLPyV0NPx2wiu0Z6RhPZOkKCWPGom6VFFZVaWRWcMViEccYza1b+d2xeRAO/dCoH) format("woff2");
+  unicode-range: U+61, U+68, U+73, U+75, U+79;
+}
+
 .ldr__name {
-  font-family: var(--font-aeonik), system-ui, sans-serif;
+  font-family: "Aeonik Word", var(--font-aeonik), system-ui, sans-serif;
   font-size: clamp(22px, 1.8vw, 29px);
   font-weight: 500;
   line-height: 1.3;
@@ -5147,6 +5122,25 @@ html.dpl-page .preloader {
    paint. They come right after it (lib/ascii/inline.ts), and never on a visit
    that goes straight to the logo */
 html:not(.ldr-words) .ldr__name:not(:first-child) { display: none; }
+
+/* What fades in on /work's first screen is simply there on the load itself:
+   the page opens before the script that fades it in (lib/ascii/inline.ts) */
+html.ldr-first .worksSection__head > [data-reveal],
+html.ldr-first .worksControls[data-reveal],
+html.ldr-first .worksGrid > :nth-child(-n + 4) {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none;
+}
+
+/* The lower sections of a page stay out of the layout until the words are
+   playing. The page arrives in pieces and every piece, and every typeface,
+   lays out all of it again: on a phone that held the first word for most of a
+   second. Set and cleared by the same script, and cleared by Preloader.tsx if
+   React gets there first, so nothing ever measures a section that isn't there */
+html.ldr-early .hpParallax__stage > :not(:first-child):not(.zh),
+html.ldr-early .hpParallax__footerWrap,
+html.ldr-early .aboutPage__content > :not(:first-child) { display: none !important; }
 
 html.ldr-again .ldr__name {
   opacity: 0;
@@ -7480,340 +7474,9 @@ html.has-cursor:has(#archive:hover) .cursorRing {
   pointer-events: none !important;
 }
 
-/* a fetched poster or box art fills the same box the drawn ones do */
-.fCover--real,
-.gCover--real {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* a fetched jacket fills the same box the drawn ones do */
-.bCover--real {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* 15 Book Covers Matching Reference Image 2 */
-.bCover {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-.bCover--jonyIve {
-  background: #d1d5db;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 10px 8px;
-}
-.bCover__jonyPortrait {
-  height: 70px;
-  background: linear-gradient(180deg, #9ca3af 0%, #6b7280 100%);
-  border-radius: 3px;
-}
-.bCover__jonyTitle { font-size: 12px; font-weight: 800; color: #111; display: block; }
-.bCover__jonySub { font-size: 6px; color: #4b5563; display: block; line-height: 1.2; }
-.bCover__jonyAuthor { font-size: 6px; color: #374151; font-weight: 700; margin-top: 4px; display: block; }
-
-.bCover--helvetica {
-  background: #dc2626;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-.bCover__helvSpine {
-  position: absolute;
-  top: 8px;
-  left: 6px;
-  font-size: 6px;
-  font-weight: 900;
-  color: #fff;
-  letter-spacing: 0.1em;
-}
-.bCover__helvH {
-  font-size: 64px;
-  font-weight: 900;
-  color: #ffffff;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-}
-
-.bCover--munari {
-  background: #fdfdfd;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 8px;
-}
-.bCover__munariHeader { font-size: 7px; font-weight: 700; color: #111; display: flex; flex-direction: column; }
-.bCover__munariGlyphs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  margin-top: 6px;
-}
-.munariGlyph { height: 18px; border: 1.5px solid #111; border-radius: 2px; }
-
-.bCover--carAtlas {
-  background: #0f172a;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 8px 6px;
-  align-items: center;
-}
-.bCover__carAtlasTitle { font-size: 6px; font-weight: 800; color: #fff; letter-spacing: 0.12em; text-align: center; }
-.bCover__carGrill {
-  width: 60px;
-  height: 48px;
-  border: 1.5px solid #94a3b8;
-  border-radius: 4px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  padding: 4px;
-}
-.carGrillLine { height: 1.5px; background: #94a3b8; }
-.bCover__carPhaidon { font-size: 5px; color: #64748b; letter-spacing: 0.1em; }
-
-.bCover--jobsYoung {
-  background: #1e293b;
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  padding: 8px;
-}
-.bCover__jobsYoungPhoto {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
-}
-.bCover__jobsYoungTitle { position: relative; z-index: 2; font-size: 9px; color: #fff; font-weight: 700; }
-
-.bCover--universalUx {
-  background: #111827;
-  padding: 10px 8px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.bCover__uxTitle { font-size: 7px; color: #fff; font-weight: 700; line-height: 1.2; }
-.bCover__uxWireframe { display: flex; flex-direction: column; gap: 4px; }
-.uxBox { height: 10px; border: 1px dashed #6b7280; border-radius: 2px; }
-.bCover__uxAuthor { font-size: 6px; color: #9ca3af; }
-
-.bCover--thulstrup {
-  background: #eab308;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 10px 8px;
-}
-.bCover__thulstrupTitle { font-size: 13px; font-weight: 900; color: #713f12; line-height: 1.1; }
-.bCover__thulstrupPhaidon { font-size: 6px; color: #854d0e; font-weight: 700; letter-spacing: 0.1em; }
-
-.bCover--appIcon {
-  background: #0f172a;
-  padding: 10px 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-}
-.bCover__appIconSquircle {
-  width: 50px;
-  height: 50px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #f472b6 100%);
-  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.4);
-}
-.bCover__appIconTitle { font-size: 6px; font-weight: 800; color: #fff; text-align: center; }
-.bCover__appIconAuthor { font-size: 5px; color: #94a3b8; }
-
-.bCover--finnish {
-  background: #78350f;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 8px;
-}
-.bCover__finnishPhoto { height: 60px; background: #b45309; border-radius: 2px; }
-.bCover__finnishText { font-size: 6px; color: #fef3c7; font-weight: 700; display: flex; flex-direction: column; }
-
-.bCover--soledOut {
-  background: #171717;
-  padding: 8px 6px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-}
-.bCover__soledBadge { font-size: 4px; color: #ef4444; letter-spacing: 0.1em; text-align: center; }
-.bCover__soledHeadline { font-size: 12px; font-weight: 900; color: #ef4444; margin: 4px 0; }
-.bCover__soledShoe { width: 44px; height: 24px; background: #dc2626; border-radius: 4px; }
-.bCover__soledPhaidon { font-size: 5px; color: #fff; }
-
-.bCover--persia {
-  background: #1d4ed8;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-}
-.bCover__persiaSprite { width: 36px; height: 42px; background: #fff; border-radius: 2px; margin-bottom: 8px; }
-.bCover__persiaTitle { font-size: 6px; color: #fff; font-weight: 700; text-align: center; }
-
-.bCover--braun {
-  background: #f3f4f6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.bCover__braunClock {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  background: #111;
-  border: 2px solid #e5e7eb;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.braunClockLogo { font-size: 5px; color: #9ca3af; font-weight: 800; position: absolute; top: 12px; }
-.braunClockHand--hour { position: absolute; width: 14px; height: 2px; background: #fff; left: 50%; top: 50%; transform-origin: 0 50%; transform: rotate(-45deg); }
-.braunClockHand--minute { position: absolute; width: 22px; height: 2px; background: #fff; left: 50%; top: 50%; transform-origin: 0 50%; transform: rotate(60deg); }
-.braunClockHand--second { position: absolute; width: 24px; height: 1px; background: #f97316; left: 50%; top: 50%; transform-origin: 0 50%; transform: rotate(180deg); }
-
-.bCover--rams {
-  background: #ea580c;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.bCover__ramsVert {
-  font-size: 20px;
-  font-weight: 900;
-  color: #111;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  letter-spacing: -0.04em;
-}
-
-.bCover--jobsWhite {
-  background: #ffffff;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 8px;
-}
-.bCover__jobsWhiteHeader { font-size: 6px; font-weight: 700; color: #111; }
-.bCover__jobsWhitePhoto { height: 74px; background: #e5e7eb; border-radius: 2px; }
-
-.bCover--leica {
-  background: #18181b;
-  padding: 8px 6px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.bCover__leicaTitle { font-size: 9px; font-weight: 900; color: #fff; letter-spacing: 0.1em; }
-.bCover__leicaSchematic { height: 50px; border: 1px solid #71717a; border-radius: 3px; position: relative; }
-
 /* ============================================================
    03. CINEMA & WATCHLIST THEME (CLEAN LIGHT/WHITE)
    ============================================================ */
-/* ============================================================
-   03. CINEMA & FILMS SHELF THEME (CLEAN & SLIDER-FREE)
-   ============================================================ */
-
-.filmPoster {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 10px;
-  box-sizing: border-box;
-}
-
-.filmPoster--bladeRunner {
-  background: radial-gradient(circle at 50% 30%, #f59e0b 0%, #7c2d12 50%, #1e1b18 100%);
-}
-.filmPoster__title { font-size: 11px; font-weight: 900; color: #fff; letter-spacing: 0.08em; }
-.filmPoster__director { font-size: 7px; color: #fde68a; font-weight: 600; }
-
-.filmPoster--spiderVerse {
-  background: linear-gradient(135deg, #e11d48 0%, #1e3a8a 100%);
-}
-.filmPoster__sub { font-size: 7px; color: #fff; font-weight: 600; }
-
-.filmPoster--interstellar {
-  background: radial-gradient(circle at 50% 60%, #1e1b4b 0%, #030712 100%);
-}
-.filmPoster__blackHole {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: #000;
-  box-shadow: 0 0 16px rgba(251, 191, 36, 0.8), inset 0 0 8px #f59e0b;
-  margin: 20px auto 0;
-}
-
-.filmPoster--her {
-  background: #ef4444;
-}
-.filmPoster__herTitle { font-size: 32px; font-weight: 900; color: #fff; }
-.filmPoster__herDirector { font-size: 6px; color: #fee2e2; }
-
-.filmPoster--budapest {
-  background: #f472b6;
-}
-
-/* Game Case Graphics */
-.gCase {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 8px;
-  box-sizing: border-box;
-}
-
-.gCase--spider {
-  background: #991b1b;
-}
-.gCase__psHeader { font-size: 8px; font-weight: 900; color: #fff; }
-.gCase__title { font-size: 10px; font-weight: 900; color: #fff; letter-spacing: 0.08em; }
-
-.gCase--zelda {
-  background: #15803d;
-}
-.gCase__switchHeader { font-size: 7px; font-weight: 900; color: #ef4444; background: #fff; padding: 1px 4px; border-radius: 2px; width: fit-content; }
-.gCase__sub { font-size: 6px; color: #bbf7d0; font-weight: 600; }
-
-.gCase--hades {
-  background: #451a03;
-}
-
-.gCase--elden {
-  background: #172554;
-}
-
-.gCase--monument {
-  background: #ec4899;
-}
 
 /* ============================================================
    RESPONSIVE DESIGN RULES

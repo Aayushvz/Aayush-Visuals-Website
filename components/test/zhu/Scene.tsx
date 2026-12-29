@@ -154,9 +154,9 @@ function Content({
   const markScale = phone ? Math.min(viewport.height * 0.15, viewport.width * 0.3) : Math.min(viewport.height * 0.3, viewport.width * 0.3);
   return (
     <>
-      <Backdrop reduced={reduced} />
+      <Backdrop moving={ready && !reduced} />
       <CameraRig scroll={scroll} />
-      <NameType fontSize={fontSize} maxWidth={maxWidth} scroll={scroll} onReady={nameIn} entered={entered && ready} />
+      <NameType fontSize={fontSize} maxWidth={maxWidth} scroll={scroll} onReady={nameIn} />
       <Mark scale={markScale} reduced={reduced} entered={entered && ready} scroll={scroll} warmWhen={named} onWarm={warmed} />
       <ReadyGate armed={named && warm} onReady={allIn} />
       {ready && <Roles scroll={scroll} />}
@@ -212,7 +212,7 @@ export default function Scene({
           sits in, shifting as it turns - as the reference's does - rather
           than a fixed paint that fights it. */}
       <LiveEnvironment resolution={128} live={!reduced}>
-        <Backdrop reduced={reduced} />
+        <Backdrop moving={shown && !reduced} />
         <Lightformer form="rect" intensity={1.6} position={[0, 4, 3]} scale={[8, 1.5, 1]} color="#ffffff" />
       </LiveEnvironment>
       <Content reduced={reduced} entered={entered} scroll={scroll} onReady={show} />

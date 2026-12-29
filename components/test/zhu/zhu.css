@@ -1,5 +1,16 @@
 /* /test/zhu - all selectors prefixed zh */
 
+/* The letters of "aayush visuals" and nothing else, 1 KB of Aeonik kept in
+   the stylesheet: the name is right from the first paint, on the page and in
+   the 3D scene (NameType), without waiting for the whole typeface.
+   pyftsubset aeonik-regular.woff2 --text=aayushvil --layout-features=kern */
+@font-face {
+  font-family: "Aeonik Name";
+  font-weight: 400;
+  src: url(data:font/woff2;base64,d09GMgABAAAAAAPMAA4AAAAABxwAAAN4AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhwbgVYcKgZgAFwRCAqENINSATYCJAMkCxQABCAFgkQHIBuzBUAehXGzE5dQXI3mKFsWPtMjqN8v63k/G2KJ5aNTcezAkQNSLOSqkDIoJJDCcwvCHAlzcu/5UJ79m5m0zU8WZtouhHRh3j6oM+QbfQKcAvif/2seVtCBRgkfnR4fnmBbra2wdW9UNMAZjtYi/40ycDzUPU+tYX2xogqH/6sAnQASilAjeDyCgHZeJHQ+I68EJgeNI30wwQFZAQGx3zrUBx4ECByKR/CoBhw4MZ0KD/nTTzjOXysLVvk7wFHIby3c8/IMlBCmZdQIbMRwOATBY1T/HJRD72X24UfZRcDVRbKOpVT4ND9VABYkTawjLqRyChVjHMYAdGWhvABJGk2mEzmKBBUvvSOA+E8fwBgGEoB2EEMAAE4W6Maj1Bp16jFszGRWAFs6VtDRHylbr7/28ssuQV5rmwpMAW2AftAObsFPQBOA9DbemD3WbtXJcUEDGotjCJdPLrdIU4tp9Q4xrCnlypBwt3YuqFLuKKOiqT9aTz3eVJHamcUM2ksi3V3veHqDqdd94S2ZdieWiFSoFzmhfNNth85pt5cm7ty5ITnBSivCZtep38o3B/W3b19HuZK0vtpOhbLsNSbSqY5lUi1WTqUKoZrOrmbHjiOCQMQFVxsctXVWObnB4WvUMcsDpW2F6fkdxS2rPaWUyDh9WsiYzOcMGWqauuoqH3l7DG/aPFTqc1KbW1qQjMXFYP+Ek2xbmCmnwubmMkV+kC3myOFxGH97bGtbuvwuyP9lRN7v3w/Gr5zzouMjUgI8XZTAZ8kag32UFCyll/tEVg0YVPlyZqpWq/vt6fDw1bcUTZljvj5En17tHdUyUY1i7xv/M4XU6OzO6t7MfJqclFHwSeAaFeu2rt1adupfM6obG7es2VL+2uB8cpVnU2623eTzbRsvBwABArqm1ozqTeP+8QV7CfVT53SA39Wt5v8XKBJfy6aDFhQQUPzNUUDrHsB1E0DwDtpSD4qSE+8kiXLOuHMm4wt8kq/weKMU75QQ0KaCRi09AhkFrmxRhSFNUwCLQJMJI3kyZaJCZiRtMsfJWlnFwYHdqDm5YkmjId3cpOjRr18vN436tHCTo18rN3laNWrRJIEd0WqIGz/N/LmRhAkXJVmrfn06dZO1ajeqJ0M9XIiw8W2sUrnKFYj1GBPc+3f13JAybsiwY1NwE3/0mBmG7XKZOAAA) format("woff2");
+  unicode-range: U+61, U+68, U+69, U+6C, U+73, U+75, U+76, U+79;
+}
+
 .zh {
   --zh-page: #f4e5de;
   --zh-ink: #ece6f5;
@@ -39,38 +50,89 @@
   overflow: hidden;
   border-radius: 24px;
   isolation: isolate;
+  container: zh / size; /* what is inside is sized off the frame, like the 3D scene */
   color: var(--zh-ink);
   font-family: var(--font-aeonik), "General Sans", system-ui, sans-serif;
 }
 
-.zh-poster,
 .zh-canvas {
   position: absolute !important;
   inset: 0;
   width: 100% !important;
   height: 100% !important;
 }
-.zh-poster {
-  z-index: 0;
-  background:
-    radial-gradient(60% 70% at 70% 45%, rgba(255, 61, 139, 0.55), transparent 70%),
-    radial-gradient(70% 80% at 20% 60%, #7c3aed, transparent 75%),
-    linear-gradient(120deg, #1e0b4f, #4c1d95 45%, #a78bfa);
+
+/* ---------- the opening frame (FirstPicture) ---------- */
+/* The scene's own rules (Scene.tsx, NameType.tsx): letters 0.32 of the
+   frame's height but never past 84% of its width, the logo 0.3 of whichever
+   is shorter. 3.05 is the width of "aayush" in ems. */
+.zh-first,
+.zh-tag {
+  --zh-type: min(32cqh, calc(84cqw / 3.05));
+  --zh-logo: min(30cqh, 30cqw);
 }
+@container zh (max-aspect-ratio: 1/1) {
+  .zh-first,
+  .zh-tag {
+    --zh-type: min(20cqh, calc(72cqw / 3.05));
+    --zh-logo: min(15cqh, 30cqw);
+  }
+}
+.zh-first {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* the same backdrop at 60px wide, for the moment before it arrives */
+  background: #1e0b4f url(data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAAAQCACdASo8ABkAPok2lUglIyIhO/bYAKARCWYAtvsNjofQwt2vxpT7HSFt9CnUz/TuEnCzo13lKujVzP16esyvilRJP6rcGzBgAP73uLKoIXjjmFUalx/3B+ibu9iuCQmNQZN6c5hkZXEaH6szWs1f3kxntxpm6XUjYVMXegmuLCt+tM+Ei/VC+T7lGVJ3nY3pPhUFaGpjliELRKJoqHophdvYJ0MkdqrCeF8AkjC4FRAs+GjZtMx+ihOiCcjssbbDfr+0Joy6FOtIAAA=) center / cover;
+}
+/* the live scene has covered it */
+.zh-first.is-gone { visibility: hidden; }
+.zh-first__back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.zh-first__name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 0.9 * var(--zh-type));
+  font-family: "Aeonik Name", var(--font-aeonik), system-ui, sans-serif;
+  font-size: var(--zh-type);
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
+  opacity: var(--zh-name-o, 1);
+}
+/* the photograph is 1.6 x 1.2 of the logo's height */
+.zh-first__mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(1.6 * var(--zh-logo));
+  height: calc(1.2 * var(--zh-logo));
+  max-width: none;
+  translate: -50% -50%;
+}
+
 .zh-canvas { z-index: 1; touch-action: pan-y; opacity: 0; transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
 /* shown only once the lit scene and the name are ready (Scene's ReadyGate) */
 .zh-canvas.is-ready { opacity: 1; }
 
 /* ---------- tagline ---------- */
-/* sits just above the name; --zh-name-top comes from NameType. Hidden
-   until the canvas has faded in (or the no-WebGL fallback shows), then its
-   opacity follows the scroll through --zh-tag-o */
+/* sits just above the name's ascenders. Its opacity follows the scroll
+   through --zh-tag-o; the loader fades it in (lib/ascii/inline.ts) */
 .zh-tag {
   position: absolute;
   z-index: 2;
   left: 0;
   right: 0;
-  top: calc(var(--zh-name-top, 30%) - 1.5em);
+  --zh-name-top: calc(50cqh - 0.79 * var(--zh-type));
+  top: calc(var(--zh-name-top) - 1.5em);
   margin: 0;
   text-align: center;
   font-family: var(--font-aeonik), system-ui, sans-serif;
@@ -79,18 +141,8 @@
   letter-spacing: 0.01em;
   color: rgba(236, 230, 245, 0.78);
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-/* and only once the hero has come in: after the mark and the name */
-.zh-frame.is-entered .zh-canvas.is-ready ~ .zh-tag,
-.zh-frame.is-entered .zh-fallback ~ .zh-tag {
   opacity: var(--zh-tag-o, 1);
-  /* a one-off entrance (not a transition delay, which would also lag the
-     scroll fade) */
-  animation: zh-tag-in 0.7s 1.1s backwards;
 }
-@keyframes zh-tag-in { from { opacity: 0; } }
 .zh-tag__role {
   display: inline-block;
   color: #ffffff;
@@ -154,30 +206,6 @@
 .zh-scroll i.is-active { width: 36px; background: var(--zh-ink); }
 .zh-scroll i:nth-child(2) { width: 58px; }
 
-/* ---------- no-WebGL fallback ---------- */
-.zh-fallback {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
-.zh-fallback__name {
-  grid-area: 1 / 1;
-  font-size: clamp(64px, 15vw, 260px);
-  font-weight: 400;
-  line-height: 0.86;
-  letter-spacing: -0.02em;
-  text-align: center;
-}
-.zh-fallback__mark {
-  grid-area: 1 / 1;
-  width: clamp(140px, 22vw, 380px);
-  height: auto;
-  color: #c4b5fd;
-  rotate: -4deg;
-}
-
 .zh-sr {
   position: absolute;
   width: 1px;
@@ -199,7 +227,7 @@
   .zh--embedded { --zh-pin: 450px !important; }
   /* the mark stands tall on a phone and its top swings up past the name
      as it turns, so the tagline sits higher to stay clear of it */
-  .zh-tag { top: calc(var(--zh-name-top, 30%) - 3.1em); }
+  .zh-tag { top: calc(var(--zh-name-top) - 3.1em); }
   .zh-pin { padding: 10px; }
   .zh-frame { height: calc(100vh - 20px); border-radius: 20px; }
   /* the reference's phone view: logo top-left, a compact pill beside it */
