@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { lockScroll } from "@/lib/scrollLock";
 import { markOutline } from "@/components/test/zhu/markGeometry";
-import { SEEN_KEY, SILENT_ROUTES, type Show, type Sides } from "@/lib/ascii/shared";
+import { EASE_LIFT, HOME, OPENS_ITSELF, RUN, SEEN_KEY, SILENT_ROUTES, type Show, type Sides } from "@/lib/ascii/shared";
 
 /*
   Full-screen entrance preloader, mounted once in the root layout so it runs
@@ -13,8 +13,6 @@ import { SEEN_KEY, SILENT_ROUTES, type Show, type Sides } from "@/lib/ascii/shar
   One small word in the middle: "Aayush", said in a run of scripts (Hindi,
   Japanese, Korean, Tamil, Bengali, Russian, Chinese), landing back
   on the Latin; then the slash-and-dot logo, flat, and the sheet lifts away.
-  On the homepage it waits (briefly) for the 3D hero to report its lit scene
-  is up ("zh:ready") before lifting, so it never opens onto a blank canvas.
 
   That is for the first page someone opens. Reloading, or landing on another
   page in the same tab, only shows the logo and the ASCII sides for a moment:
@@ -32,8 +30,10 @@ import { SEEN_KEY, SILENT_ROUTES, type Show, type Sides } from "@/lib/ascii/shar
 
   An inline script plays all of that while the page is still being parsed and
   this component is still on its way (lib/ascii/inline.ts; timings in
-  lib/ascii/shared.ts). What is left to do here is the ending: once the run is
-  over and the page is up, clear the sides and lift the sheet.
+  lib/ascii/shared.ts). On the main pages it plays the ending too, and what is
+  left here is to hold the scroll until then and take the sheet out of the
+  page. On the others the ending is played here, because it waits for React:
+  once the run is over and the page is up, clear the sides and lift the sheet.
 
   Everything else that moves is opacity and transform on WAAPI, so it runs on the
   compositor while the page underneath is still hydrating.
@@ -57,17 +57,9 @@ const NAMES = [
   "aayush",
 ];
 
-/* timing, ms. The hero gets this long past the run, and past the page being
-   up, to report ready before we open */
-const READY_GRACE = 1500;
-/* the ASCII sides start clearing this long before the sheet moves; the lift
-   eases in slowly, so they are gone by the time it is really travelling */
-const SIDES_LEAD = 180;
-const LIFT = 600;
+/* timing, ms, with reduced motion; the rest is in lib/ascii/shared.ts */
 const REDUCED_HOLD = 700;
 const REDUCED_FADE = 300;
-
-const EASE_INOUT = "cubic-bezier(0.76, 0, 0.24, 1)";
 
 /* the slash-and-dot, flat, from the same measured outline as the 3D mark */
 function Mark({ className, gradient }: { className?: string; gradient: boolean }) {
@@ -107,12 +99,21 @@ export default function Preloader() {
     SILENT_ROUTES.some((r) => pathname === r || pathname?.startsWith(`${r}/`)),
   );
 
+  /* both are in globals.css. The first has to go before anything measures the
+     page; the second once what it stands in for has played, out of sight */
+  useLayoutEffect(() => {
+    const page = document.documentElement.classList;
+    page.remove("ldr-early");
+    const t = window.setTimeout(() => page.remove("ldr-first"), 1200);
+    return () => clearTimeout(t);
+  }, []);
+
   useEffect(() => {
     if (silent) return;
     const root = rootRef.current;
     if (!root) return;
 
-    const W = window as Window & { __preloaderDone?: boolean; __zhReady?: boolean; __ldrSides?: Sides; __ldrShow?: Show };
+    const W = window as Window & { __preloaderDone?: boolean; __ldrSides?: Sides; __ldrShow?: Show };
     const unlockScroll = lockScroll();
     const timers: number[] = [];
     let sheet: Animation | null = null;
@@ -123,7 +124,7 @@ export default function Preloader() {
 
     /* the page is being revealed: the heroes start their intros now */
     const announce = () => {
-      if (announced) return;
+      if (announced || W.__preloaderDone) return;
       announced = true;
       /* marked once it has actually been seen, not when it starts: in dev the
          effect runs twice, and the second run would skip the first visit */
@@ -172,6 +173,24 @@ export default function Preloader() {
       };
     }
 
+    /* it opens itself: hold the scroll until it does */
+    const show = W.__ldrShow;
+    if (show && (pathname === HOME || OPENS_ITSELF.some((r) => pathname === r || pathname?.startsWith(`${r}/`)))) {
+      let gone = false;
+      show.end.then(() => {
+        if (gone) return;
+        /* the animations were not there to be had */
+        if (!show.opens) return finish();
+        show.opens.then(unlockScroll);
+        show.gone?.then(() => !gone && finish());
+      });
+      return () => {
+        gone = true;
+        timers.forEach(clearTimeout);
+        unlockScroll();
+      };
+    }
+
     /* the sheet lifts away */
     const lift = () => {
       if (finished) return;
@@ -180,34 +199,20 @@ export default function Preloader() {
       unlockScroll();
       root.style.pointerEvents = "none";
       sheet = root.animate([{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }], {
-        duration: LIFT,
-        easing: EASE_INOUT,
+        duration: RUN.lift,
+        easing: EASE_LIFT,
         fill: "forwards",
       });
       sheet.onfinish = finish;
       /* a background tab can stall the animation clock; the timer can't be */
-      timers.push(window.setTimeout(finish, LIFT + 60));
+      timers.push(window.setTimeout(finish, RUN.lift + 60));
     };
 
     /* the sides clear first, and the sheet follows them out */
     const leave = () => {
       if (!sides) return lift();
       sides.exit();
-      timers.push(window.setTimeout(lift, SIDES_LEAD));
-    };
-
-    /* on the homepage, lift only once the 3D hero is lit (or after a grace) */
-    const liftWhenReady = () => {
-      if (!document.querySelector(".zh-frame") || W.__zhReady) return leave();
-      let gone = false;
-      const go = () => {
-        window.removeEventListener("zh:ready", go);
-        if (gone) return;
-        gone = true;
-        leave();
-      };
-      window.addEventListener("zh:ready", go);
-      timers.push(window.setTimeout(go, READY_GRACE));
+      timers.push(window.setTimeout(lift, RUN.clear));
     };
 
     /* The run is usually long over. A background tab never starts it at all,
@@ -216,9 +221,9 @@ export default function Preloader() {
     const begin = () => {
       if (begun || finished) return;
       begun = true;
-      liftWhenReady();
+      leave();
     };
-    (W.__ldrShow?.end ?? Promise.resolve()).then(begin);
+    (show?.end ?? Promise.resolve()).then(begin);
     timers.push(window.setTimeout(begin, 2600));
 
     /* the sides are left running: they were started once, by the page, and
@@ -229,12 +234,12 @@ export default function Preloader() {
       sheet?.cancel();
       unlockScroll();
     };
-  }, [silent]);
+  }, [silent, pathname]);
 
   if (silent || done) return null;
 
   return (
-    <div ref={rootRef} className={`preloader ldr ldr--${light ? "light" : "dark"}`} aria-hidden role="presentation">
+    <div ref={rootRef} className={`preloader ldr ldr--${light ? "light" : "dark"}`} aria-hidden role="presentation" suppressHydrationWarning>
       {/* written as raw HTML so that React leaves the canvases alone: they are
           drawn on and handed to a worker before hydration gets here */}
       <div className="ldr__sides" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: '<canvas class="ldr__ascii"></canvas><canvas class="ldr__ascii"></canvas>' }} />

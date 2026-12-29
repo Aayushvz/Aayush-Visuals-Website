@@ -28,6 +28,7 @@ import JsonLd from "@/components/JsonLd";
 import "./globals.css";
 
 const archivo = Archivo({
+  preload: false,
   subsets: ["latin"],
   axes: ["wdth"],
   variable: "--font-archivo",
@@ -35,6 +36,7 @@ const archivo = Archivo({
 });
 
 const instrumentSerif = Instrument_Serif({
+  preload: false,
   subsets: ["latin"],
   weight: "400",
   style: ["normal", "italic"],
@@ -43,17 +45,17 @@ const instrumentSerif = Instrument_Serif({
 });
 
 /*
-  PRELOADING. A next/font family declared here is preloaded on EVERY route,
-  because this is the root layout. Before, that was 15 font files (544 KB)
-  fetched at top priority on every page, competing with the hero's script on
-  slow connections and holding up document.fonts.ready, which the hero's
-  name (and so the loader) waits on.
+  PRELOADING. None of these is preloaded. A next/font family declared here
+  would be, on EVERY route, all of its weights, because this is the root
+  layout: that was 15 files (544 KB) once and 8 (290 KB) after that, at top
+  priority, of which a first screen draws with three or four. On a phone they
+  came in ahead of the pictures and the script of the page they are for.
 
-  So only the faces the main pages draw with stay preloaded: Aeonik (the
-  interface face), Archivo and Instrument Serif. The families below that are
-  only used by one tool or one page set `preload: false`: their @font-face
-  is still declared everywhere, and the browser fetches the file the moment
-  a glyph in that face is actually drawn, so those pages look the same.
+  Without it the browser fetches a face as soon as something on the page is
+  set in it, which is known from the HTML and the stylesheet, before any
+  script. The words that can't wait even for that carry their own letters
+  (Aeonik Word in globals.css for the loader, Aeonik Name in zhu.css for the
+  hero), and the loader is over the page while the rest arrives.
 
   Cinzel Decorative was removed: --font-cinzel-dec was used nowhere.
 */
@@ -112,8 +114,7 @@ const inter = Inter({
 });
 
 // General Sans self-hosted (was a render-blocking fontshare.com <link>).
-// next/font inlines the @font-face, preloads the files, and adds a size-
-// adjusted fallback so there's no layout shift or third-party round-trip.
+// next/font inlines the @font-face and adds a size-adjusted fallback so there's no layout shift or third-party round-trip.
 const generalSans = localFont({
   variable: "--font-general",
   display: "swap",
@@ -157,6 +158,7 @@ const generalSans = localFont({
   lockup, so shipping Aeonik's would be 73KB nothing asks for.
 */
 const aeonik = localFont({
+  preload: false,
   variable: "--font-aeonik",
   display: "swap",
   fallback: ["General Sans", "system-ui", "sans-serif"],

@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
-import { restViewport, smooth, type ScrollState } from "./scroll";
+import { useFrame } from "@react-three/fiber";
+import { smooth, type ScrollState } from "./scroll";
+import type { Show } from "@/lib/ascii/shared";
 import * as THREE from "three";
 
 /*
   "aayush / visuals" drawn INTO the 3D scene, so the glass mark can refract
-  it. Painted to a canvas texture with the page's own Aeonik (read off the
-  next/font CSS variable once fonts are ready), then mapped to a plane at
-  z = 0.
+  it. Painted to a canvas texture in "Aeonik Name" (zhu.css: just these
+  letters, already in the stylesheet), then mapped to a plane at z = 0.
 
   alphaTest means only the letters write depth: the mark, which straddles
   this plane, is hidden behind letters and shows through the gaps, which is
@@ -50,10 +50,7 @@ function paint(family: string) {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   /* `size` and `widest` are canvas px; the caller turns them into world units */
-  /* the top of the first line's ascenders, as a fraction of the canvas
-     height - lets the page place things just above the name */
-  const topFrac = (H - (asc + lead)) / 2 / H;
-  return { tex, aspect: H / W, size, widest, W, topFrac };
+  return { tex, aspect: H / W, size, widest, W };
 }
 
 /*
@@ -67,28 +64,24 @@ export default function NameType({
   maxWidth,
   scroll,
   onReady,
-  entered = true,
 }: {
   fontSize: number;
   maxWidth: number;
   scroll: React.MutableRefObject<ScrollState>;
   /* called once the name is painted in the real font */
   onReady?: () => void;
-  /* the hero has come in: the name fades in a beat after the mark has
-     risen out of the loader, so the loader's last frame is the mark alone */
-  entered?: boolean;
 }) {
   const mat = useRef<THREE.MeshBasicMaterial>(null);
-  const enteredAt = useRef<number | null>(null);
-  /* fades out over p 0.2 -> 0.4 as the camera swings away. alphaTest scales
+  /* Fades in a beat after the loader lifts, by the same clock as the one on
+     the page under the canvas; it is simply there when there was no loader.
+     Fades out over p 0.2 -> 0.4 as the camera swings away. alphaTest scales
      with the fade, so the letters keep writing depth (the weave) while they
      are visible, and the plane drops out entirely once gone */
-  useFrame((state) => {
+  useFrame(() => {
     const m = mat.current;
     if (!m) return;
-    const now = state.clock.elapsedTime;
-    if (entered && enteredAt.current === null) enteredAt.current = now;
-    const intro = enteredAt.current === null ? 0 : smooth(now - enteredAt.current, 0.55, 1.35);
+    const at = (window as Window & { __ldrShow?: Show }).__ldrShow?.nameAt;
+    const intro = at === undefined ? 1 : smooth(performance.now() - at, 0, 800);
     const o = intro * (1 - smooth(scroll.current.p, 0.2, 0.4));
     m.opacity = o;
     m.alphaTest = 0.5 * o;
@@ -98,11 +91,11 @@ export default function NameType({
 
   useEffect(() => {
     let alive = true;
-    document.fonts.ready.then(() => {
-      if (!alive) return;
-      const v = getComputedStyle(document.documentElement).getPropertyValue("--font-aeonik").trim();
-      setFamily(v || "system-ui, sans-serif");
-    });
+    const own = '"Aeonik Name"';
+    document.fonts.load(`400 100px ${own}`, LINES.join("")).then(
+      () => alive && setFamily(`${own}, system-ui, sans-serif`),
+      () => alive && setFamily("system-ui, sans-serif"),
+    );
     return () => {
       alive = false;
     };
@@ -121,20 +114,6 @@ export default function NameType({
     const lineW = (painted.widest * w) / painted.W;
     if (lineW > maxWidth) w *= maxWidth / lineW;
   }
-
-  /* publish the name's top edge, in px from the frame's top at the resting
-     camera, as --zh-name-top on the frame: the DOM tagline above the name
-     (ZhuHero) is placed from it */
-  const { size, gl } = useThree();
-  const viewport = restViewport(size);
-  useEffect(() => {
-    if (!painted) return;
-    const planeH = w * painted.aspect;
-    const yTop = planeH * (0.5 - painted.topFrac);
-    const px = ((viewport.height / 2 - yTop) / viewport.height) * size.height;
-    const frame = gl.domElement.closest(".zh-frame") as HTMLElement | null;
-    frame?.style.setProperty("--zh-name-top", `${px.toFixed(1)}px`);
-  }, [painted, w, viewport.height, size.height, gl]);
 
   if (!painted) return null;
   return (

@@ -30,6 +30,7 @@ const frag = /* glsl */ `
   varying vec3 vWorld;
   uniform float uTime;
   uniform vec2 uMouse;
+  uniform float uGrain;
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) {
@@ -81,24 +82,26 @@ const frag = /* glsl */ `
     /* deeper toward top and bottom */
     col = mix(col, indigo * 0.85, smoothstep(0.35, 0.9, abs(y)) * 0.55);
 
-    col += (hash(gl_FragCoord.xy + fract(t * 7.0)) - 0.5) * 0.035;
+    col += (hash(gl_FragCoord.xy + fract(t * 7.0)) - 0.5) * 0.035 * uGrain;
     gl_FragColor = vec4(col, 1.0);
   }
 `;
 
-export default function Backdrop({ reduced }: { reduced: boolean }) {
+/* `moving` is false until the scene shows, so it starts from the very frame in
+   the still underneath it (FirstPicture) */
+export default function Backdrop({ moving }: { moving: boolean }) {
   const mat = useRef<THREE.ShaderMaterial>(null);
-  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uMouse: { value: new THREE.Vector2(0, 0) } }), []);
+  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uMouse: { value: new THREE.Vector2(0, 0) }, uGrain: { value: 1 } }), []);
 
   useFrame((state, dt) => {
     const m = mat.current;
     if (!m) return;
-    if (!reduced) m.uniforms.uTime.value += dt;
-    m.uniforms.uMouse.value.lerp(state.pointer, reduced ? 1 : 0.04);
+    if (moving) m.uniforms.uTime.value += dt;
+    m.uniforms.uMouse.value.lerp(state.pointer, moving ? 0.04 : 0);
   });
 
   return (
-    <mesh renderOrder={-1}>
+    <mesh name="backdrop" renderOrder={-1}>
       <sphereGeometry args={[40, 48, 32]} />
       <shaderMaterial
         ref={mat}

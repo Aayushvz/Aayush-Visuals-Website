@@ -6,7 +6,7 @@ import { useFBO } from "@react-three/drei";
 import { warmPMREM } from "@/lib/three/warm";
 import * as THREE from "three";
 import { markOutline } from "./markGeometry";
-import { RISE, type ScrollState } from "./scroll";
+import { RISE, restViewport, type ScrollState } from "./scroll";
 
 /*
   Aayush's mark in 3D: the slanted bar and the dot, extruded with soft
@@ -243,7 +243,7 @@ export default function Mark({
   onWarm?: () => void;
 }) {
   const { barGeo, dotGeo, dot } = useMarkGeometry();
-  const { gl, scene, camera } = useThree();
+  const { gl, scene, camera, size } = useThree();
   const fbo = useFBO({ samples: 4 });
 
   /*
@@ -377,12 +377,40 @@ export default function Mark({
     [],
   );
 
-  /* dev only: force the glass state, and count hover hits, for QA */
+  /* dev only: force the glass state, count hover hits, and photograph the
+     opening frame for the stills under the canvas (scripts/hero-still.mjs) */
   const forced = useRef<number | null>(null);
   const hits = useRef(0);
   if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
-    const w = window as Window & { __zh?: { glass: (v: number | null) => void; hits: () => number } };
-    w.__zh = { glass: (v) => (forced.current = v), hits: () => hits.current };
+    const still = (what: "mark" | "backdrop") => {
+      spinG.current?.quaternion.identity();
+      barG.current?.rotation.copy(BASE);
+      dotG.current?.rotation.copy(BASE);
+      root.current?.position.setY(0);
+      root.current?.scale.set(scale, scale, scale * 0.02);
+      const hidden: THREE.Object3D[] = [];
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh || !m.visible) return;
+        if (what === "mark" ? m.material === satin : m.name === "backdrop") return;
+        m.visible = false;
+        hidden.push(m);
+      });
+      const back = scene.getObjectByName("backdrop") as THREE.Mesh | undefined;
+      const grain = (back?.material as THREE.ShaderMaterial | undefined)?.uniforms;
+      if (grain) {
+        grain.uGrain.value = 0;
+        if (what === "backdrop") grain.uTime.value = 0;
+      }
+      gl.setClearColor(0, 0);
+      gl.render(scene, camera);
+      const url = gl.domElement.toDataURL("image/png");
+      hidden.forEach((m) => (m.visible = true));
+      if (grain) grain.uGrain.value = 1;
+      return { url, scale: (scale / restViewport(size).height) * gl.domElement.height };
+    };
+    const w = window as Window & { __zh?: { glass: (v: number | null) => void; hits: () => number; still: typeof still } };
+    w.__zh = { glass: (v) => (forced.current = v), hits: () => hits.current, still };
   }
 
   /* priority 1: this frame callback takes over rendering */
@@ -445,7 +473,7 @@ export default function Mark({
       r.scale.set(scale, scale, scale * depthScale.current);
       /* rides up with the camera over the pin, so it stays centred */
       rise.current += (scroll.current.p * RISE - rise.current) * Math.min(1, dt * 10);
-      r.position.y = rise.current + (reduced ? 0 : Math.sin((t / 8) * Math.PI * 2) * 0.04);
+      r.position.y = rise.current + (reduced || enteredAt.current === null ? 0 : Math.sin(((t - enteredAt.current) / 8) * Math.PI * 2) * 0.04);
     }
     barG.current?.rotation.set(BASE.x + barS.current.x, BASE.y + barS.current.y, BASE.z);
     dotG.current?.rotation.set(BASE.x + dotS.current.x, BASE.y + dotS.current.y, BASE.z);

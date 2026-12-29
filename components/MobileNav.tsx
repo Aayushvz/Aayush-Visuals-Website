@@ -60,7 +60,7 @@ export default function MobileNav({
   const onContact = isCurrent("/contact", pathname);
   /* the collapsed pill takes the tone of whatever it is over, exactly as the
      desktop bar does; the expanded sheet stays dark on purpose */
-  const tone = useSurfaceTone(barRef);
+  const tone = useSurfaceTone(barRef, pathname);
   const [open, setOpen] = useState(false);
   const router = useRouter();
   useEffect(() => {
