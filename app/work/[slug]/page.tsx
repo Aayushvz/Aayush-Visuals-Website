@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { articleFor } from "@/app/articles/articles.data";
 import { PROJECTS } from "@/components/projects/projectData";
 import CaseStudyPage from "@/components/projects/case/CaseStudyPage";
 import JsonLd from "@/components/JsonLd";
@@ -42,10 +43,15 @@ export default async function ProjectPage({
   const project = PROJECTS.find((p) => p.id === slug);
   if (!project) notFound();
 
+  const article = articleFor(project.id);
+
   return (
     <>
       <JsonLd graph={caseStudySchema(project)} />
-      <CaseStudyPage project={project} />
+      <CaseStudyPage
+        project={project}
+        article={article && { title: article.title, href: `/articles/${article.slug}` }}
+      />
     </>
   );
 }

@@ -1,0 +1,211 @@
+/* The articles: one column to read, on cream, like the hiring page. */
+
+.art {
+  padding: clamp(120px, 20vh, 210px) var(--page-rail-inset) clamp(72px, 12vh, 140px);
+  color: var(--ink);
+}
+
+.art :where(h1, h2, p, ul, figure) {
+  margin: 0;
+}
+
+.art ul {
+  padding: 0;
+}
+
+.art a:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 3px;
+}
+
+.art__head {
+  display: grid;
+  gap: clamp(20px, 2.6vw, 34px);
+}
+
+.art .art__title {
+  max-width: 17em;
+  font-size: clamp(36px, 5.6vw, 80px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.art .art__title--list {
+  font-size: clamp(44px, 8vw, 116px);
+  line-height: 0.95;
+}
+
+.art__dot {
+  color: var(--purple);
+}
+
+.art__lead {
+  max-width: 34em;
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.5;
+}
+
+.art__by {
+  color: #4a4744;
+}
+
+/* ---- the list ---- */
+
+.art__list {
+  margin-top: clamp(52px, 8vh, 96px);
+  list-style: none;
+}
+
+.art__row {
+  display: grid;
+  gap: 12px clamp(24px, 4vw, 64px);
+  padding: clamp(24px, 3vw, 40px) 0;
+  border-top: 1px solid var(--ink-soft);
+  color: inherit;
+  text-decoration: none;
+}
+
+.art__row h2 {
+  font-size: clamp(24px, 2.5vw, 36px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  transition: color var(--dur-hover) var(--ease-quint);
+}
+
+.art__row p {
+  max-width: 36em;
+  line-height: 1.55;
+  color: #4a4744;
+}
+
+.art__row time {
+  font-size: 14px;
+  color: #5c5853;
+}
+
+@media (hover: hover) {
+  .art__row:hover h2 {
+    color: var(--purple-mid);
+  }
+}
+
+/* ---- one article ---- */
+
+.art__body {
+  margin-top: clamp(44px, 7vh, 84px);
+  font-size: clamp(17px, 1.3vw, 19px);
+  line-height: 1.65;
+}
+
+.art__body > * {
+  max-width: 36em;
+}
+
+.art__body > * + * {
+  margin-top: 1.15em;
+}
+
+.art__body > h2,
+.art__more h2 {
+  font-size: clamp(25px, 2.4vw, 34px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.art__body > h2 {
+  max-width: 22em;
+  margin-top: 2em;
+}
+
+.art__body > h2 + * {
+  margin-top: 0.8em;
+}
+
+.art__body p,
+.art__body li {
+  text-wrap: pretty;
+}
+
+.art__body ul {
+  display: grid;
+  gap: 0.55em;
+  padding-left: 1.2em;
+}
+
+.art__body li::marker {
+  color: var(--purple);
+}
+
+.art__by a,
+.art__body a,
+.art__more a {
+  color: var(--purple-mid);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.art__by a:hover,
+.art__body a:hover,
+.art__more a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.art__body figure {
+  max-width: 1000px;
+  margin-block: clamp(32px, 5vh, 56px);
+}
+
+.art__body img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.art__body figcaption {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #5c5853;
+}
+
+.art__more {
+  margin-top: clamp(64px, 10vh, 120px);
+  padding-top: clamp(24px, 3vw, 40px);
+  border-top: 1px solid var(--ink-soft);
+}
+
+.art__more ul {
+  display: grid;
+  gap: 4px;
+  margin-top: 18px;
+  list-style: none;
+}
+
+.art__more a {
+  display: inline-block;
+  padding: 7px 0;
+  font-size: 18px;
+}
+
+@media (min-width: 900px) {
+  .art__row {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  }
+
+  .art__row h2 {
+    grid-row: span 2;
+  }
+
+  /* the text starts where the hiring page's does, a little in from the title */
+  .art__body {
+    margin-left: clamp(0px, 16vw, 300px);
+  }
+}

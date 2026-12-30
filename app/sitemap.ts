@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { ARTICLES } from "@/app/articles/articles.data";
 import { PROJECTS } from "@/components/projects/projectData";
 import { SITE_URL } from "@/lib/site";
 
@@ -13,7 +14,7 @@ import { SITE_URL } from "@/lib/site";
   found in image search.
 */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/hire", "/work", "/about", "/contact", "/playground", "/contract", "/cricket", "/frog"];
+  const pages = ["", "/hire", "/work", "/articles", "/about", "/contact", "/playground", "/contract", "/cricket", "/frog"];
 
   return [
     ...pages.map((path) => ({
@@ -24,5 +25,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/work/${p.id}`,
       images: [`${SITE_URL}${p.cover}`],
     })),
+    ...ARTICLES.map((a) => ({ url: `${SITE_URL}/articles/${a.slug}` })),
   ];
 }

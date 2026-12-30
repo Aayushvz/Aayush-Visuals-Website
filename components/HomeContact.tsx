@@ -48,6 +48,10 @@ export default function HomeContact() {
             <PageLink href="/hire" style={{ color: "#fff", textDecoration: "underline", textUnderlineOffset: "4px" }}>
               what you can hire me for
             </PageLink>
+            . I also write about{" "}
+            <PageLink href="/articles" style={{ color: "#fff", textDecoration: "underline", textUnderlineOffset: "4px" }}>
+              how I design
+            </PageLink>
             .
           </p>
 

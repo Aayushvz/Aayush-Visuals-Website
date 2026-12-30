@@ -22,7 +22,7 @@ export const HOME = "/";
 /* So do these: their first screen is in the page as well. They give their
    fonts and their picture up to `WAITS` ms to come in after the run; the sheet
    covers what comes in just after that. Any other page lifts once React is up. */
-export const OPENS_ITSELF = ["/about", "/work", "/contact", "/hire"];
+export const OPENS_ITSELF = ["/about", "/work", "/articles", "/contact", "/hire"];
 export const WAITS = 300;
 
 /* The run in the middle, ms: how long each word holds (the first, those

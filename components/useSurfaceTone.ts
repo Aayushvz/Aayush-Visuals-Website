@@ -37,7 +37,7 @@ type Tone = "dark" | "light" | "glass";
    from dark to light as the page wakes up */
 function opening(path: string): Tone {
   if (path === "/" || path === "/about" || path === "/playground") return "glass";
-  return path === "/work" || path.startsWith("/work/") || path === "/hire" ? "light" : "dark";
+  return /^\/(work|articles|hire)(\/|$)/.test(path) ? "light" : "dark";
 }
 
 export default function useSurfaceTone(ref: RefObject<HTMLElement | null>, path: string) {
