@@ -122,9 +122,9 @@
   text-decoration-color: rgba(31, 26, 20, 0.24);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
-  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  transition: color 0.2s ease;
 }
-.csoStage .dkLinks a:hover { color: var(--ink); text-decoration-color: currentColor; }
+.csoStage .dkLinks a:hover { color: var(--ink); }
 
 /* the walnut ledge, shared by the records and the books. The picture is
    82 units wide with a 76-unit board; things stand 17% down it. */

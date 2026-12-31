@@ -6,10 +6,14 @@ import PageLink from "./PageLink";
 /*
   The contact section at the foot of every page.
 
-  Simple on purpose: the ask on the left, the form on the right in one light
-  card, and a single playful moment - Shotsu, the site's mascot, drawn in CSS
-  as a 3D jelly, peeking over the top edge of the card as if it is waiting
-  to deliver the message.
+  The ask on the left, and on the right the form, on a pane of frosted glass
+  with two things standing behind it: Shotsu, the site's mascot, looking over
+  the top edge at whichever field is being filled in, and a paper plane, which
+  leaves when the message does.
+
+  Nothing is blurred by the browser. Whatever stands behind the pane is there
+  twice: clear in .hcs__room, which has a hole where the pane is, and already
+  blurred in .hcs__haze, which only exists inside it. The two move as one.
 */
 
 const EMAIL = "aayushvisuals@gmail.com";
@@ -19,6 +23,23 @@ const LINKS = [
   { label: "Behance", href: "https://www.behance.net/AAYUSHVISUALS" },
   { label: "GitHub", href: "https://github.com/Aayushvz" },
 ];
+
+function Plane({ soft }: { soft?: boolean }) {
+  return (
+    <span className="hcs__plane">
+      {/* sync: see app/hire/GlassObject.tsx */}
+      <img
+        src={soft ? "/contact/plane-soft.webp" : "/contact/plane.webp"}
+        alt=""
+        width={soft ? 90 : 720}
+        height={soft ? 90 : 720}
+        suppressHydrationWarning
+        loading="lazy"
+        decoding="sync"
+      />
+    </span>
+  );
+}
 
 export default function HomeContact() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -35,7 +56,7 @@ export default function HomeContact() {
   }, []);
 
   return (
-    <section className="hc hcs" id="contact" aria-labelledby="contact-heading">
+    <section className="hc hcs" id="contact" aria-labelledby="contact-heading" suppressHydrationWarning>
       <div className="hcs__inner">
         <div className="hcs__left">
           <h2 className="hcs__heading" id="contact-heading">
@@ -45,12 +66,12 @@ export default function HomeContact() {
             I&rsquo;m looking for full-time Product Design and UI/UX roles, and I take on
             freelance projects too. If your team is hiring, drop me a message. If you have
             a project, see{" "}
-            <PageLink href="/hire" style={{ color: "#fff", textDecoration: "underline", textUnderlineOffset: "4px" }}>
+            <PageLink href="/hire">
               what you can hire me for
             </PageLink>
             . I also write about{" "}
-            <PageLink href="/articles" style={{ color: "#fff", textDecoration: "underline", textUnderlineOffset: "4px" }}>
-              how I design
+            <PageLink href="/articles">
+              how&nbsp;I&nbsp;design
             </PageLink>
             .
           </p>
@@ -76,15 +97,22 @@ export default function HomeContact() {
           </ul>
         </div>
 
-        <div className="hcs__right">
-          {/* Shotsu, peeking over the card's edge */}
-          <div className="cbMascot hcs__mascot" aria-hidden>
-            <span className="cbMascot__ears" />
-            <span className="cbMascot__body">
-              <span className="cbMascot__eye cbMascot__eye--l" />
-              <span className="cbMascot__eye cbMascot__eye--r" />
-              <span className="cbMascot__shine" />
-            </span>
+        <div className="hcs__right" data-status={status}>
+          <div className="hcs__room" aria-hidden>
+            <Plane />
+            <div className="cbMascot hcs__mascot">
+              <span className="cbMascot__ears" />
+              <span className="cbMascot__body">
+                <span className="cbMascot__eye cbMascot__eye--l" />
+                <span className="cbMascot__eye cbMascot__eye--r" />
+                <span className="cbMascot__shine" />
+              </span>
+            </div>
+          </div>
+
+          <div className="hcs__haze" aria-hidden>
+            <Plane soft />
+            <span className="hcs__blob" />
           </div>
 
           <span className="hcs__paw hcs__paw--l" aria-hidden />
@@ -119,10 +147,19 @@ export default function HomeContact() {
             <input type="hidden" name="_captcha" value="false" />
             <input type="hidden" name="_template" value="table" />
             <div className="hcs__row">
-              <input className="hcs__input" type="text" name="name" required placeholder="Name*" aria-label="Name" />
-              <input className="hcs__input" type="email" name="email" required placeholder="Email*" aria-label="Email" />
+              <label className="hcs__field">
+                <span>Name</span>
+                <input type="text" name="name" autoComplete="name" required />
+              </label>
+              <label className="hcs__field">
+                <span>Email</span>
+                <input type="email" name="email" autoComplete="email" required />
+              </label>
             </div>
-            <textarea className="hcs__input hcs__textarea" name="message" required placeholder="Message*" aria-label="Message" />
+            <label className="hcs__field hcs__field--long">
+              <span>Message</span>
+              <textarea name="message" placeholder="A role, a project or a question" required />
+            </label>
             <button className="hcs__send" type="submit" disabled={status === "sending"}>
               {status === "sent"
                 ? "Message sent"
@@ -137,6 +174,9 @@ export default function HomeContact() {
                 </svg>
               ) : null}
             </button>
+            <p className="hcs__note" role="status">
+              {status === "error" ? `That did not go through. Try again, or write to ${EMAIL}.` : null}
+            </p>
           </form>
         </div>
       </div>

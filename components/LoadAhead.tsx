@@ -11,6 +11,10 @@ import { saving, whenQuiet } from "@/lib/ahead";
   browser only starts a lazy picture when it is close. On a phone, one flick
   passes a whole screen faster than a picture arrives, and the section turns
   up empty. This way they are already here.
+
+  It can get to a picture before React has, which React would report as a
+  mismatch with the server's page: on the homepage those pictures carry
+  suppressHydrationWarning.
 */
 export default function LoadAhead({ after }: { after?: number }) {
   useEffect(() => {

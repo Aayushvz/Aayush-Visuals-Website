@@ -206,6 +206,7 @@ export default function CuriosityStackSection() {
       ref={sectionRef}
       className={`cstackSection ${staged ? "is-staged" : ""}`}
       id="archive"
+      suppressHydrationWarning
       aria-label="The Curiosity Stack"
       data-scene={staged ? activeOverlay ?? undefined : undefined}
       onClick={(e) => {
@@ -225,9 +226,9 @@ export default function CuriosityStackSection() {
         <div className="cstackWall">
           <picture>
             <source media="(max-width: 900px)" srcSet="/stack/wall-top.webp" />
-            <img src="/stack/wall-left.webp" alt="" loading="lazy" decoding="async" draggable={false} />
+            <img src="/stack/wall-left.webp" alt="" suppressHydrationWarning loading="lazy" decoding="async" draggable={false} />
           </picture>
-          <img src="/stack/wall-right.webp" alt="" loading="lazy" decoding="async" draggable={false} />
+          <img src="/stack/wall-right.webp" alt="" suppressHydrationWarning loading="lazy" decoding="async" draggable={false} />
         </div>
         {/* 3D studio floor the stack stands on */}
         <div className="cstackFloor">

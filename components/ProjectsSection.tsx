@@ -25,7 +25,7 @@ export default function ProjectsSection() {
   const total = String(PROJECTS.length).padStart(2, "0");
 
   return (
-    <section className="selWorks" id="work">
+    <section className="selWorks" id="work" suppressHydrationWarning>
       <PrefetchWorkMedia src={firstMedia} />
       <div className="selWorks__head">
         <h2 className="display selWorks__title" data-reveal>

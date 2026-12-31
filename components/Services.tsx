@@ -339,7 +339,7 @@ export default function Services() {
   }, []);
 
   return (
-    <section className="services-section" id="services" ref={sectionRef}>
+    <section className="services-section" id="services" ref={sectionRef} suppressHydrationWarning>
       {/* Services follows the dark Statement panel now, so it inherits the
           seam that used to belong to Skills: Statement's dark torn down into
           this cream one, dot grid and all. */}
@@ -371,6 +371,7 @@ export default function Services() {
                     src={allCards[i].image}
                     alt={allCards[i].title}
                     className="services-card__img"
+                    suppressHydrationWarning
                     loading="lazy" /* LoadAhead has it here in time */
                     decoding="async"
                     draggable={false}
@@ -382,6 +383,7 @@ export default function Services() {
                     src={allCards[i + 6].image}
                     alt={allCards[i + 6].title}
                     className="services-card__img"
+                    suppressHydrationWarning
                     loading="lazy"
                     decoding="async"
                     draggable={false}
@@ -420,6 +422,7 @@ export default function Services() {
                 src={service.image}
                 alt={service.title}
                 className="services-card__img"
+                suppressHydrationWarning
                 loading="lazy"
                 decoding="async"
                 draggable={false}

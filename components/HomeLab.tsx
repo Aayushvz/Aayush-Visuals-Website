@@ -298,6 +298,7 @@ export default function HomeLab() {
     <section
       className={`lab${pinned ? " lab--pinned" : ""}${up ? " is-up" : ""}`}
       id="experiments"
+      suppressHydrationWarning
       aria-labelledby="lab-heading"
       ref={sectionRef}
       style={

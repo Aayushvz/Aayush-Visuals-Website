@@ -136,6 +136,7 @@ export default function GallerySection() {
     <section
       className={`gallery${shown ? " gallery--shown" : ""}`}
       id="gallery"
+      suppressHydrationWarning
       ref={sectionRef}
       aria-labelledby="gallery-heading"
     >
@@ -179,6 +180,7 @@ export default function GallerySection() {
                   alt={item.alt}
                   style={{ objectPosition: item.focus }}
                   /* LoadAhead has them here before the section is reached */
+                  suppressHydrationWarning
                   loading="lazy"
                   decoding="async"
                   draggable={false}

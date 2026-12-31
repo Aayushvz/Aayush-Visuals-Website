@@ -1288,16 +1288,11 @@
   font: inherit;
   font-size: 12px;
   cursor: pointer;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 3px;
-  transition: color var(--dur-hover) var(--ease-quint),
-    text-decoration-color var(--dur-hover) var(--ease-quint);
+  transition: color var(--dur-hover) var(--ease-quint);
 }
 
 .cgEditBar__danger:hover {
   color: var(--cg-fg);
-  text-decoration-color: currentColor;
 }
 
 .cgGhostLabel {

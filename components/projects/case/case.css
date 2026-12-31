@@ -322,38 +322,9 @@
   transition: transform var(--dur-state) var(--ease-quint);
 }
 
-/*
-  The label carries the underline, not the whole control.
-
-  A rule that grows under two words is a link acknowledging the pointer. The
-  same rule under a circle as well would be underlining an icon, which is
-  what the pill was doing in a different shape.
-*/
-.csBack__label {
-  position: relative;
-}
-
-.csBack__label::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -0.35em;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur-state) var(--ease-quint);
-}
-
 .csBack:hover,
 .csBack:focus-visible {
   color: var(--cs-ink);
-}
-
-.csBack:hover .csBack__label::after,
-.csBack:focus-visible .csBack__label::after {
-  transform: none;
 }
 
 /* nothing to fill any more - the chevron just leans the way it points */
@@ -370,8 +341,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .csBack,
-  .csBack__mark,
-  .csBack__label::after {
+  .csBack__mark {
     transition: none;
   }
 
@@ -2518,22 +2488,6 @@
   position: relative;
 }
 
-.csNext__frame::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 2px;
-  background: var(--cs-accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur-panel) var(--ease-quint);
-}
-
-.csNext__card:hover .csNext__frame::after,
-.csNext__card:focus-visible .csNext__frame::after {
-  transform: none;
-}
-
 /* ---------- reduced motion, and paper ---------- */
 
 /*
@@ -2544,10 +2498,6 @@
   it just stops travelling.
 */
 @media (prefers-reduced-motion: reduce) {
-
-  .csNext__frame::after {
-    transition: none;
-  }
 
   /* the colour still answers, it just stops travelling */
   .csLane__steps li:hover,
@@ -4097,10 +4047,6 @@
 
 .csNext__frame {
   border-radius: 14px;
-}
-
-.csNext__frame::after {
-  display: none;
 }
 
 .csNext__shot {

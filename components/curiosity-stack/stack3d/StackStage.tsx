@@ -299,7 +299,7 @@ export default function StackStage(props: Props) {
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/stack/pile.webp" alt="" width={1060} height={912} loading="lazy" decoding="async" draggable={false} />
+          <img src="/stack/pile.webp" alt="" width={1060} height={912} suppressHydrationWarning loading="lazy" decoding="async" draggable={false} />
         </div>
         <canvas
           ref={canvas}

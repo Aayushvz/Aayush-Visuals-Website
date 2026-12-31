@@ -285,6 +285,7 @@ export default function Statement() {
     <section
       className={`statement dotsLight${revealed ? " statement--revealed" : ""}`}
       id="statement"
+      suppressHydrationWarning
       ref={sectionRef}
       /*
         No minHeight here.

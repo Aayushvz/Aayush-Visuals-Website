@@ -217,9 +217,9 @@
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.3em;
-  transition: text-underline-offset 0.2s ease;
+  transition: opacity 0.2s ease;
 }
-.trail__link:hover { text-underline-offset: 0.42em; }
+.trail__link:hover { opacity: 0.62; }
 .trail__link:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; border-radius: 2px; }
 
 /* ---- the summit ---- */

@@ -18,6 +18,10 @@ import { useEffect } from "react";
   just freezes them mid-keyframe and they resume on the way back in, so
   there is zero visual difference for anything the user can actually see.
 
+  On the homepage the mark can land on a section React has not brought to life
+  yet, which it would report as a mismatch with the server's page. Those
+  sections carry suppressHydrationWarning for that one reason.
+
   The 300px rootMargin means work restarts slightly before a section
   scrolls into view, so nothing ever pops in mid-freeze.
 */

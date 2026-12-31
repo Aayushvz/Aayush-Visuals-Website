@@ -34,7 +34,7 @@ export function DeferredFooter() {
           page. This marks where it falls in flow, so AnimationBudget can let
           it sleep until it is about to be uncovered */}
       <div aria-hidden data-anim-anchor="" />
-      <div className="hpParallax__footerWrap">
+      <div className="hpParallax__footerWrap" suppressHydrationWarning>
         <Footer />
       </div>
     </>

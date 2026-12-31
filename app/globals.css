@@ -6337,90 +6337,142 @@ html.ldr-again .ldr__name {
 /* ============================================================
    Contact section (HomeContact)
 
-   Simple: the ask and the ways in on the left, one light form card on the
-   right, on the site purple. The one playful moment is Shotsu, drawn in CSS
-   as a 3D jelly, peeking over the top edge of the card.
+   The ask and the ways in on the left; on the right the form, on a pane of
+   frosted glass. Shotsu and a paper plane stand behind the pane, in the
+   section's own light, and the plane leaves when the message does.
    ============================================================ */
 
 .hc.hcs {
-  padding: clamp(80px, 12vh, 130px) var(--page-content-inset) clamp(80px, 12vh, 130px);
-  background:
-    radial-gradient(70% 90% at 90% 10%, rgba(255, 255, 255, 0.14), transparent 60%),
-    var(--purple);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(96px, 14vh, 150px) var(--page-content-inset);
+  background: #5a1fc9;
   border-top: 0;
   color: #fff;
   min-height: 100svh;
   display: flex;
+  flex-direction: row;
   align-items: center;
+}
+
+/* violet, with magenta and coral behind the pane and night at the foot, where
+   the footer takes over. Wider than the section, so it can drift */
+.hcs::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  z-index: -2;
+  background:
+    radial-gradient(24% 34% at 79% 66%, rgba(255, 92, 190, 0.8), rgba(255, 92, 190, 0) 100%),
+    radial-gradient(26% 36% at 88% 24%, rgba(255, 132, 164, 0.62), rgba(255, 132, 164, 0) 100%),
+    radial-gradient(34% 46% at 54% 20%, rgba(146, 88, 255, 0.9), rgba(146, 88, 255, 0) 100%),
+    radial-gradient(66% 52% at 26% 104%, rgba(27, 10, 92, 0.92), rgba(27, 10, 92, 0) 100%),
+    linear-gradient(115deg, #6526dc, #6d28d9 55%, #4c1aa8);
+  animation: hcs-drift 18s ease-in-out infinite alternate;
+}
+
+/* fine film grain, so the light does not band */
+.hcs::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+@keyframes hcs-drift {
+  from { transform: translate3d(-3%, -3%, 0); }
+  to { transform: translate3d(3%, 4%, 0); }
 }
 
 .hcs__inner {
   flex: 1;
+  min-width: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(40px, 7vw, 110px);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 112px);
   align-items: center;
-  max-width: 1320px;
+  max-width: 1500px;
   margin: 0 auto;
 }
 
 .hcs__heading {
   margin: 0;
-  font-size: clamp(44px, 6vw, 84px);
-  font-weight: 500;
-  line-height: 0.98;
+  font-size: clamp(46px, 5.1vw, 98px);
+  font-weight: 600;
+  line-height: 0.97;
   letter-spacing: -0.045em;
   color: #fff;
+  text-wrap: balance;
 }
 
 .hcs__tagline {
-  margin: 20px 0 0;
-  font-size: clamp(15px, 1.1vw, 17px);
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.86);
+  max-width: 34em;
+  margin: clamp(20px, 1.8vw, 30px) 0 0;
+  font-size: clamp(17px, 1.15vw, 20px);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.92);
+  text-wrap: pretty;
+}
+
+.hcs__tagline a {
+  color: #fff;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* the glass everything here is made of */
+.hcs__copy,
+.hcs__links a,
+.hcs__form {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.07) 55%, rgba(255, 255, 255, 0.14));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 18px 40px -18px rgba(16, 6, 40, 0.45);
 }
 
 /* the address as the one obvious action on the left */
 .hcs__copy {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 32px;
-  padding: 8px 8px 8px 20px;
-  border: 0;
+  gap: 16px;
+  max-width: 100%;
+  margin-top: clamp(28px, 2.4vw, 40px);
+  padding: 8px 8px 8px 24px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
   font: inherit;
   color: #fff;
   cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.hcs__copy:hover {
-  background: rgba(255, 255, 255, 0.2);
+  transition: transform var(--dur-panel) var(--ease-quint);
 }
 
 .hcs__copyMail {
-  font-size: clamp(15px, 1.2vw, 18px);
+  font-size: clamp(16px, 1.25vw, 21px);
   font-weight: 500;
   white-space: nowrap;
 }
 
 .hcs__copyTag {
-  padding: 8px 14px;
+  min-width: 82px;
+  padding: 13px 18px;
   border-radius: 999px;
   background: #fff;
-  color: var(--purple);
-  font-size: 13px;
+  color: var(--ink);
+  font-size: 15px;
   font-weight: 600;
+  text-align: center;
+  transition: background-color var(--dur-hover) ease;
 }
 
 .hcs__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 22px;
-  margin: 22px 0 0;
+  gap: 8px;
+  margin: 14px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -6428,105 +6480,224 @@ html.ldr-again .ldr__name {
 .hcs__links a {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 14px;
+  gap: 8px;
+  padding: 12px 16px 12px 20px;
+  border-radius: 999px;
+  font-size: 16px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.25;
+  color: #fff;
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: transform var(--dur-panel) var(--ease-quint);
 }
 
 .hcs__links svg {
-  width: 14px;
-  height: 14px;
-  transition: transform 0.25s var(--ease-quint);
+  width: 15px;
+  height: 15px;
+  transition: transform var(--dur-panel) var(--ease-quint);
 }
 
-.hcs__links a:hover {
-  color: #fff;
-}
-
-.hcs__links a:hover svg {
-  transform: translate(2px, -2px);
-}
-
-/* ---- the card, with Shotsu on its edge ---- */
+/* ---- the pane, and what stands behind it ---- */
 
 .hcs__right {
+  --peek: 92px;
+  --round: 30px;
+  --plane: clamp(230px, 20vw, 390px);
   position: relative;
-  padding-top: 64px;
+  padding-top: var(--peek);
+}
+
+/* both are exactly the pane's box, so anything placed in them lines up */
+.hcs__room,
+.hcs__haze {
+  position: absolute;
+  inset: var(--peek) 0 0;
+  pointer-events: none;
+}
+
+/* everything but the pane: the outer edge, then the pane's own as a hole */
+.hcs__room {
+  --a: calc(var(--round) * 0.076);
+  --b: calc(var(--round) * 0.293);
+  --c: calc(var(--round) * 0.617);
+  z-index: -1;
+  clip-path: polygon(evenodd,
+    -100vw -100vh, 200vw -100vh, 200vw 200vh, -100vw 200vh, -100vw -100vh,
+    var(--round) 0, calc(100% - var(--round)) 0,
+    calc(100% - var(--c)) var(--a), calc(100% - var(--b)) var(--b), calc(100% - var(--a)) var(--c),
+    100% var(--round), 100% calc(100% - var(--round)),
+    calc(100% - var(--a)) calc(100% - var(--c)), calc(100% - var(--b)) calc(100% - var(--b)), calc(100% - var(--c)) calc(100% - var(--a)),
+    calc(100% - var(--round)) 100%, var(--round) 100%,
+    var(--c) calc(100% - var(--a)), var(--b) calc(100% - var(--b)), var(--a) calc(100% - var(--c)),
+    0 calc(100% - var(--round)), 0 var(--round),
+    var(--a) var(--c), var(--b) var(--b), var(--c) var(--a),
+    var(--round) 0, -100vw -100vh);
+}
+
+.hcs__haze {
+  z-index: 0;
+  overflow: hidden;
+  border-radius: var(--round);
+}
+
+/* its nose is behind the glass, its tail still out in the room */
+.hcs__plane {
+  position: absolute;
+  left: calc(var(--plane) * -0.52);
+  bottom: calc(var(--plane) * -0.36);
+  width: var(--plane);
+  height: var(--plane);
+  transition: translate 0.7s var(--ease-quint), rotate 0.7s var(--ease-quint);
+}
+
+.hcs__plane img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: hcs-hover 7s ease-in-out infinite alternate;
+}
+
+@keyframes hcs-hover {
+  from { transform: translate(-4px, 5px) rotate(-1.5deg); }
+  to { transform: translate(6px, -7px) rotate(1.5deg); }
+}
+
+/* pulled back, about to be thrown */
+.hcs__right:has(.hcs__send:hover:not(:disabled)) .hcs__plane,
+.hcs__right[data-status="sending"] .hcs__plane {
+  translate: -22px 16px;
+  rotate: -5deg;
+}
+
+.hcs__right[data-status="sent"] .hcs__plane {
+  animation: hcs-throw 2.8s both;
+}
+
+/* up and away behind the glass, and the next one comes in from below */
+@keyframes hcs-throw {
+  0% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  46% { transform: translate(64vw, -92vh) rotate(-8deg) scale(0.55); }
+  46.1% { transform: translate(-46vw, 60vh) rotate(6deg); animation-timing-function: var(--ease-quint); }
+  100% { transform: none; }
 }
 
 .cbMascot.hcs__mascot {
   position: absolute;
-  top: 0;
-  right: 44px;
-  z-index: 0;
+  top: calc(var(--peek) * -1);
+  right: 48px;
+  scale: 1.2;
+  transform-origin: 50% 0;
 }
 
-/* two paws resting on the card's top edge, in front of it */
+/* what the glass leaves of him: his colour, and none of his edges */
+.hcs__blob {
+  position: absolute;
+  top: -78px;
+  right: 14px;
+  width: 188px;
+  height: 172px;
+  background: radial-gradient(closest-side, rgba(214, 190, 255, 0.95), rgba(176, 136, 255, 0.62) 48%, rgba(150, 100, 250, 0) 100%);
+  animation: cbFloat 4.6s ease-in-out infinite;
+}
+
+/* he looks at the field being filled in */
+.hcs__mascot .cbMascot__eye {
+  transition: translate 0.5s var(--ease-quint);
+}
+
+.hcs__right:has([name="name"]:focus) .cbMascot__eye { translate: -9px 5px; }
+.hcs__right:has([name="email"]:focus) .cbMascot__eye { translate: -2px 6px; }
+.hcs__right:has([name="message"]:focus) .cbMascot__eye { translate: -6px 7px; }
+.hcs__right[data-status="sent"] .cbMascot__eye { translate: 5px -5px; }
+
+/* two paws resting on the pane's top edge, in front of it */
 .hcs__paw {
   position: absolute;
-  top: 57px;
+  top: calc(var(--peek) - 8px);
   z-index: 2;
-  width: 24px;
-  height: 15px;
-  border-radius: 999px 999px 9px 9px;
-  background: linear-gradient(to bottom, #efe6ff, #b99dfb);
+  width: 28px;
+  height: 18px;
+  border-radius: 999px 999px 10px 10px;
+  background: linear-gradient(to bottom, #f4edff, #c0a6fd);
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
     inset 0 -2px 3px rgba(109, 40, 217, 0.35),
-    0 3px 5px rgba(76, 29, 149, 0.28);
+    0 4px 7px rgba(38, 12, 92, 0.34);
 }
 
-.hcs__paw--l { right: 118px; }
-.hcs__paw--r { right: 66px; }
+.hcs__paw--l { right: 134px; }
+.hcs__paw--r { right: 52px; }
 
 .hcs__form {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: 12px;
-  padding: clamp(22px, 2.2vw, 30px);
-  border-radius: 24px;
-  background: #f6f3ee;
-  box-shadow: 0 24px 60px -24px rgba(23, 8, 56, 0.55);
-  color: #141414;
+  gap: 10px;
+  padding: clamp(16px, 1.7vw, 28px);
+  border-radius: var(--round);
 }
 
 .hcs__row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
 }
 
-.hcs__input {
+/* cut into the glass: darker than the pane, so white type reads on it
+   wherever the light behind has drifted to */
+.hcs__field {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  padding: 11px 18px 12px;
+  border-radius: 18px;
+  background: rgba(28, 8, 70, 0.44);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 2px 8px rgba(18, 4, 48, 0.28);
+  cursor: text;
+  transition: background-color var(--dur-state) ease, box-shadow var(--dur-state) ease;
+}
+
+.hcs__field span {
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.hcs__field input,
+.hcs__field textarea {
   width: 100%;
   min-width: 0;
-  padding: 14px 16px;
+  padding: 0;
   border: 0;
-  border-radius: 12px;
-  background: #ebe6de;
-  box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.05);
+  background: none;
   font: inherit;
-  font-size: 15px;
-  color: #141414;
+  font-size: 18px;
+  line-height: 1.45;
+  color: #fff;
+  caret-color: #fff;
   outline: none;
   resize: none;
-  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.hcs__input::placeholder {
-  color: rgba(20, 20, 20, 0.45);
+.hcs__field textarea {
+  display: block;
+  height: clamp(116px, 17vh, 176px);
 }
 
-.hcs__input:focus {
-  background: #fff;
-  box-shadow: inset 0 0 0 1.5px var(--purple), 0 0 0 3px rgba(124, 58, 237, 0.18);
+.hcs__field ::placeholder {
+  color: rgba(255, 255, 255, 0.72);
+  opacity: 1;
 }
 
-.hcs__textarea {
-  min-height: 140px;
+.hcs__field:focus-within {
+  background: rgba(28, 8, 70, 0.6);
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+/* the browser's own fill-in would paint the field pale blue */
+.hcs__field input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  transition: background-color 1s step-end 100000s;
 }
 
 .hcs__send {
@@ -6534,39 +6705,71 @@ html.ldr-again .ldr__name {
   align-items: center;
   justify-content: center;
   gap: 10px;
+  min-height: 60px;
   padding: 16px 24px;
   border: 0;
-  border-radius: 12px;
-  background: #141414;
-  color: #fff;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
   font: inherit;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition: background-color var(--dur-hover) ease, transform var(--dur-press) ease;
 }
 
 .hcs__send svg {
-  width: 18px;
-  height: 18px;
-  transition: transform 0.25s var(--ease-quint);
+  width: 19px;
+  height: 19px;
+  transition: transform var(--dur-panel) var(--ease-quint);
 }
 
-.hcs__send:hover:not(:disabled) {
-  background: var(--purple);
-}
-
-.hcs__send:hover:not(:disabled) svg {
-  transform: translateX(3px);
+.hcs__send:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .hcs__send:disabled {
-  opacity: 0.6;
+  background: rgba(255, 255, 255, 0.82);
   cursor: default;
+}
+
+.hcs__note:empty {
+  display: none;
+}
+
+.hcs__note {
+  margin: 0;
+  padding: 13px 18px 14px;
+  border-radius: 18px;
+  background: rgba(28, 8, 70, 0.72);
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .hcs__copy:hover,
+  .hcs__links a:hover {
+    transform: translateY(-2px);
+  }
+
+  .hcs__copy:hover .hcs__copyTag,
+  .hcs__send:hover:not(:disabled) {
+    background: #f0e6ff;
+  }
+
+  .hcs__links a:hover svg {
+    transform: translate(2px, -2px);
+  }
+
+  .hcs__send:hover:not(:disabled) svg {
+    transform: translateX(4px);
+  }
 }
 
 .hcs__copy:focus-visible,
 .hcs__links a:focus-visible,
+.hcs__tagline a:focus-visible,
 .hcs__send:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
@@ -6653,29 +6856,72 @@ html.ldr-again .ldr__name {
 }
 
 @media (max-width: 860px) {
+  /* the warm light goes down with the pane, clear of the words */
+  .hcs::before {
+    background:
+      radial-gradient(56% 20% at 84% 78%, rgba(255, 92, 190, 0.8), rgba(255, 92, 190, 0) 100%),
+      radial-gradient(50% 16% at 12% 62%, rgba(146, 88, 255, 0.9), rgba(146, 88, 255, 0) 100%),
+      radial-gradient(60% 24% at 82% 8%, rgba(150, 72, 240, 0.8), rgba(150, 72, 240, 0) 100%),
+      radial-gradient(90% 24% at 26% 104%, rgba(27, 10, 92, 0.92), rgba(27, 10, 92, 0) 100%),
+      linear-gradient(115deg, #6526dc, #6d28d9 55%, #4c1aa8);
+  }
+
   .hcs__inner {
     grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+
+  .hcs__heading {
+    font-size: clamp(46px, 10vw, 84px);
+  }
+
+  /* one column: the plane goes up beside Shotsu, its tail behind the pane */
+  .hcs__right {
+    --plane: clamp(170px, 34vw, 260px);
+  }
+
+  .hcs__plane {
+    left: 14px;
+    top: calc(var(--plane) * -0.5);
+    bottom: auto;
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
+  .hc.hcs {
+    padding: 84px clamp(18px, 5vw, 32px) 72px;
+  }
+
   .hcs__row {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .hcs__copyMail {
-    font-size: 14px;
+  .hcs__right {
+    --plane: 146px;
   }
 
-  .cbMascot.hcs__mascot {
-    right: 24px;
+  .hcs__copy {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+    padding-left: 20px;
   }
 
-  .hcs__paw--l { right: 98px; }
-  .hcs__paw--r { right: 46px; }
+  .hcs__links {
+    gap: 6px;
+  }
+
+  .hcs__links a {
+    gap: 6px;
+    padding: 11px 12px 11px 15px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hcs::before,
+  .hcs__blob,
+  .hcs__plane img,
+  .hcs__right[data-status="sent"] .hcs__plane,
   .cbMascot,
   .cbMascot__body,
   .cbMascot__eye {
