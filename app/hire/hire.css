@@ -1,164 +1,923 @@
-/* The hiring page: type and hairlines on cream, nothing that moves by itself. */
+/*
+  The hiring page. Four parts, each its own kind of thing: a portrait, a stack
+  of glass boards, a flight of steps, and a chat. The cream between them is
+  what keeps them from arguing.
+*/
 
 .hire {
-  padding: clamp(120px, 20vh, 210px) var(--page-rail-inset) clamp(72px, 12vh, 140px);
+  padding: clamp(92px, 12vh, 116px) var(--page-rail-inset) clamp(72px, 12vh, 140px);
   color: var(--ink);
 }
 
-.hire h1,
-.hire h2,
-.hire h3,
-.hire p,
-.hire dl,
-.hire dd {
+.hire :where(h1, h2, h3, p, ul, ol, dl, dd) {
   margin: 0;
 }
 
+.hire :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+.hire img {
+  display: block;
+}
+
+.hire a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.hire .hire__head a:focus-visible {
+  outline-color: #fff;
+}
+
+/* ---- glass: a pane, lit along its top edge, over whatever is behind it ----
+   No backdrop-filter, here or below: the blur is in the pictures. See Boards.tsx */
+
+.hglass {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.07) 55%, rgba(255, 255, 255, 0.14));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 18px 40px -18px rgba(16, 6, 40, 0.45);
+}
+
+/* ---- who you would be hiring ---- */
+
 .hire__head {
+  position: relative;
   display: grid;
-  gap: clamp(28px, 4vw, 56px);
+  gap: clamp(22px, 3vw, 40px);
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(26px, 4vw, 64px) clamp(22px, 4vw, 64px) 0;
+  border-radius: clamp(24px, 2.6vw, 40px);
+  background: #5a1fc9;
+  color: #fff;
 }
 
-.hire .hire__title {
-  max-width: 11em;
-  font-size: clamp(44px, 8vw, 116px);
+/* the hero's own light: violet, with magenta behind him and night at the far
+   end. Wider than the panel, so it can drift without showing an edge */
+.hire__head::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  z-index: -2;
+  background:
+    radial-gradient(38% 46% at 74% 62%, rgba(255, 92, 190, 0.85), rgba(255, 92, 190, 0) 100%),
+    radial-gradient(34% 44% at 60% 24%, rgba(150, 92, 255, 0.95), rgba(150, 92, 255, 0) 100%),
+    radial-gradient(40% 50% at 92% 22%, rgba(255, 158, 110, 0.6), rgba(255, 158, 110, 0) 100%),
+    radial-gradient(60% 70% at 14% 96%, rgba(27, 10, 92, 0.95), rgba(27, 10, 92, 0) 100%),
+    linear-gradient(120deg, #5b21d0, #6d28d9 55%, #4c1aa8);
+  animation: hire-drift 18s ease-in-out infinite alternate;
+}
+
+/* fine film grain, so the light does not band */
+.hire__head::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+}
+
+@keyframes hire-drift {
+  from { transform: translate3d(-4%, -3%, 0); }
+  to { transform: translate3d(5%, 4%, 0); }
+}
+
+.hire__title {
+  font-size: clamp(44px, 12.4vw, 80px);
   font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
-}
-
-.hire__dot {
-  color: var(--purple);
+  line-height: 0.97;
+  letter-spacing: -0.045em;
 }
 
 .hire__intro {
   display: grid;
   justify-items: start;
   gap: 24px;
-  max-width: 36em;
-  font-size: clamp(17px, 1.4vw, 21px);
-  line-height: 1.5;
-}
-
-.hire__mail {
-  padding: 14px 22px;
-  border-radius: 999px;
-  background: var(--purple);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background var(--dur-hover) var(--ease-quint);
-}
-
-.hire__mail:hover {
-  background: var(--purple-mid);
-}
-
-.hire a:focus-visible {
-  outline: 2px solid var(--purple);
-  outline-offset: 3px;
-}
-
-.hire__part {
-  margin-top: clamp(80px, 13vh, 150px);
-}
-
-.hire__part > h2 {
-  font-size: clamp(30px, 4vw, 56px);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-}
-
-.hire__part h3,
-.hire__asked dt {
-  font-size: clamp(19px, 1.7vw, 25px);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-}
-
-.hire__part p,
-.hire__asked dd {
-  max-width: 38em;
-  font-size: 17px;
-  line-height: 1.55;
-  color: #4a4744;
+  max-width: 27em;
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.45;
   text-wrap: pretty;
 }
 
-.hire__offers,
-.hire__steps {
-  margin: clamp(28px, 4vw, 52px) 0 0;
-  padding: 0;
-  list-style: none;
+.hire__mail {
+  padding: 15px 24px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background var(--dur-hover) var(--ease-quint), transform var(--dur-panel) var(--ease-quint);
 }
 
-.hire__offer {
+@media (hover: hover) {
+  .hire__mail:hover {
+    background: #f0e6ff;
+    transform: translateY(-2px);
+  }
+}
+
+/* him, and what stands behind him. All of it is placed by his own height */
+.hire__scene {
+  position: relative;
+  z-index: -1;
+  justify-self: center;
+  width: min(86%, 400px);
+}
+
+.hire__me {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1.16;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.hire__disc {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  width: 112%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 50%;
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.02) 62%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 0 60px rgba(255, 255, 255, 0.1);
+}
+
+.hire__tile {
+  position: absolute;
+  padding: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.14) 60%, rgba(255, 255, 255, 0.26));
+  box-shadow: 0 18px 36px -16px rgba(16, 6, 40, 0.5);
+  animation: hire-float 9s ease-in-out infinite alternate;
+}
+
+.hire__tile img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.hire__tile:nth-of-type(2) { --turn: -8deg; left: -14%; top: 13%; width: 46%; }
+.hire__tile:nth-of-type(3) { --turn: 7deg; right: -14%; top: 4%; width: 48%; animation-delay: -4s; }
+.hire__tile:nth-of-type(4) { display: none; }
+
+@keyframes hire-float {
+  from { transform: translate3d(0, -5px, 0) rotate(var(--turn)); }
+  to { transform: translate3d(0, 9px, 0) rotate(calc(var(--turn) * 0.6)); }
+}
+
+@media (min-width: 900px) {
+  /* at least this tall, and taller if the words need it: they are never cut */
+  .hire__head {
+    align-content: space-between;
+    min-height: clamp(520px, calc(100svh - 150px), 880px);
+    padding-bottom: clamp(30px, 4vw, 64px);
+  }
+
+  .hire__title {
+    max-width: 7.1em;
+    font-size: clamp(56px, min(6.9vw, 14.4svh), 150px);
+  }
+
+  .hire__scene {
+    position: absolute;
+    right: 7%;
+    bottom: 0;
+    width: auto;
+    height: min(92%, 48vw);
+    aspect-ratio: 1100 / 1652;
+  }
+
+  .hire__me {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .hire__disc { top: 9%; width: 122%; }
+  .hire__tile { padding: 9px; border-radius: 22px; }
+  .hire__tile img { border-radius: 14px; }
+  .hire__tile:nth-of-type(2) { left: -20%; top: 45%; width: 50%; }
+  .hire__tile:nth-of-type(3) { right: -15%; top: 7%; width: 52%; }
+}
+
+/* room between the words and him: the work comes out from behind */
+@media (min-width: 1500px) {
+  .hire__scene { right: 9%; }
+  .hire__tile:nth-of-type(2) { left: -36%; top: 12%; width: 62%; }
+  .hire__tile:nth-of-type(3) { right: -26%; top: 8%; width: 60%; }
+  .hire__tile:nth-of-type(4) { --turn: 6deg; display: block; left: -46%; top: 57%; width: 58%; animation-delay: -6.5s; }
+}
+
+/* ---- the parts ---- */
+
+.hire__part {
+  margin-top: clamp(84px, 11vw, 180px);
+}
+
+.hire__part > h2 {
+  font-size: clamp(38px, 6vw, 96px);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+/* ---- what you can hire me for: boards that land on one another ---- */
+
+.hire__boards {
   display: grid;
-  gap: 12px;
-  padding: clamp(22px, 2.6vw, 36px) 0;
-  border-top: 1px solid var(--ink-soft);
+  gap: 16px;
+  margin-top: clamp(26px, 3.6vw, 56px);
 }
 
-.hire .hire__proof {
+.board {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(18px, 2.6vw, 40px);
+  border-radius: clamp(24px, 2.6vw, 40px);
+  background:
+    radial-gradient(70% 80% at 100% 0%, color-mix(in srgb, var(--a) 46%, transparent), transparent),
+    radial-gradient(60% 80% at 0% 100%, color-mix(in srgb, var(--b) 50%, transparent), transparent),
+    var(--color);
+  transform-origin: 50% 0;
+}
+
+/* it dims as it is covered */
+.board__dim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #120a24;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.board--white {
+  color: #fff;
+}
+
+.board__text {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px 22px;
-  margin-top: 14px;
+  flex-direction: column;
 }
 
-.hire__proof a {
-  padding: 4px 0;
-  color: var(--purple-mid);
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+.board h3 {
+  max-width: 9em;
+  padding: 6px 4px 0;
+  font-size: clamp(34px, 4.5vw, 76px);
+  font-weight: 600;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 
-.hire__proof a:hover {
-  text-decoration-thickness: 2px;
+.board__text p {
+  padding: clamp(16px, 1.6vw, 26px) clamp(18px, 1.7vw, 28px);
+  border-radius: clamp(18px, 1.7vw, 26px);
+  font-size: clamp(17px, 1.25vw, 20px);
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
-.hire__steps {
+.board--ink .hglass {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.22) 55%, rgba(255, 255, 255, 0.34));
+}
+
+/* white type wants smoked glass under it: clear glass only lightens the colour */
+.board--white .board__text .hglass,
+.stair--rough .hglass,
+.stair--done .hglass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(18, 6, 48, 0.2) 34%, rgba(18, 6, 48, 0.34));
+}
+
+/* and dark type wants the blurred object under it a little fainter */
+.board--ink .object__soft {
+  opacity: 0.7;
+}
+
+/*
+  The object stands in the room between the title and the pane, and goes on
+  down behind the glass. It is there twice: clear above the pane's edge, and
+  the blurred copy below it, one exactly over the other.
+*/
+.object {
+  --px: 0;
+  --py: 0;
+  --o: 178px;
+  --sunk: 50px;
+  position: relative;
+  z-index: -1;
+  height: 136px;
+}
+
+.object > span {
+  position: absolute;
+  inset: 0;
+}
+
+.object__clear { clip-path: inset(-200px -200px 0 -200px); }
+.object__soft { clip-path: inset(100% 0 calc(var(--sunk) * -1) 0); }
+
+.object img {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--sunk) * -1);
+  width: var(--o);
+  height: var(--o);
+  transform: translate(calc(var(--px) * -12px), calc(var(--py) * -9px)) rotate(calc(var(--px) * 5deg));
+  transition: transform 0.9s var(--ease-quint);
+}
+
+/* ---- the tray: three pieces of work, one of them open ---- */
+
+.tray {
   display: grid;
-  gap: 32px clamp(24px, 3vw, 48px);
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  min-height: 0;
+  padding: 8px;
+  border-radius: clamp(20px, 2vw, 30px);
 }
 
-.hire__steps li {
-  display: grid;
-  align-content: start;
+.tray > li {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  aspect-ratio: 1;
+  border-radius: clamp(14px, 1.4vw, 22px);
+  contain: layout paint;
+}
+
+.tray > :first-child {
+  grid-column: 1 / -1;
+  aspect-ratio: 4 / 3;
+}
+
+.tray a {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  color: #fff;
+  text-decoration: none;
+}
+
+.hire .tray a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+  border-radius: inherit;
+}
+
+.tray img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tray__frost {
+  display: none;
+}
+
+.tray .tray__name {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
+  padding: 9px 14px;
+  border-color: rgba(255, 255, 255, 0.3);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(38, 28, 60, 0.86), rgba(24, 16, 42, 0.8));
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
-.hire__asked {
-  display: grid;
-  gap: 36px clamp(32px, 6vw, 96px);
-  margin-top: clamp(28px, 4vw, 52px) !important;
+.tray__name svg {
+  flex: none;
+  width: 20px;
 }
 
-.hire__asked dd {
-  margin-top: 10px !important;
-}
-
-@media (min-width: 700px) {
-  .hire__steps,
-  .hire__asked {
-    grid-template-columns: 1fr 1fr;
+@media (max-width: 899px) {
+  .tray > :not(:first-child) .tray__name svg {
+    display: none;
   }
 }
 
 @media (min-width: 900px) {
-  .hire__offer {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  .board {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: clamp(20px, 2.4vw, 40px);
+    min-height: clamp(500px, calc(100svh - 196px), 780px);
+  }
+
+  /* as tall as the room it is given, plus what is behind the pane */
+  .object {
+    --sunk: 74px;
+    --o: min(100cqh + var(--sunk) + 14px, 96cqw, 420px);
+    flex: 1 1 0;
+    height: auto;
+    min-height: 90px;
+    container-type: size;
+  }
+
+  .object img {
+    right: 50%;
+    margin-right: calc(var(--o) / -2);
+  }
+
+  .tray {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    container-type: size;
+  }
+
+  .tray > li,
+  .tray > :first-child {
+    flex: 1 1 0;
+    aspect-ratio: auto;
+    transition: flex-grow 0.85s var(--ease-quint);
+  }
+
+  .tray > .is-open {
+    flex-grow: 4.6;
+  }
+
+  /* as wide as a pane ever gets, and always centred: the pane is a window on it */
+  .tray img {
+    position: absolute;
+    left: 50%;
+    width: 72cqw;
+    max-width: none;
+    transform: translateX(-50%) scale(1.12);
+    transition: transform 0.95s var(--ease-quint);
+  }
+
+  .tray > .is-open img {
+    transform: translateX(-50%);
+  }
+
+  /* folded, it is behind frosted glass, which clears as it opens. The name
+     runs up the strip */
+  .tray__frost {
+    position: absolute;
+    inset: 0;
+    display: block;
+    transition: opacity 0.6s var(--ease-quint);
+  }
+
+  .tray__frost::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(24, 16, 42, 0.12) 30%, rgba(24, 16, 42, 0.62));
+  }
+
+  .tray > .is-open .tray__frost {
+    opacity: 0;
+  }
+
+  .tray__frost b {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    bottom: 20px;
+    max-height: calc(100% - 40px);
+    overflow: hidden;
+    writing-mode: vertical-rl;
+    font-size: clamp(16px, 1.2vw, 20px);
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+    transform: translateX(-50%) rotate(180deg);
+  }
+
+  /* open: it stands on a pane of its own */
+  .tray .tray__name {
+    left: 14px;
+    right: auto;
+    bottom: 14px;
+    width: max-content;
+    max-width: calc(100% - 28px);
+    padding: 13px 16px 13px 20px;
+    border-radius: 18px;
+    font-size: clamp(17px, 1.3vw, 21px);
+    white-space: nowrap;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s 0.18s;
+  }
+
+  .tray > .is-open .tray__name {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.45s 0.26s ease, transform 0.75s 0.2s var(--ease-quint), visibility 0s;
+  }
+
+  .tray .tray__name svg {
+    transition: transform 0.5s var(--ease-quint);
+  }
+
+  .tray a:hover .tray__name svg {
+    transform: translate(3px, -3px);
   }
 }
 
-@media (min-width: 1200px) {
-  .hire__steps {
-    grid-template-columns: repeat(4, 1fr);
+/* only where a whole board fits under the bar: a taller one would hide its own end */
+@media (min-width: 900px) and (min-height: 690px) {
+  .board {
+    position: sticky;
+    top: calc(104px + var(--i) * 12px);
+    /* drawn once, then only moved and scaled */
+    will-change: transform;
+    box-shadow: 0 -10px 34px -8px rgba(20, 8, 48, 0.24);
+  }
+}
+
+/* ---- how a project runs: four steps up, and the colour comes in with them ---- */
+
+.stairs {
+  display: grid;
+  gap: 14px;
+  margin-top: clamp(26px, 3.6vw, 56px);
+}
+
+.stair {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 16px;
+  border-radius: clamp(24px, 2.2vw, 36px);
+}
+
+/* paper, then the first tint, then half-made, then lit */
+.stair--letter { background: radial-gradient(90% 60% at 80% 0%, #e9ddff, transparent), radial-gradient(90% 50% at 10% 100%, #efe4ff, transparent), #fffdfa; }
+.stair--answer { background: radial-gradient(90% 60% at 90% 0%, #f6e4ff, transparent), radial-gradient(90% 60% at 0% 100%, #c6b2f8, transparent), #dccffa; }
+.stair--rough { background: radial-gradient(90% 60% at 90% 0%, #c39bff, transparent), radial-gradient(90% 60% at 0% 100%, #6c3fd8, transparent), #8757e6; color: #fff; }
+.stair--done { background: radial-gradient(80% 50% at 90% 4%, #ff8f7a, transparent), radial-gradient(90% 55% at 20% 40%, #d23fc0, transparent), #4a17a0; color: #fff; }
+
+.stair .object {
+  --o: 230px;
+  --sunk: 34px;
+  height: 200px;
+}
+
+.stair .hglass {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 20px 22px 24px;
+  border-radius: clamp(18px, 1.6vw, 24px);
+}
+
+.stair--letter .hglass,
+.stair--answer .hglass {
+  border-color: rgba(255, 255, 255, 0.85);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.36) 55%, rgba(255, 255, 255, 0.56));
+  box-shadow: inset 0 1px 0 #fff, 0 18px 36px -20px rgba(60, 24, 140, 0.4);
+}
+
+.stair h3 {
+  font-size: clamp(24px, 1.75vw, 32px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.stair p {
+  font-size: 17px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (min-width: 640px) and (max-width: 1099px) {
+  .stairs { grid-template-columns: 1fr 1fr; }
+  .stair .object { --o: 290px; height: 250px; }
+  .stair .hglass { flex: 1; }
+}
+
+@media (min-width: 1100px) {
+  /* the title stands on the two low steps */
+  .hire__how {
+    display: grid;
+  }
+
+  .hire__how > h2,
+  .stairs {
+    grid-area: 1 / 1;
+  }
+
+  .hire__how > h2 {
+    width: fit-content;
+    height: fit-content;
+    font-size: clamp(56px, 5.3vw, 96px);
+  }
+
+  .stairs {
+    --rise: clamp(44px, 3.5vw, 66px);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(12px, 1vw, 18px);
+    margin-top: 0;
+  }
+
+  .stair:nth-child(1) { margin-top: calc(var(--rise) * 3); }
+  .stair:nth-child(2) { margin-top: calc(var(--rise) * 2); }
+  .stair:nth-child(3) { margin-top: var(--rise); }
+
+  .stair {
+    --up: 0;
+    padding: clamp(12px, 0.9vw, 18px);
+  }
+
+  .stair:nth-child(2) { --up: 1; }
+  .stair:nth-child(3) { --up: 2; }
+  .stair:nth-child(4) { --up: 3; }
+
+  /* a higher step is that much taller, and its object stands half of that
+     higher, so there is as much air over it as under it */
+  .stair .object {
+    --o: clamp(236px, 19vw, 372px);
+    --lift: calc(var(--up) * var(--rise) * 0.5);
+    --sunk: calc(40px - var(--lift));
+    flex: 1 0 auto;
+    height: calc(var(--o) - 34px + var(--up) * var(--rise));
+  }
+
+  .stair .hglass {
+    min-height: 188px;
+  }
+}
+
+@media (hover: hover) {
+  .stair:hover .object {
+    --py: -1.4;
+    --px: 0.7;
+  }
+}
+
+/* each step comes up into place as the page reaches it. The browser runs this
+   from the scroll position by itself; one that cannot shows them in place */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
+    .stair {
+      animation: stair-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+
+    .stair:nth-child(2) { --from: 110px; }
+    .stair:nth-child(3) { --from: 170px; }
+    .stair:nth-child(4) { --from: 230px; }
+  }
+}
+
+@keyframes stair-up {
+  from { transform: translateY(var(--from, 50px)); }
+}
+
+/* ---- before you write: ask, and he answers ---- */
+
+.hire__ask {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(22px, 3.4vw, 56px);
+  border-radius: clamp(24px, 2.6vw, 40px);
+  background:
+    radial-gradient(46% 60% at 8% 100%, #ffc2a8, transparent),
+    radial-gradient(50% 70% at 96% 4%, #ffb3dc, transparent),
+    radial-gradient(60% 70% at 40% 0%, #e2e9ff, transparent),
+    #b9c8fb;
+}
+
+.hire__asked {
+  display: flex;
+  justify-content: space-between;
+}
+
+.hire__asked h2 {
+  max-width: 4.6em;
+  font-size: clamp(38px, 6vw, 96px);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+}
+
+.hire__asked img {
+  width: 150px;
+  height: 150px;
+  margin: -18px -14px -30px 0;
+}
+
+.chat {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.hire__ask .hglass {
+  border-color: rgba(255, 255, 255, 0.8);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.28) 55%, rgba(255, 255, 255, 0.46));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 20px 44px -26px rgba(48, 30, 130, 0.5);
+}
+
+.chat__window {
+  overflow: hidden;
+  border-radius: clamp(22px, 2vw, 32px);
+}
+
+.chat__who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.chat__who img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+/* always the same height, so asking never moves the page */
+.chat__view {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  height: 396px;
+  padding: 0 14px 16px;
+  -webkit-mask-image: linear-gradient(transparent, #000 40px);
+  mask-image: linear-gradient(transparent, #000 40px);
+}
+
+.chat dl {
+  display: grid;
+  flex: none;
+}
+
+.chat dl > div:not([hidden]) {
+  display: grid;
+  gap: 8px;
+  padding-top: 18px;
+}
+
+.chat dt,
+.chat dd {
+  width: fit-content;
+  padding: 12px 18px 13px;
+  font-size: clamp(17px, 1.2vw, 20px);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+.chat dt {
+  justify-self: end;
+  max-width: 88%;
+  border-radius: 22px 22px 6px 22px;
+  background: var(--purple);
+  color: #fff;
+  font-weight: 500;
+}
+
+.chat dd {
+  max-width: min(94%, 34em);
+  border-radius: 22px 22px 22px 6px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.chat__dots {
+  display: flex;
+  gap: 6px;
+  padding: 9px 2px;
+}
+
+.chat__dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #8f86a8;
+  animation: chat-dot 0.9s ease-in-out infinite alternate;
+}
+
+.chat__dots i:nth-child(2) { animation-delay: 0.18s; }
+.chat__dots i:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes chat-dot {
+  from { opacity: 0.35; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(-3px); }
+}
+
+.chat__ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chat__ask button {
+  padding: 12px 18px 13px;
+  border-radius: 22px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--dur-panel) var(--ease-quint), background-color var(--dur-hover) ease, color var(--dur-hover) ease;
+}
+
+.hire__ask .chat__ask button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--ink);
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .chat__ask button:hover {
+    background-color: rgba(255, 255, 255, 0.6);
+    transform: translateY(-2px);
+  }
+}
+
+.chat__ask button:active {
+  transform: scale(0.97);
+}
+
+@media (min-width: 1000px) {
+  .hire__ask {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(28px, 4vw, 72px);
+  }
+
+  .hire__asked {
+    flex-direction: column;
+  }
+
+  .hire__asked img {
+    width: min(100%, 30vw, 500px);
+    height: auto;
+    margin: 0 0 -20px;
+  }
+
+  .chat__view {
+    height: 380px;
+    padding: 0 22px 22px;
+  }
+}
+
+@media (min-width: 1500px) {
+  .chat__view { height: 410px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hire__head::before,
+  .hire__tile {
+    animation: none;
+  }
+
+  .hire__tile {
+    transform: rotate(var(--turn));
+  }
+
+  .object img,
+  .tray > li,
+  .tray img,
+  .tray__frost,
+  .tray .tray__name,
+  .chat__ask button {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
   }
 }

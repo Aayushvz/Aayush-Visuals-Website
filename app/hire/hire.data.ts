@@ -12,8 +12,11 @@ import { EMAIL } from "@/lib/site";
 export type Offer = {
   title: string;
   text: string;
-  /** the work that proves it: name and case study id */
+  /** the work that proves it: name and case study id. The first is shown largest */
   proof: [name: string, id: string][];
+  /** the board it is set on: its colour, the light in its two corners, the glass
+      object on it (/hire/<object>.webp), and the type that reads on all of it */
+  board: { color: string; glow: [string, string]; object: "phone" | "cursor" | "window" | "brand" | "play"; type: "ink" | "white" };
 };
 
 export const OFFERS: Offer[] = [
@@ -21,34 +24,39 @@ export const OFFERS: Offer[] = [
     title: "Product design",
     text: "Apps and tools taken from a rough idea to screens an engineer can build: research, user flows, interface and prototype. I have done it for a government service and for a startup that began with nothing.",
     proof: [["CPGRAMS", "cpgrams"], ["Layover", "layover"], ["CAT Operator Assistant", "cat-operator-assistant"]],
+    board: { color: "#f58a35", glow: ["#ffe08a", "#ff5a3c"], object: "phone", type: "ink" },
   },
   {
     title: "UI/UX design",
     text: "For a product that exists but loses people. I find the step where they give up, work out why, and redesign the interface around it.",
     proof: [["Gravitas", "gravitas"], ["Meal Maestro", "meal-maestro"], ["Moon Store", "moon-store"]],
+    board: { color: "#0b6a5b", glow: ["#5fe3b8", "#0a8f86"], object: "cursor", type: "white" },
   },
   {
     title: "Website design and development",
     text: "Sites for launches, events and reports, designed and built by the same person in Framer, Webflow or React. You get a working site, not a file to hand to somebody else.",
     proof: [["Mike Tyson Invitational", "mike-tyson-invitational"], ["Elevation Capital", "elevation-capital"], ["Yantra", "yantra"]],
+    board: { color: "#1b1a20", glow: ["#ff5a4e", "#7a1330"], object: "window", type: "white" },
   },
   {
     title: "Brand identity",
     text: "Logo, colour, type and the rules that hold them together, tested at the sizes they will really be used.",
     proof: [["Fuzion", "fuzion"], ["DropBy", "dropby"], ["Association of Indian Universities", "aiu"]],
+    board: { color: "#1650c8", glow: ["#7cc4ff", "#3a35e0"], object: "brand", type: "white" },
   },
   {
     title: "Graphic and motion design",
     text: "Posters, event graphics, print, merchandise and motion, for one launch or for a whole festival.",
     proof: [["Posterfolio", "posterfolio"], ["Gravitas Identity", "gravitas-showcase"], ["Posterfolio Vol 2", "posterfolio-vol2"]],
+    board: { color: "#b9c6f4", glow: ["#ff9fd0", "#8b5cf6"], object: "play", type: "ink" },
   },
 ];
 
 export const STEPS = [
-  { title: "Tell me about it", text: "Email me what you are making, who it is for and the date it has to be ready. A few lines are enough." },
-  { title: "Get a straight answer", text: "I will tell you honestly whether I am the right person for it. If I am, you get a price for your project." },
-  { title: "See it early", text: "I build a rough version quickly, so we can judge something real before the details are drawn." },
-  { title: "Get the finished thing", text: "Design files, a working build, or both, depending on what you need." },
+  { object: "letter", title: "Tell me about it", text: "Email me what you are making, who it is for and the date it has to be ready. A few lines are enough." },
+  { object: "answer", title: "Get a straight answer", text: "I will tell you honestly whether I am the right person for it. If I am, you get a price for your project." },
+  { object: "rough", title: "See it early", text: "I build a rough version quickly, so we can judge something real before the details are drawn." },
+  { object: "done", title: "Get the finished thing", text: "Design files, a working build, or both, depending on what you need." },
 ];
 
 export const QUESTIONS = [
