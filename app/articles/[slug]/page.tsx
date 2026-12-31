@@ -8,10 +8,11 @@ import HomeContact from "@/components/HomeContact";
 import JsonLd from "@/components/JsonLd";
 import PageLink from "@/components/PageLink";
 import { IMAGE_DIMS } from "@/components/projects/imageDims";
-import { PROJECTS } from "@/components/projects/projectData";
 import { articleSchema } from "@/lib/schema";
 import { PERSON_NAME, pageMeta } from "@/lib/site";
-import { ARTICLES, longDate, type Block } from "../articles.data";
+import Contents from "../Contents";
+import Poster, { PosterFace } from "../Poster";
+import { ARTICLES, shareImageOf, type Block } from "../articles.data";
 import "../articles.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -22,24 +23,21 @@ export function generateStaticParams() {
   return ARTICLES.map((a) => ({ slug: a.slug }));
 }
 
-const find = (slug: string) => {
-  const article = ARTICLES.find((a) => a.slug === slug);
-  const project = article && PROJECTS.find((p) => p.id === article.project);
-  return article && project ? { article, project } : null;
-};
+const find = (slug: string) => ARTICLES.find((a) => a.slug === slug);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const found = find((await params).slug);
-  if (!found) return {};
-  const { article, project } = found;
+  const article = find((await params).slug);
+  if (!article) return {};
   return pageMeta({
     title: article.title,
     description: article.description,
     path: `/articles/${article.slug}`,
     type: "article",
-    image: { url: project.cover, alt: `${project.title}, from the case study` },
+    image: { url: shareImageOf(article), alt: `Cover artwork for "${article.title}"` },
   });
 }
+
+const idOf = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** the text of a block, with [words](/path) turned into links */
 function Text({ children }: { children: string }) {
@@ -57,7 +55,7 @@ function Text({ children }: { children: string }) {
 
 function Piece({ block }: { block: Block }) {
   if ("p" in block) return <p><Text>{block.p}</Text></p>;
-  if ("h" in block) return <h2>{block.h}</h2>;
+  if ("h" in block) return <h2 id={idOf(block.h)}>{block.h}</h2>;
   if ("list" in block)
     return (
       <ul>
@@ -76,13 +74,13 @@ function Piece({ block }: { block: Block }) {
 }
 
 export default async function ArticlePage({ params }: Props) {
-  const found = find((await params).slug);
-  if (!found) notFound();
-  const { article, project } = found;
+  const article = find((await params).slug);
+  if (!article) notFound();
+  const headings = article.body.flatMap((b) => ("h" in b ? [{ id: idOf(b.h), text: b.h }] : []));
 
   return (
     <>
-      <JsonLd graph={articleSchema(article, project.cover)} />
+      <JsonLd graph={articleSchema(article)} />
       <Navbar />
       <MobileNav />
       <Cursor />
@@ -91,30 +89,36 @@ export default async function ArticlePage({ params }: Props) {
       <div className="hpParallax">
         <main className="hpParallax__stage">
           <article className="art">
-            <header className="art__head">
-              <h1 className="art__title">{article.title}</h1>
-              <p className="art__by">
-                By <PageLink href="/about">{PERSON_NAME}</PageLink>,{" "}
-                <time dateTime={article.date}>{longDate(article.date)}</time>
-              </p>
+            <header
+              className={`poster poster--top poster--${article.poster.type}`}
+              style={{ "--color": article.poster.color } as React.CSSProperties}
+            >
+              <PosterFace article={article} as="h1" above>
+                <span>
+                  By <PageLink href="/about">{PERSON_NAME}</PageLink>
+                </span>
+              </PosterFace>
             </header>
 
-            <div className="art__body">
-              {article.body.map((block, i) => (
-                <Piece key={i} block={block} />
-              ))}
+            <div className="art__read">
+              <Contents items={headings} />
+              <div className="art__body">
+                {article.body.map((block, i) => (
+                  <Piece key={i} block={block} />
+                ))}
+              </div>
             </div>
 
-            <nav className="art__more" aria-labelledby="art-more">
+            <section className="art__more" aria-labelledby="art-more">
               <h2 id="art-more">More articles</h2>
-              <ul>
-                {ARTICLES.filter((a) => a !== article).map((a) => (
+              <ul className="posters posters--more">
+                {ARTICLES.filter((a) => a !== article).slice(0, 3).map((a) => (
                   <li key={a.slug}>
-                    <PageLink href={`/articles/${a.slug}`}>{a.title}</PageLink>
+                    <Poster article={a} as="h3" />
                   </li>
                 ))}
               </ul>
-            </nav>
+            </section>
           </article>
           <HomeContact />
         </main>

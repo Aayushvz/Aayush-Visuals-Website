@@ -21,8 +21,11 @@ export type Article = {
   description: string;
   /** the day it went up, YYYY-MM-DD */
   date: string;
-  /** the case study it comes from, whose cover it borrows */
+  /** the case study it comes from */
   project: string;
+  /** its poster: the photograph in public/articles/<slug>.webp (see
+      scripts/article-art/covers.py) runs into this colour, under ink or white type */
+  poster: { color: string; type: "ink" | "white" };
   body: Block[];
 };
 
@@ -34,6 +37,7 @@ export const ARTICLES: Article[] = [
       "Designing a government chatbot for people who may not read: why it never asks for a language or a ministry, speaks every answer, and checks before it files.",
     date: "2026-12-29",
     project: "cpgrams",
+    poster: { color: "#f47b20", type: "ink" },
     body: [
       { p: "CPGRAMS is the website where people in India complain to the central government. About twenty lakh complaints go through it every year, and an officer has to answer each one within 30 to 60 days." },
       { p: "In the summer of 2026 I was a product design intern at KPMG India, working on a chatbot that sits on top of it. You say what went wrong, in any of 22 languages, and it fills in the complaint for you. I designed the conversation from the first screen to the last. Here is how it came together, and what I would pass on to anybody designing for people who find reading hard." },
@@ -80,6 +84,7 @@ export const ARTICLES: Article[] = [
       "What I learned redesigning the Gravitas site for VIT Vellore: ask who is visiting first, keep filters open, add a wishlist, and give the homepage one job.",
     date: "2026-12-29",
     project: "gravitas",
+    poster: { color: "#0b5049", type: "white" },
     body: [
       { p: "Gravitas is the techno-management fest at VIT Vellore. It has more than 200 events over three days, and its website is where students find them and sign up. I designed the 2025 site with the Gravitas'25 Design and Print team." },
       { p: "The old site had everything on it, and that was the problem. If you are building a site for a fest, a conference or anything with a long list of events, this is what I would do again." },
@@ -127,6 +132,7 @@ export const ARTICLES: Article[] = [
       "Lessons from a hackathon concept for Caterpillar operators: start from the seat, use bigger and fewer controls, lock the screen while moving, and admit doubt.",
     date: "2026-12-29",
     project: "cat-operator-assistant",
+    poster: { color: "#1c1c1b", type: "white" },
     body: [
       { p: "An excavator records a lot about itself: fuel, temperatures, pressure, hours. The person driving it sees very little of that in a form they can use." },
       { p: "At a hackathon in 2026 I designed and built a concept for that person: a tablet in the cab that turns the machine's data into five screens. It is a concept, not something Caterpillar sells, but it runs, and it taught me how different a dashboard gets when nobody is sitting at a desk." },
@@ -174,6 +180,7 @@ export const ARTICLES: Article[] = [
       "How Layover went from a food app to an answer to one question, will I make my flight, and what changed on the cards, the login and the restaurant's screen.",
     date: "2026-12-29",
     project: "layover",
+    poster: { color: "#f0d5a0", type: "ink" },
     body: [
       { p: "Layover is an app for the hours you spend stuck in an airport. You pick your terminal, see which restaurants are open, and order food before you walk over. I was the lead product designer from the start, when there was nothing but the idea." },
       { p: "I was asked for a food app. It took a while to see that hungry people in airports have a different question from hungry people at home." },
@@ -215,6 +222,13 @@ export const ARTICLES: Article[] = [
 
 /** the article written from a case study, if there is one */
 export const articleFor = (project: string) => ARTICLES.find((a) => a.project === project);
+
+export const coverOf = (a: Article) => `/articles/${a.slug}.webp`;
+export const shareImageOf = (a: Article) => `/articles/${a.slug}-share.webp`;
+
+/** at 220 words a minute, which is about how fast people read a screen */
+export const readingMinutes = (a: Article) =>
+  Math.round(a.body.map((b) => ("p" in b ? b.p : "h" in b ? b.h : "list" in b ? b.list.join(" ") : "")).join(" ").split(/\s+/).length / 220);
 
 export const longDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

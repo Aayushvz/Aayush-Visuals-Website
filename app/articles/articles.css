@@ -1,40 +1,41 @@
-/* The articles: one column to read, on cream, like the hiring page. */
+/*
+  The articles. Each one is a poster in its own colour; everything around
+  them stays quiet, on the site's cream.
+*/
 
 .art {
-  padding: clamp(120px, 20vh, 210px) var(--page-rail-inset) clamp(72px, 12vh, 140px);
+  padding: clamp(112px, 17vh, 176px) var(--page-rail-inset) clamp(72px, 12vh, 140px);
   color: var(--ink);
 }
 
-.art :where(h1, h2, p, ul, figure) {
+.art :where(h1, h2, h3, p, ul, ol, figure) {
   margin: 0;
 }
 
-.art ul {
+.art :where(ul, ol) {
   padding: 0;
 }
 
 .art a:focus-visible {
-  outline: 2px solid var(--purple);
-  outline-offset: 3px;
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
 }
+
+/* ---- the list's own title ---- */
 
 .art__head {
   display: grid;
-  gap: clamp(20px, 2.6vw, 34px);
+  align-items: end;
+  gap: 18px clamp(24px, 4vw, 64px);
+  margin-bottom: clamp(32px, 4.4vw, 64px);
 }
 
 .art .art__title {
-  max-width: 17em;
-  font-size: clamp(36px, 5.6vw, 80px);
+  margin-left: -0.045em;
+  font-size: clamp(68px, 13.4vw, 216px);
   font-weight: 600;
-  line-height: 1;
+  line-height: 0.86;
   letter-spacing: -0.04em;
-  text-wrap: balance;
-}
-
-.art .art__title--list {
-  font-size: clamp(44px, 8vw, 116px);
-  line-height: 0.95;
 }
 
 .art__dot {
@@ -42,61 +43,277 @@
 }
 
 .art__lead {
-  max-width: 34em;
-  font-size: clamp(17px, 1.4vw, 21px);
-  line-height: 1.5;
+  max-width: 21em;
+  font-size: clamp(18px, 1.5vw, 23px);
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
 }
 
-.art__by {
-  color: #4a4744;
-}
+/* ---- a poster ---- */
 
-/* ---- the list ---- */
-
-.art__list {
-  margin-top: clamp(52px, 8vh, 96px);
-  list-style: none;
-}
-
-.art__row {
-  display: grid;
-  gap: 12px clamp(24px, 4vw, 64px);
-  padding: clamp(24px, 3vw, 40px) 0;
-  border-top: 1px solid var(--ink-soft);
-  color: inherit;
+.poster {
+  --h: clamp(470px, 132vw, 620px);
+  --sky: 27%;
+  --pad: clamp(22px, 2.3vw, 36px);
+  position: relative;
+  display: block;
+  height: var(--h);
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: clamp(22px, 2.2vw, 34px);
+  background: var(--color);
+  color: var(--ink);
   text-decoration: none;
 }
 
-.art__row h2 {
-  font-size: clamp(24px, 2.5vw, 36px);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+.poster--white {
+  color: #fff;
+}
+
+.poster__text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 14px;
+  padding: var(--pad) calc(var(--pad) + 64px) 0 var(--pad);
+}
+
+.poster__title {
+  max-width: 15em;
+  font-size: clamp(27px, 2.75vw, 44px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
   text-wrap: balance;
-  transition: color var(--dur-hover) var(--ease-quint);
 }
 
-.art__row p {
-  max-width: 36em;
-  line-height: 1.55;
-  color: #4a4744;
+.poster__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 15px;
+  line-height: 1.4;
 }
 
-.art__row time {
-  font-size: 14px;
-  color: #5c5853;
+/* a photograph, edge to edge, that starts below the words: --sky is how much
+   of the poster they get. Its top edge dissolves into the poster's colour */
+.poster__art {
+  position: absolute;
+  inset: var(--sky) 0 0;
+  z-index: -1;
+  overflow: hidden; /* it grows on hover, and must not grow out of its fade */
 }
 
+.poster__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 32%;
+  transform-origin: 50% 70%;
+  transition: transform 0.9s var(--ease-quint);
+}
+
+.poster__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--color), color-mix(in srgb, var(--color) 55%, transparent) 9%, transparent 21%);
+}
+
+.poster__go {
+  position: absolute;
+  z-index: 1;
+  top: var(--pad);
+  right: var(--pad);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.poster__go::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: scale(0);
+  transition: transform var(--dur-panel) var(--ease-quint);
+}
+
+.poster__go svg {
+  position: relative;
+  width: 22px;
+  transition: color var(--dur-hover) var(--ease-quint), rotate var(--dur-panel) var(--ease-quint);
+}
+
+/* the artwork leans in and the arrow fills; the words are left alone */
 @media (hover: hover) {
-  .art__row:hover h2 {
-    color: var(--purple-mid);
+  a.poster:hover .poster__art img {
+    transform: scale(1.045);
+  }
+
+  a.poster:hover .poster__go::before {
+    transform: scale(1);
+  }
+
+  a.poster:hover .poster__go svg {
+    color: #fff;
+    rotate: 45deg;
+  }
+
+  a.poster--white:hover .poster__go svg {
+    color: var(--ink);
   }
 }
 
-/* ---- one article ---- */
+/* ---- posters together ---- */
+
+.posters {
+  display: grid;
+  gap: clamp(12px, 1.4vw, 20px);
+  list-style: none;
+}
+
+@media (min-width: 700px) {
+  .art__head {
+    grid-template-columns: 1fr auto;
+  }
+
+  .poster {
+    --h: clamp(500px, 48vw, 860px);
+    --sky: 24%;
+  }
+
+  /* wide and narrow take turns, so no row repeats the one above it */
+  .posters {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .posters > li {
+    grid-column: span 5;
+  }
+
+  .posters > :nth-child(4n + 1),
+  .posters > :nth-child(4n) {
+    grid-column: span 7;
+  }
+
+  .posters:not(.posters--more) > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .posters.posters--more > li {
+    grid-column: span 4;
+  }
+
+  .posters--more .poster {
+    --h: clamp(430px, 35vw, 560px);
+    --sky: 23%;
+  }
+
+  .posters--more .poster__title {
+    font-size: clamp(21px, 1.85vw, 30px);
+  }
+}
+
+/* narrow columns: the words take more lines, so the photograph starts lower */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .posters:not(.posters--more) .poster {
+    --h: clamp(540px, 58vw, 640px);
+    --sky: 30%;
+  }
+}
+
+@media (min-width: 1100px) {
+  .posters:not(.posters--more) .poster {
+    --sky: 18%;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 899px) {
+  .posters.posters--more > li {
+    grid-column: span 6;
+  }
+
+  .posters.posters--more > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- the poster an article opens on ---- */
+
+.poster--top .poster__text {
+  padding-right: var(--pad);
+}
+
+.poster--top .poster__title {
+  font-size: clamp(34px, 5vw, 80px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.poster--top a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 899px) {
+  .poster--top {
+    --h: clamp(560px, 165vw, 900px);
+    --sky: 26%;
+  }
+}
+
+@media (min-width: 900px) {
+  .poster--top {
+    --h: clamp(420px, 41vw, 660px);
+    --pad: clamp(30px, 3.2vw, 52px);
+  }
+
+  /* words on the left, artwork on the right */
+  .poster--top .poster__text {
+    align-content: space-between;
+    width: 50%;
+    height: 100%;
+    padding-block: var(--pad);
+  }
+
+  .poster--top .poster__title {
+    font-size: clamp(40px, 4.5vw, 74px);
+  }
+
+  .poster--top .poster__art {
+    inset: 0 0 0 38%;
+  }
+
+  .poster--top .poster__art img {
+    object-position: 50% 46%;
+  }
+
+  .poster--top .poster__art::after {
+    background: linear-gradient(90deg, var(--color), color-mix(in srgb, var(--color) 55%, transparent) 12%, transparent 28%);
+  }
+}
+
+/* ---- reading ---- */
+
+.art__read {
+  margin-top: clamp(40px, 6vw, 96px);
+}
+
+.art__contents {
+  display: none;
+}
 
 .art__body {
-  margin-top: clamp(44px, 7vh, 84px);
   font-size: clamp(17px, 1.3vw, 19px);
   line-height: 1.65;
 }
@@ -109,18 +326,22 @@
   margin-top: 1.15em;
 }
 
-.art__body > h2,
-.art__more h2 {
-  font-size: clamp(25px, 2.4vw, 34px);
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
+.art__body > p:first-child {
+  max-width: 28em;
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.34;
+  letter-spacing: -0.02em;
 }
 
 .art__body > h2 {
-  max-width: 22em;
+  max-width: 20em;
   margin-top: 2em;
+  scroll-margin-top: 120px;
+  font-size: clamp(26px, 2.5vw, 38px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
 .art__body > h2 + * {
@@ -138,23 +359,16 @@
   padding-left: 1.2em;
 }
 
-.art__body li::marker {
-  color: var(--purple);
-}
-
-.art__by a,
-.art__body a,
-.art__more a {
-  color: var(--purple-mid);
+.art__body a {
+  color: inherit;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
+  transition: opacity 0.2s ease;
 }
 
-.art__by a:hover,
-.art__body a:hover,
-.art__more a:hover {
-  text-decoration-thickness: 2px;
+.art__body a:hover {
+  opacity: 0.6;
 }
 
 .art__body figure {
@@ -166,7 +380,7 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 12px;
+  border-radius: clamp(14px, 1.4vw, 22px);
 }
 
 .art__body figcaption {
@@ -176,36 +390,68 @@
   color: #5c5853;
 }
 
+@media (min-width: 1000px) {
+  .art__read {
+    display: grid;
+    grid-template-columns: minmax(180px, 3fr) minmax(0, 9fr);
+    gap: clamp(40px, 6vw, 104px);
+  }
+
+  .art__contents {
+    position: sticky;
+    top: 128px;
+    display: block;
+    align-self: start;
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+  }
+
+  .art__contents ol {
+    display: grid;
+    gap: 2px;
+    list-style: none;
+  }
+
+  .art__contents a {
+    display: block;
+    padding: 6px 0;
+    font-size: 15px;
+    line-height: 1.35;
+    color: #6b665f;
+    text-decoration: none;
+    transition: color var(--dur-hover) var(--ease-quint);
+  }
+
+  .art__contents a:hover,
+  .art__contents a[aria-current] {
+    color: var(--ink);
+  }
+
+  .art__contents a[aria-current] {
+    font-weight: 600;
+  }
+}
+
 .art__more {
-  margin-top: clamp(64px, 10vh, 120px);
-  padding-top: clamp(24px, 3vw, 40px);
-  border-top: 1px solid var(--ink-soft);
+  margin-top: clamp(72px, 9vw, 150px);
 }
 
-.art__more ul {
-  display: grid;
-  gap: 4px;
-  margin-top: 18px;
-  list-style: none;
+.art__more > h2 {
+  margin-bottom: clamp(20px, 2.4vw, 36px);
+  font-size: clamp(34px, 4.6vw, 72px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
 }
 
-.art__more a {
-  display: inline-block;
-  padding: 7px 0;
-  font-size: 18px;
-}
-
-@media (min-width: 900px) {
-  .art__row {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+@media (prefers-reduced-motion: reduce) {
+  .poster__art img,
+  .poster__go::before,
+  .poster__go svg {
+    transition: none;
   }
 
-  .art__row h2 {
-    grid-row: span 2;
-  }
-
-  /* the text starts where the hiring page's does, a little in from the title */
-  .art__body {
-    margin-left: clamp(0px, 16vw, 300px);
+  a.poster:hover .poster__art img {
+    transform: none;
   }
 }

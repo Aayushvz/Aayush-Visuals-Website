@@ -4,10 +4,10 @@ import Cursor from "@/components/Cursor";
 import Footer from "@/components/Footer";
 import HomeContact from "@/components/HomeContact";
 import JsonLd from "@/components/JsonLd";
-import PageLink from "@/components/PageLink";
 import { articlesSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/site";
-import { ARTICLES, longDate } from "./articles.data";
+import Poster from "./Poster";
+import { ARTICLES } from "./articles.data";
 import "./articles.css";
 
 const description =
@@ -32,7 +32,7 @@ export default function ArticlesPage() {
         <main className="hpParallax__stage">
           <div className="art">
             <header className="art__head">
-              <h1 className="art__title art__title--list">
+              <h1 className="art__title">
                 Articles<span className="art__dot">.</span>
               </h1>
               <p className="art__lead">
@@ -40,14 +40,10 @@ export default function ArticlesPage() {
               </p>
             </header>
 
-            <ul className="art__list">
-              {ARTICLES.map((a) => (
+            <ul className="posters">
+              {ARTICLES.map((a, i) => (
                 <li key={a.slug}>
-                  <PageLink className="art__row" href={`/articles/${a.slug}`}>
-                    <h2>{a.title}</h2>
-                    <p>{a.description}</p>
-                    <time dateTime={a.date}>{longDate(a.date)}</time>
-                  </PageLink>
+                  <Poster article={a} above={i < 2} />
                 </li>
               ))}
             </ul>
