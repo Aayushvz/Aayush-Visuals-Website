@@ -197,7 +197,7 @@ export default function FormPanel({
       })}
 
       <div className="cgFoot">
-        {/* the same 112px avatar the About page's greeting uses
+        {/* the same avatar the About page's greeting uses
             (components/About.tsx), not a second copy of the same photo:
             it is already sized and encoded for exactly this, and one file
             means one thing to swap when the photo changes. Decorative,
@@ -209,8 +209,8 @@ export default function FormPanel({
             className="cgFoot__face"
             src="/about/avatar.webp"
             alt=""
-            width={112}
-            height={112}
+            width={224}
+            height={224}
           />
           <p className="cgFoot__credit">Made by {PERSON_NAME}</p>
         </span>

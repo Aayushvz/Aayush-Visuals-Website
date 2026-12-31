@@ -58,7 +58,7 @@ function Greeting() {
     >
       <span>Hello</span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="aboutHi__face" src="/about/avatar.webp" alt="" width={112} height={112} />
+      <img className="aboutHi__face" src="/about/avatar.webp" alt="" width={224} height={224} />
       <span>I&rsquo;m Aayush</span>
     </motion.p>
   );
@@ -169,7 +169,7 @@ export default function About() {
   }, []);
 
   return (
-    <section className="about" id="about" ref={sectionRef}>
+    <section className="about" id="about" ref={sectionRef} suppressHydrationWarning>
       <div className="about__steps" ref={stepsRef} aria-hidden>
         <span className="about__step about__step--l2" />
         <span className="about__step about__step--l1" />

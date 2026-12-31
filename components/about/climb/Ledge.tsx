@@ -29,7 +29,7 @@ export default function Ledge() {
             </p>
           </div>
           <div className="ledge__dots" data-word>
-            <DotPortrait src="/about/portrait.webp" label="Portrait of Aayush Raj, drawn in dots" />
+            <DotPortrait src="/about/portrait-dots.webp" label="Portrait of Aayush Raj, drawn in dots" />
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import type { Article } from "@/app/articles/articles.data";
+import { shareImageOf, type Article } from "@/app/articles/articles.data";
 import type { Project } from "@/components/projects/projectData";
 import {
   BRAND_ALIASES,
@@ -177,7 +177,7 @@ export const articlesSchema = (articles: Pick<Article, "slug" | "title" | "date"
   ]),
 ];
 
-export const articleSchema = (a: Article, cover: string) => [
+export const articleSchema = (a: Article) => [
   {
     "@type": "BlogPosting",
     "@id": `${SITE_URL}/articles/${a.slug}#article`,
@@ -185,7 +185,7 @@ export const articleSchema = (a: Article, cover: string) => [
     mainEntityOfPage: abs(`/articles/${a.slug}`),
     headline: a.title,
     description: a.description,
-    image: abs(cover),
+    image: abs(shareImageOf(a)),
     datePublished: a.date,
     inLanguage: "en",
     author: { "@id": PERSON_ID },

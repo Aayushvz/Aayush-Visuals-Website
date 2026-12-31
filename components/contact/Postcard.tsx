@@ -105,7 +105,7 @@ export default function Postcard() {
               </svg>
               <span className="postcard__stamp">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/about/portrait-suit.webp" alt="" width={407} height={450} draggable={false} />
+                <img src="/about/portrait-stamp.webp" alt="" width={800} height={884} draggable={false} />
               </span>
             </div>
 

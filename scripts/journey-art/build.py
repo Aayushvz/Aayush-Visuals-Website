@@ -22,7 +22,7 @@ BW, BH = 620, 720  # the bubble
 ART = {
     "2020": ("journey/luffy", 0.50, 0.50, 1.0, True), "2021": ("journey/naruto", 0.50, 0.50, 1.0, True), "2022": ("journey/sasuke", 0.50, 0.50, 1.0, True),
     "2023": ("journey/poster", 0.52, 0.5, 0.82, False), "2024": ("journey/suitcase", 0.5, 0.5, 0.93, False), "2025": ("journey/signs", 0.52, 0.42, 0.86, False),
-    "2026": ("journey/zoro", 0.50, 0.50, 1.0, True), "today": ("portrait-suit", 0.52, 0.52, 0.96, False),
+    "2026": ("journey/zoro", 0.50, 0.50, 1.0, True), "today": ("portrait-stamp", 0.52, 1.0, 0.98, False),
 }
 
 
