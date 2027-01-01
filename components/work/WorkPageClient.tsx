@@ -38,8 +38,8 @@ export default function WorkPageClient({ works }: { works: WorkItem[] }) {
           <WorksSection works={works} />
           <HomeContact />
         </main>
-        {/* where the footer falls in the flow: AnimationBudget keeps its night
-            sky still until this comes near (it is sticky, so it is always
+        {/* where the footer falls in the flow: the lake is not drawn
+            until this comes near (it is sticky, so it is always
             "on screen" behind the page) */}
         <div aria-hidden data-anim-anchor="" />
         <div className="hpParallax__footerWrap">

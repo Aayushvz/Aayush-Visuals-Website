@@ -103,6 +103,8 @@ export default function ContactPageClient() {
         </div>
       </main>
 
+      {/* where the footer falls in the flow, see useLake */}
+      <div aria-hidden data-anim-anchor="" />
       <Footer />
     </div>
   );
